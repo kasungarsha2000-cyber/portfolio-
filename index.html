@@ -15,15 +15,18 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="theme-color" content="#00c566">
 
+    <!-- Favicon & app icons -->
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="shortcut icon" href="images/logo.png">
+    <link rel="apple-touch-icon" href="images/logo.png">
+
     <!-- Open Graph (Facebook, LinkedIn previews) -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://YOUR-DOMAIN.com/">
     <meta property="og:title" content="Kasun Samarasinghe | Structural Engineer & BIM Specialist">
     <meta property="og:description"
         content="Expert in BIM modeling (Revit, Navisworks), Navisworks clash detection, and structural design to Eurocodes & Australian Standards. Available for international projects.">
-    <meta property="og:image" content="https://YOUR-DOMAIN.com/images/hero-photo.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:image" content="https://YOUR-DOMAIN.com/images/logo.png">
     <meta property="og:image:alt" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
     <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
@@ -33,7 +36,7 @@
     <meta name="twitter:title" content="Kasun Samarasinghe | Structural Engineer & BIM Specialist">
     <meta name="twitter:description"
         content="Expert in BIM modeling (Revit, Navisworks), clash detection, and structural design to Eurocodes & Australian Standards. Available worldwide.">
-    <meta name="twitter:image" content="https://YOUR-DOMAIN.com/images/hero-photo.png">
+    <meta name="twitter:image" content="https://YOUR-DOMAIN.com/images/logo.png">
     <meta name="twitter:image:alt" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
 
     <!-- JSON-LD: Person -->
@@ -172,7 +175,7 @@
     <!-- ═══════════════ NAV ═══════════════ -->
     <nav class="navbar" id="mainNav">
         <div class="nav-brand">
-            <div class="nav-dot"></div>
+            <div class="nav-dot nav-dot-logo">KS</div>
             <div class="nav-brand-text">
                 <span class="nav-name">STRUCTURAL ENGINEER PRO</span>
                 <span class="nav-sub">Kasun Samarasinghe</span>
@@ -183,6 +186,8 @@
             <li><a href="#portfolio">Portfolio</a></li>
             <li><a href="#about">About</a></li>
             <li><a href="#timeline">Experience</a></li>
+            <li><a href="#tools">Steel Design</a></li>
+            <li><a href="#blog">Blog</a></li>
             <li><a href="#contact">Contact</a></li>
         </ul>
         <a href="#" onclick="openQuotePopup(); return false;" class="nav-cta">Hire Me →</a>
@@ -196,6 +201,8 @@
         <a href="#portfolio" onclick="closeMobile()">Portfolio</a>
         <a href="#about" onclick="closeMobile()">About</a>
         <a href="#timeline" onclick="closeMobile()">Experience</a>
+        <a href="#tools" onclick="closeMobile()">Steel Design</a>
+        <a href="#blog" onclick="closeMobile()">Blog</a>
         <a href="#contact" onclick="closeMobile()">Contact</a>
     </div>
 
@@ -315,7 +322,7 @@
                 <p class="svc-desc">Full architectural BIM models with precise geometry, materials, and spatial planning
                     — ready for multi-discipline coordination.</p>
                 <div class="svc-tags"><span>Revit</span><span>BIM 360</span><span>LOD 350</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('BIM Architectural Modeling'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card" data-service="BIM Structural Modeling" onclick="toggleSvc(this)">
                 <div class="svc-top">
@@ -326,7 +333,7 @@
                 <p class="svc-desc">Detailed structural BIM models including beams, columns, slabs, and foundations with
                     complete element properties.</p>
                 <div class="svc-tags"><span>Revit Structure</span><span>LOD 400</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('BIM Structural Modeling'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card" data-service="BIM MEP Modeling" onclick="toggleSvc(this)">
                 <div class="svc-top">
@@ -337,7 +344,7 @@
                 <p class="svc-desc">Mechanical, electrical, and plumbing BIM modeling for complete building services
                     coordination across all trades.</p>
                 <div class="svc-tags"><span>MEP</span><span>Revit MEP</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('BIM MEP Modeling'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card" data-service="Navisworks Clash Detection & Resolution" onclick="toggleSvc(this)">
                 <div class="svc-top">
@@ -348,7 +355,7 @@
                 <p class="svc-desc">Full clash detection using Navisworks, detailed clash report generation, and
                     resolution coordination between all disciplines.</p>
                 <div class="svc-tags"><span>Navisworks</span><span>Clash Reports</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('Navisworks Clash Detection & Resolution'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card" data-service="BIM Coordination" onclick="toggleSvc(this)">
                 <div class="svc-top">
@@ -359,7 +366,7 @@
                 <p class="svc-desc">Multi-discipline BIM coordination, federated model management, and design issue
                     tracking for complex projects.</p>
                 <div class="svc-tags"><span>Coordination</span><span>Issue Management</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('BIM Coordination'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card" data-service="Structural Design using SAP2000 & SpaceGass" onclick="toggleSvc(this)">
                 <div class="svc-top">
@@ -370,7 +377,7 @@
                 <p class="svc-desc">Complete structural analysis and element design — beams, columns, slabs, retaining
                     walls, and foundations.</p>
                 <div class="svc-tags"><span>SAP2000</span><span>SpaceGass</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('Structural Design using SAP2000 & SpaceGass'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card" data-service="Eurocode Structural Design" onclick="toggleSvc(this)">
                 <div class="svc-top">
@@ -381,7 +388,7 @@
                 <p class="svc-desc">Structural design fully compliant with EC0, EC1, EC2 (concrete), EC3 (steel), and
                     EC7 (geotechnical).</p>
                 <div class="svc-tags"><span>EC2</span><span>EC3</span><span>EC7</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('Eurocode Structural Design'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card" data-service="Australian Standards Design" onclick="toggleSvc(this)">
                 <div class="svc-top">
@@ -392,7 +399,7 @@
                 <p class="svc-desc">Structural design per AS3600 (concrete), AS4100 (steel), AS2870 (foundations), and
                     related codes.</p>
                 <div class="svc-tags"><span>AS3600</span><span>AS4100</span><span>AS2870</span></div>
-                <a class="svc-link" href="#" onclick="openQuotePopup(); return false;">Get a Quote →</a>
+                <a class="svc-link" href="#" onclick="openQuotePopup('Australian Standards Design'); return false;">Get a Quote →</a>
             </div>
             <div class="svc-card svc-other" data-service="Other / Custom Inquiry" onclick="toggleSvcOther(this)">
                 <div class="svc-top">
@@ -418,10 +425,11 @@
                     <div id="selTags" class="sel-tag-row"></div>
                 </div>
                 <div class="sel-fields">
-                    <input type="text" id="selName" class="sel-input" placeholder="Your Name">
-                    <input type="text" id="selCompany" class="sel-input" placeholder="Company / Project">
-                    <textarea id="selDetails" class="sel-input sel-ta" rows="2"
-                        placeholder="Project details..."></textarea>
+                    <div class="sel-static-row">
+                        <input type="text" id="selName" class="sel-input" placeholder="Your Name">
+                        <input type="text" id="selCompany" class="sel-input" placeholder="Company / Project">
+                    </div>
+                    <div id="selDynFields"></div>
                 </div>
                 <a href="#" class="btn-green sel-wa-btn" onclick="sendQuote(event)">
                     <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
@@ -466,9 +474,9 @@
                     <div class="about-circle-bg"></div>
                     <img src="images/profile-photo.jpeg" alt="Kasun Samarasinghe" class="about-circle-img"
                         onerror="this.style.background='#e5e7eb';this.removeAttribute('src')">
-                    <div class="float-tag ft1"><span>🏗️</span> BIM Expert</div>
-                    <div class="float-tag ft2"><span>📐</span> SAP2000</div>
-                    <div class="float-tag ft3"><span>🔍</span> Navisworks</div>
+                    <div class="float-tag ft1"><img src="https://cdn.simpleicons.org/autodesk/0696D7" width="14" height="14" alt=""> BIM Expert</div>
+                    <div class="float-tag ft2"><img src="https://cdn.simpleicons.org/sap/ffffff" width="14" height="14" alt=""> SAP2000</div>
+                    <div class="float-tag ft3"><svg width="14" height="14" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#EF7B21"/><path d="M10 29V11h3.2l8.8 12.4V11H25v18h-3.2L13 16.6V29H10z" fill="white"/></svg> Navisworks</div>
                     <div class="float-tag ft4"><span>🌐</span> Remote Available</div>
                     <div class="float-tag ft5"><span>✅</span> Eurocode</div>
                 </div>
@@ -522,70 +530,91 @@
         <h2 class="section-h2 center">Exploring the <em>Software</em><br>Behind My Designs</h2>
 
         <div class="tools-grid">
+            <!-- Autodesk Revit -->
             <div class="tool-card reveal">
                 <div class="tool-top">
-                    <div class="tool-icon">🏗️</div>
+                    <div class="tool-icon">
+                        <img src="https://cdn.simpleicons.org/autodesk/0696D7" width="40" height="40" alt="Autodesk Revit icon">
+                    </div>
                     <div class="tool-badge">BIM</div>
                 </div>
                 <div class="tool-name">Autodesk Revit</div>
-                <div class="tool-bar-wrap">
-                    <div class="tool-bar" data-pct="95"></div>
-                </div>
+                <div class="tool-bar-wrap"><div class="tool-bar" data-pct="95"></div></div>
                 <div class="tool-pct">95% — Arch, Structural &amp; MEP Modeling</div>
             </div>
+            <!-- AutoCAD -->
             <div class="tool-card reveal">
                 <div class="tool-top">
-                    <div class="tool-icon">📏</div>
+                    <div class="tool-icon">
+                        <img src="https://cdn.simpleicons.org/autocad/E51050" width="40" height="40" alt="AutoCAD icon">
+                    </div>
                     <div class="tool-badge">CAD</div>
                 </div>
                 <div class="tool-name">AutoCAD</div>
-                <div class="tool-bar-wrap">
-                    <div class="tool-bar" data-pct="93"></div>
-                </div>
+                <div class="tool-bar-wrap"><div class="tool-bar" data-pct="93"></div></div>
                 <div class="tool-pct">93% — Architectural &amp; Structural Drafting</div>
             </div>
+            <!-- Navisworks Manage -->
             <div class="tool-card reveal">
                 <div class="tool-top">
-                    <div class="tool-icon">🔍</div>
+                    <div class="tool-icon">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="8" fill="#EF7B21"/>
+                            <path d="M10 29V11h3.2l8.8 12.4V11H25v18h-3.2L13 16.6V29H10z" fill="white"/>
+                        </svg>
+                    </div>
                     <div class="tool-badge">CLASH</div>
                 </div>
                 <div class="tool-name">Navisworks Manage</div>
-                <div class="tool-bar-wrap">
-                    <div class="tool-bar" data-pct="92"></div>
-                </div>
+                <div class="tool-bar-wrap"><div class="tool-bar" data-pct="92"></div></div>
                 <div class="tool-pct">92% — Clash Detection &amp; Resolution</div>
             </div>
+            <!-- SAP2000 -->
             <div class="tool-card reveal">
                 <div class="tool-top">
-                    <div class="tool-icon">📐</div>
+                    <div class="tool-icon">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="8" fill="#008FD3"/>
+                            <text x="20" y="16" text-anchor="middle" fill="white" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="10" letter-spacing="0.5">SAP</text>
+                            <text x="20" y="29" text-anchor="middle" fill="white" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="11" letter-spacing="0.5">2000</text>
+                        </svg>
+                    </div>
                     <div class="tool-badge">ANALYSIS</div>
                 </div>
                 <div class="tool-name">SAP2000</div>
-                <div class="tool-bar-wrap">
-                    <div class="tool-bar" data-pct="90"></div>
-                </div>
+                <div class="tool-bar-wrap"><div class="tool-bar" data-pct="90"></div></div>
                 <div class="tool-pct">90% — Structural Analysis &amp; Design</div>
             </div>
+            <!-- SpaceGass -->
             <div class="tool-card reveal">
                 <div class="tool-top">
-                    <div class="tool-icon">📊</div>
+                    <div class="tool-icon">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="8" fill="#1B5E8A"/>
+                            <text x="20" y="16" text-anchor="middle" fill="white" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="10" letter-spacing="0.5">SPACE</text>
+                            <text x="20" y="29" text-anchor="middle" fill="#4FC3F7" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="11" letter-spacing="0.5">GASS</text>
+                        </svg>
+                    </div>
                     <div class="tool-badge">DESIGN</div>
                 </div>
                 <div class="tool-name">SpaceGass</div>
-                <div class="tool-bar-wrap">
-                    <div class="tool-bar" data-pct="88"></div>
-                </div>
+                <div class="tool-bar-wrap"><div class="tool-bar" data-pct="88"></div></div>
                 <div class="tool-pct">88% — Steel &amp; Concrete Frame Design</div>
             </div>
+            <!-- Autodesk BIM 360 -->
             <div class="tool-card reveal">
                 <div class="tool-top">
-                    <div class="tool-icon">☁️</div>
+                    <div class="tool-icon">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="8" fill="#FF6D00"/>
+                            <text x="20" y="16" text-anchor="middle" fill="white" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="10" letter-spacing="0.5">BIM</text>
+                            <text x="20" y="29" text-anchor="middle" fill="white" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="11" letter-spacing="0.5">360</text>
+                        </svg>
+                    </div>
                     <div class="tool-badge">CLOUD</div>
                 </div>
                 <div class="tool-name">Autodesk BIM 360</div>
-                <div class="tool-bar-wrap">
-                    <div class="tool-bar" data-pct="87"></div>
-                </div>
+                <div class="tool-bar-wrap"><div class="tool-bar" data-pct="87"></div></div>
                 <div class="tool-pct">87% — Cloud BIM Management</div>
             </div>
         </div>
@@ -829,7 +858,7 @@
                 <div class="svc-price-from">From <strong>$120</strong></div>
                 <div class="svc-price-note">Small residential to large commercial. Price varies with number of floors,
                     elements, and LOD required.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('BIM Architectural Modeling'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card reveal">
                 <div class="svc-price-icon">🏗️</div>
@@ -838,7 +867,7 @@
                 <div class="svc-price-from">From <strong>$150</strong></div>
                 <div class="svc-price-note">Full structural framing — beams, columns, slabs, foundations. Scope-based on
                     structural complexity.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('BIM Structural Modeling'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card reveal">
                 <div class="svc-price-icon">⚙️</div>
@@ -847,7 +876,7 @@
                 <div class="svc-price-from">From <strong>$150</strong></div>
                 <div class="svc-price-note">HVAC, electrical, plumbing — single or all disciplines. Priced per trade and
                     floor area.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('BIM MEP Modeling'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card reveal">
                 <div class="svc-price-icon">🔍</div>
@@ -856,7 +885,7 @@
                 <div class="svc-price-from">From <strong>$90</strong></div>
                 <div class="svc-price-note">Full clash test, detailed report, and resolution coordination. Price based
                     on number of disciplines and clashes.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('Navisworks Clash Detection & Resolution'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card reveal">
                 <div class="svc-price-icon">🤝</div>
@@ -865,7 +894,7 @@
                 <div class="svc-price-from">Scope-Based</div>
                 <div class="svc-price-note">Multi-discipline federated model management. Quoted on project duration,
                     team size, and coordination rounds.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('BIM Coordination'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card reveal">
                 <div class="svc-price-icon">📐</div>
@@ -874,7 +903,7 @@
                 <div class="svc-price-from">From <strong>$180</strong></div>
                 <div class="svc-price-note">Analysis + element design — beams, columns, slabs, foundations. Priced by
                     structural system and number of load cases.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('Structural Design using SAP2000 & SpaceGass'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card reveal">
                 <div class="svc-price-icon">🇪🇺</div>
@@ -883,7 +912,7 @@
                 <div class="svc-price-from">From <strong>$180</strong></div>
                 <div class="svc-price-note">Full code-compliant design to EC0, EC1, EC2 (concrete), EC3 (steel), EC7
                     (geotechnical). Scope-dependent.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('Eurocode Structural Design'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card reveal">
                 <div class="svc-price-icon">🇦🇺</div>
@@ -892,7 +921,7 @@
                 <div class="svc-price-from">From <strong>$180</strong></div>
                 <div class="svc-price-note">Concrete, steel, and geotechnical design to Australian Standards. Priced by
                     structure type and complexity.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn">Get Quote →</a>
+                <a href="#" onclick="openQuotePopup('Australian Standards Design'); return false;" class="svc-price-btn">Get Quote →</a>
             </div>
             <div class="svc-price-card svc-price-custom reveal">
                 <div class="svc-price-icon">💬</div>
@@ -901,9 +930,122 @@
                 <div class="svc-price-from">Custom Quote</div>
                 <div class="svc-price-note">Need multiple services? Get a bundled package quote covering BIM +
                     structural design + clash detection for your full project.</div>
-                <a href="#" onclick="openQuotePopup(); return false;" class="svc-price-btn svc-price-btn-green">Get a
+                <a href="#" onclick="openQuotePopup('Other / Custom Inquiry'); return false;" class="svc-price-btn svc-price-btn-green">Get a
                     Quote →</a>
             </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ TOOLS ═══════════════ -->
+    <section id="tools" class="section">
+        <div class="section-label-wrap">
+            <div class="section-line"></div>
+        </div>
+        <div class="section-head-row">
+            <h2 class="section-h2">Tools <em>I Built</em></h2>
+            <span class="btn-green-sm" style="cursor:default">Free to Use</span>
+        </div>
+        <div class="tools-built-grid">
+            <a href="steel-design.html" class="tool-built-card">
+                <div class="svc-top">
+                    <div class="svc-icon">
+                        <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="8" fill="#008FD3"/>
+                            <text x="20" y="16" text-anchor="middle" fill="white" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="9" letter-spacing="0.5">EC3</text>
+                            <text x="20" y="29" text-anchor="middle" fill="white" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="10" letter-spacing="0.5">STEEL</text>
+                        </svg>
+                    </div>
+                    <div class="tool-built-arrow">→</div>
+                </div>
+                <h3 class="svc-title">EC3 Steel Design</h3>
+                <p class="svc-desc">Professional steel section design to Eurocode 3. Select any UB/UC section, input your loads, and get instant code-compliant design checks and utilisation ratios.</p>
+                <div class="svc-tags"><span>Eurocode 3</span><span>Steel Sections</span><span>UB / UC</span><span>Free Tool</span></div>
+                <span class="svc-link">Open Tool →</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ═══════════════ BLOG ═══════════════ -->
+    <section id="blog" class="section blog-section">
+        <div class="section-label-wrap">
+            <div class="section-line"></div>
+            <span class="section-label">Insights &amp; Education</span>
+            <div class="section-line"></div>
+        </div>
+        <div class="section-head-row">
+            <h2 class="section-h2">BIM &amp; Structural <em>Engineering Blog</em></h2>
+            <a href="#contact" class="btn-green-sm">Hire Me →</a>
+        </div>
+        <p class="blog-section-intro reveal">Expert deep-dives on BIM modeling, clash detection, and structural design codes — written to help project owners, architects, and engineers make smarter decisions.</p>
+
+        <div class="blog-grid">
+
+            <article class="blog-card reveal">
+                <a href="blog-what-is-bim.html" class="blog-card-img-link" aria-label="Read: What Is BIM?">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-bim-overview.jpg" alt="3D BIM architectural model of a multi-storey building rendered in Autodesk Revit" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">BIM Fundamentals</span>
+                        <span class="blog-read-time">8 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-what-is-bim.html">What Is BIM? A Complete Guide for Clients, Architects &amp; Engineers</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Building Information Modeling is transforming how the world builds. From LOD levels to multi-discipline coordination — everything explained simply, with global project examples.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">May 2026</span>
+                        <a href="blog-what-is-bim.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-clash-detection.html" class="blog-card-img-link" aria-label="Read: Clash Detection guide">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-clash-detection.jpg" alt="Engineers reviewing Navisworks clash detection results on a large monitor in a construction office" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Clash Detection</span>
+                        <span class="blog-read-time">7 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-clash-detection.html">How Navisworks Clash Detection Saves Thousands Before Construction Begins</a>
+                    </h3>
+                    <p class="blog-card-excerpt">One undetected clash between a structural beam and an HVAC duct can cost tens of thousands on site. Here's exactly how clash detection eliminates this risk — before a single brick is laid.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">Apr 2026</span>
+                        <a href="blog-clash-detection.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-eurocode-vs-australian-standards.html" class="blog-card-img-link" aria-label="Read: Eurocode vs Australian Standards">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-structural-design.png" alt="Structural engineering drawings, calculations and blueprints on a desk" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Structural Design</span>
+                        <span class="blog-read-time">10 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-eurocode-vs-australian-standards.html">Eurocode vs Australian Standards: Which Design Code Does Your Project Need?</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Choosing the right structural design code is one of the most critical decisions on international projects. This guide breaks down EC2/EC3 vs AS3600/AS4100 — and when to use each.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">Mar 2026</span>
+                        <a href="blog-eurocode-vs-australian-standards.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
         </div>
     </section>
 
@@ -1103,6 +1245,7 @@
                 <a href="#about">About</a>
                 <a href="#portfolio">Portfolio</a>
                 <a href="#timeline">Experience</a>
+                <a href="#blog">Blog</a>
             </div>
             <div class="footer-nav">
                 <div class="fn-title">Services</div>
@@ -1148,37 +1291,28 @@
                 <div class="popup-field">
                     <label class="popup-label">Service(s) Required</label>
                     <div class="popup-picker">
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">BIM
-                            Architectural</button>
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">BIM
-                            Structural</button>
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">BIM MEP</button>
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">Clash
-                            Detection</button>
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">BIM
-                            Coordination</button>
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">Structural
-                            Design</button>
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">Eurocode
-                            Design</button>
-                        <button class="pop-btn" type="button" onclick="this.classList.toggle('on')">Australian
-                            Standards</button>
-                        <button class="pop-btn pop-other-btn" type="button" style="grid-column:span 2;text-align:center"
-                            onclick="togglePopOther(this)">💬 Other / Custom</button>
+                        <button class="pop-btn" type="button" data-service="BIM Architectural Modeling"
+                            onclick="popSvcToggle(this,'BIM Architectural Modeling')">BIM Architectural</button>
+                        <button class="pop-btn" type="button" data-service="BIM Structural Modeling"
+                            onclick="popSvcToggle(this,'BIM Structural Modeling')">BIM Structural</button>
+                        <button class="pop-btn" type="button" data-service="BIM MEP Modeling"
+                            onclick="popSvcToggle(this,'BIM MEP Modeling')">BIM MEP</button>
+                        <button class="pop-btn" type="button" data-service="Navisworks Clash Detection & Resolution"
+                            onclick="popSvcToggle(this,'Navisworks Clash Detection & Resolution')">Clash Detection</button>
+                        <button class="pop-btn" type="button" data-service="BIM Coordination"
+                            onclick="popSvcToggle(this,'BIM Coordination')">BIM Coordination</button>
+                        <button class="pop-btn" type="button" data-service="Structural Design using SAP2000 & SpaceGass"
+                            onclick="popSvcToggle(this,'Structural Design using SAP2000 & SpaceGass')">Structural Design</button>
+                        <button class="pop-btn" type="button" data-service="Eurocode Structural Design"
+                            onclick="popSvcToggle(this,'Eurocode Structural Design')">Eurocode Design</button>
+                        <button class="pop-btn" type="button" data-service="Australian Standards Design"
+                            onclick="popSvcToggle(this,'Australian Standards Design')">Australian Standards</button>
+                        <button class="pop-btn pop-other-btn" type="button" data-service="Other / Custom Inquiry"
+                            style="grid-column:span 2;text-align:center"
+                            onclick="popSvcToggle(this,'Other / Custom Inquiry')">💬 Other / Custom</button>
                     </div>
                 </div>
-                <div id="popOtherWrap" style="display:none">
-                    <div class="popup-field">
-                        <label class="popup-label">Describe your custom requirement</label>
-                        <textarea id="popOther" class="popup-input" rows="2"
-                            placeholder="Tell me about your unique needs..."></textarea>
-                    </div>
-                </div>
-                <div class="popup-field">
-                    <label class="popup-label">Project Details &amp; Requirements</label>
-                    <textarea id="popMsg" class="popup-input" rows="4"
-                        placeholder="Describe your project — location, scale, timeline, scope, specific requirements..."></textarea>
-                </div>
+                <div id="popDynFields"></div>
                 <button class="popup-send-btn" onclick="sendPopupQuote()">
                     <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
                         <path

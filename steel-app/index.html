@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="../images/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX CSS is bundled in app.css — no CDN link needed -->
+    <!-- React app styles -->
+    <link rel="stylesheet" href="./assets/app.css">
+    <title>EC3 Steel Design | Kasun Samarasinghe</title>
+
+    <style>
+      /* ============================================================
+         PORTFOLIO NAVBAR — all unique IDs, never touched by Tailwind
+         ============================================================ */
+      #pf-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 62px;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 48px;
+        background: rgba(13,17,23,0.98);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+        box-sizing: border-box;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      #pf-nav * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+      #pf-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+      #pf-dot {
+        width: 34px; height: 34px; border-radius: 50%;
+        background: #22c55e; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 800; letter-spacing: .04em;
+        flex-shrink: 0;
+        text-decoration: none;
+      }
+      #pf-brand-text { display: flex; flex-direction: column; gap: 1px; }
+      #pf-brand-name { font-size: 13px; font-weight: 800; color: #fff; letter-spacing: .06em; display: block; text-decoration: none; }
+      #pf-brand-sub  { font-size: 10px; color: rgba(255,255,255,.4); letter-spacing: .1em; text-transform: uppercase; display: block; }
+
+      #pf-links { display: flex; align-items: center; gap: 26px; list-style: none; margin: 0; padding: 0; }
+      #pf-links li { margin: 0; padding: 0; }
+      #pf-links a {
+        font-size: 13px !important; font-weight: 500 !important; color: rgba(255,255,255,.65) !important;
+        text-decoration: none !important; letter-spacing: .04em; transition: color .2s;
+        background: none !important;
+      }
+      #pf-links a:hover { color: #22c55e !important; }
+      #pf-links a.pf-active { color: #22c55e !important; }
+
+      #pf-cta {
+        background: #22c55e !important; color: #0d1117 !important;
+        font-size: 13px; font-weight: 700;
+        padding: 9px 22px; border-radius: 8px;
+        text-decoration: none !important; letter-spacing: .04em;
+        white-space: nowrap; transition: background .2s;
+        display: inline-block;
+      }
+      #pf-cta:hover { background: #16a34a !important; color: #0d1117 !important; }
+
+      #pf-crumb {
+        position: fixed;
+        top: 62px; left: 0; right: 0;
+        height: 34px;
+        z-index: 2147483646;
+        background: #0d1117;
+        border-bottom: 1px solid rgba(34,197,94,.18);
+        display: flex; align-items: center; gap: 8px;
+        padding: 0 48px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 12px; color: rgba(255,255,255,.4);
+        box-sizing: border-box;
+      }
+      #pf-crumb a { color: rgba(255,255,255,.4) !important; text-decoration: none !important; }
+      #pf-crumb a:hover { color: #22c55e !important; }
+      #pf-crumb .pf-active { color: #22c55e !important; font-weight: 600; }
+      #pf-crumb .sep { opacity: .35; }
+
+      /* ============================================================
+         ROOT & REACT APP LAYOUT CORRECTIONS
+         ============================================================ */
+      html, body { margin: 0; padding: 0; background: #0d1117; overflow: hidden; }
+
+      /*
+       * Make #root a fixed container that fills the viewport
+       * below the portfolio navbar (96px) + breadcrumb (34px total = 96px).
+       * This prevents the body from scrolling so the React app's
+       * internal <main overflow-y-auto> is the only scroll surface.
+       */
+      #root {
+        position: fixed !important;
+        top: 96px !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+      }
+
+      /* The outer flex container (min-h-screen) must fill #root exactly */
+      #root > div {
+        min-height: 0 !important;
+        height: 100% !important;
+      }
+
+      /* Sidebar fills the flex row below TopNav — no h-screen needed */
+      #root aside {
+        height: 100% !important;
+      }
+
+      /* Mobile responsive */
+      @media (max-width: 900px) {
+        #pf-nav { padding: 0 16px; }
+        #pf-links { display: none; }
+        #pf-crumb { padding: 0 16px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- PORTFOLIO NAVBAR -->
+    <nav id="pf-nav">
+      <a href="../index.html" id="pf-brand">
+        <div id="pf-dot">KS</div>
+        <div id="pf-brand-text">
+          <span id="pf-brand-name">STRUCTURAL ENGINEER PRO</span>
+          <span id="pf-brand-sub">Kasun Samarasinghe</span>
+        </div>
+      </a>
+      <ul id="pf-links">
+        <li><a href="../index.html#services">Services</a></li>
+        <li><a href="../index.html#portfolio">Portfolio</a></li>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#tools" class="pf-active">Tools</a></li>
+        <li><a href="../index.html#blog">Blog</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+      <a href="../index.html#contact" id="pf-cta">Hire Me →</a>
+    </nav>
+
+    <!-- BREADCRUMB -->
+    <div id="pf-crumb">
+      <a href="../index.html">Home</a>
+      <span class="sep">›</span>
+      <a href="../index.html#tools">Tools</a>
+      <span class="sep">›</span>
+      <span class="pf-active">EC3 Steel Design</span>
+    </div>
+
+    <!-- REACT APP -->
+    <div id="root"></div>
+
+    <script src="./assets/app.js"></script>
+  </body>
+</html>

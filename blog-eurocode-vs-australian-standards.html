@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eurocode vs Australian Standards: Which Structural Design Code Does Your Project Need? | Kasun Samarasinghe</title>
+    <meta name="description" content="A structural engineer's complete comparison of Eurocodes (EC2, EC3, EC7) vs Australian Standards (AS3600, AS4100, AS2870) — differences, National Annexes, and when to use each.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://YOUR-DOMAIN.com/blog-eurocode-vs-australian-standards.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://YOUR-DOMAIN.com/blog-eurocode-vs-australian-standards.html">
+    <meta property="og:title" content="Eurocode vs Australian Standards: Which Design Code Does Your Project Need?">
+    <meta property="og:description" content="EC2 vs AS3600, EC3 vs AS4100, EC7 vs AS2870 — a structural engineer explains the key differences and when to use each code.">
+    <meta property="og:image" content="https://YOUR-DOMAIN.com/images/blog-structural-design.png">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Eurocode vs Australian Standards — Structural Design Code Guide">
+    <meta name="twitter:image" content="https://YOUR-DOMAIN.com/images/blog-structural-design.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Eurocode vs Australian Standards: Which Structural Design Code Does Your Project Need?",
+      "description": "A detailed comparison of Eurocodes and Australian Standards for structural design — covering concrete, steel, and geotechnical design with practical guidance on code selection.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://YOUR-DOMAIN.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-03-15",
+      "dateModified": "2026-05-11",
+      "image": "https://YOUR-DOMAIN.com/images/blog-structural-design.png",
+      "url": "https://YOUR-DOMAIN.com/blog-eurocode-vs-australian-standards.html",
+      "keywords": ["Eurocode", "Australian Standards", "AS3600", "EC2", "structural design codes", "EC3 vs AS4100"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html#services">Services</a>
+        <a href="index.html#portfolio">Portfolio</a>
+        <a href="index.html#blog">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">Structural Design</div>
+    <h1>Eurocode vs Australian Standards:<br><em>Which Design Code Does Your Project Need?</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>March 2026</span>
+        <span class="meta-sep">·</span>
+        <span>10 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Structural Engineer — EC &amp; AS Certified</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-structural-design.png" alt="Structural engineering drawings, calculations and blueprints spread across an engineering desk" class="blog-feat-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="blog-feat-fallback" style="display:none">📐</div>
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="intro">Why Design Code Selection Matters More Than You Think</h2>
+        <p>When a project owner engages a structural engineer, the design code used to calculate and verify every beam, column, slab, and foundation is rarely discussed. It is assumed to be an internal engineering decision — a technical detail the client needn't concern themselves with. This assumption is wrong, and it can have significant consequences.</p>
+        <p>Design codes determine <strong>load combinations, material partial factors, deflection limits, connection design methods, and seismic provisions</strong>. Two structurally identical buildings designed to Eurocodes and Australian Standards respectively will have different section sizes, different reinforcement quantities, and different calculated capacities — sometimes differing by 15–25% on individual elements. For a multi-storey commercial building, that difference in material quantities translates directly into construction cost.</p>
+        <p>More importantly: using the wrong design code for a jurisdiction can render a building non-compliant with local building regulations, requiring expensive redesign before permits are issued.</p>
+
+        <div class="highlight-box">
+            <p>⚠️ <strong>Critical note:</strong> The design code is not just a preference — it is typically mandated by the local building authority or the contract specification. Always confirm which code is required before engaging your structural engineer.</p>
+        </div>
+
+        <h2 id="eurocodes">The Eurocodes: Europe's Unified Structural Framework</h2>
+        <p>The Eurocodes are a family of ten European Standards (EN 1990 to EN 1999) published by the European Committee for Standardization (CEN) and now adopted across all 34 CEN member countries as the basis for structural design. They replaced a patchwork of national codes — British Standards, DIN norms, NF norms — with a single harmonised framework.</p>
+
+        <h3>The Ten Eurocodes</h3>
+        <table class="blog-table">
+            <thead>
+                <tr><th>Eurocode</th><th>Subject</th><th>Key Design Areas</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="badge-green">EC0</span> EN 1990</td><td>Basis of Structural Design</td><td>Load combinations, limit states, reliability</td></tr>
+                <tr><td><span class="badge-green">EC1</span> EN 1991</td><td>Actions on Structures</td><td>Dead loads, live loads, wind, snow, thermal</td></tr>
+                <tr><td><span class="badge-green">EC2</span> EN 1992</td><td>Concrete Structures</td><td>RC beams, columns, slabs, foundations, prestress</td></tr>
+                <tr><td><span class="badge-green">EC3</span> EN 1993</td><td>Steel Structures</td><td>Steel beams, columns, connections, cold-formed</td></tr>
+                <tr><td><span class="badge-green">EC4</span> EN 1994</td><td>Composite Structures</td><td>Steel-concrete composite beams and columns</td></tr>
+                <tr><td><span class="badge-green">EC5</span> EN 1995</td><td>Timber Structures</td><td>Solid timber, glulam, CLT, engineered wood</td></tr>
+                <tr><td><span class="badge-green">EC6</span> EN 1996</td><td>Masonry Structures</td><td>Unreinforced and reinforced masonry walls</td></tr>
+                <tr><td><span class="badge-green">EC7</span> EN 1997</td><td>Geotechnical Design</td><td>Spread footings, piles, retaining walls, slopes</td></tr>
+                <tr><td><span class="badge-green">EC8</span> EN 1998</td><td>Seismic Design</td><td>Earthquake resistance, ductility classes, detailing</td></tr>
+                <tr><td><span class="badge-green">EC9</span> EN 1999</td><td>Aluminium Structures</td><td>Structural aluminium members and connections</td></tr>
+            </tbody>
+        </table>
+
+        <h3>National Annexes: The Critical Detail</h3>
+        <p>Each Eurocode contains <strong>Nationally Determined Parameters (NDPs)</strong> — values that each country sets independently to reflect local conditions. These are published in a National Annex (NA) for each country. The UK National Annex to EC2, the Irish NA, the German NA, and the Belgian NA all set different partial material factors, load combination coefficients, and detailing requirements.</p>
+        <p>This means that designing to "EC2" without specifying the National Annex is incomplete. A structure designed to EC2 with the UK NA will have different reinforcement provision than the same structure designed to EC2 with the Belgian NA — sometimes meaningfully so.</p>
+
+        <div class="stat-row">
+            <div class="stat-box">
+                <div class="stat-num">34</div>
+                <div class="stat-label">European countries using Eurocodes as their national standard</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num">10</div>
+                <div class="stat-label">Individual Eurocode standards (EC0 through EC9)</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num">60+</div>
+                <div class="stat-label">Individual parts across the full Eurocode family</div>
+            </div>
+        </div>
+
+        <h2 id="australian">Australian Standards: The AS Framework</h2>
+        <p>Australian Standards (AS) are published by Standards Australia and form the mandatory design basis for structural work in all Australian states and territories under the National Construction Code (NCC). They are also widely used in New Zealand, Papua New Guinea, and some Pacific Island nations, and are often specified for Australian-funded international infrastructure projects.</p>
+
+        <h3>Key Structural Australian Standards</h3>
+        <table class="blog-table">
+            <thead>
+                <tr><th>Standard</th><th>Subject</th><th>Equivalent Eurocode</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="badge-green">AS 3600</span></td><td>Concrete Structures</td><td>Eurocode 2 (EC2)</td></tr>
+                <tr><td><span class="badge-green">AS 4100</span></td><td>Steel Structures</td><td>Eurocode 3 (EC3)</td></tr>
+                <tr><td><span class="badge-green">AS 1720</span></td><td>Timber Structures</td><td>Eurocode 5 (EC5)</td></tr>
+                <tr><td><span class="badge-green">AS 2870</span></td><td>Residential Slabs & Footings</td><td>Partially EC7</td></tr>
+                <tr><td><span class="badge-green">AS 4600</span></td><td>Cold-Formed Steel</td><td>EC3 Part 1-3</td></tr>
+                <tr><td><span class="badge-green">AS 1170.1</span></td><td>Permanent & Imposed Actions</td><td>EC1 Part 1-1</td></tr>
+                <tr><td><span class="badge-green">AS 1170.2</span></td><td>Wind Actions</td><td>EC1 Part 1-4</td></tr>
+                <tr><td><span class="badge-green">AS 1170.4</span></td><td>Earthquake Actions</td><td>Eurocode 8 (EC8)</td></tr>
+            </tbody>
+        </table>
+
+        <p>Australian Standards use a <strong>limit state design (LSD) philosophy</strong> identical in concept to the Eurocodes — Ultimate Limit State (ULS) and Serviceability Limit State (SLS) — but with different partial factors, load combination rules, and material-specific detailing requirements calibrated to Australian material production standards and climate.</p>
+
+        <h2 id="comparison">Key Technical Differences: EC vs AS</h2>
+
+        <h3>Concrete Design: EC2 vs AS 3600</h3>
+        <p>Both codes use limit state design with factored loads and material partial factors. The key differences lie in <strong>load combination coefficients</strong>, <strong>partial material factors</strong>, and <strong>deflection control methods</strong>:</p>
+        <ul>
+            <li><strong>Partial factor for concrete (γc):</strong> EC2 uses 1.5 for ULS; AS 3600 uses a capacity reduction factor (φ) of 0.65–0.85 depending on action type — a different mathematical framing of the same safety concept.</li>
+            <li><strong>Load combinations:</strong> EC0 uses 1.35G + 1.5Q as the dominant combination; AS 1170.0 uses 1.2G + 1.5Q — resulting in different governing load cases for the same structure.</li>
+            <li><strong>Minimum reinforcement:</strong> EC2 minimum steel ratios for beams and slabs differ slightly from AS 3600, affecting lightly loaded members most.</li>
+            <li><strong>Deflection limits:</strong> Both codes specify L/250 for total deflection affecting non-structural elements, but the calculation methods for long-term creep and shrinkage effects differ significantly.</li>
+        </ul>
+
+        <h3>Steel Design: EC3 vs AS 4100</h3>
+        <p>Both codes are LRFD-based (Load and Resistance Factor Design concept), but classification systems differ:</p>
+        <ul>
+            <li><strong>Section classification:</strong> EC3 uses Class 1–4; AS 4100 uses Compact/Non-compact/Slender — with different width-to-thickness limits for each class.</li>
+            <li><strong>Member buckling:</strong> EC3 uses European buckling curves (a0, a, b, c, d) calibrated to European steel production; AS 4100 uses its own slenderness correction factors — producing different results for identical steel sections.</li>
+            <li><strong>Connection design:</strong> EC3 Part 1-8 provides comprehensive bolted and welded connection design; AS 4100 Chapter 9 covers similar scope but with different bolt categories (8.8/S, 8.8/TB, 8.8/TF).</li>
+        </ul>
+
+        <h2 id="which">Which Code Should Your Project Use?</h2>
+        <p>The answer is almost always determined by <strong>where the building is located and what the local building authority requires</strong>. However, several common scenarios arise:</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Project Location / Context</th><th>Recommended Code</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>UK, Ireland, Europe (all countries)</td><td><strong>Eurocodes</strong> + relevant National Annex</td><td>Mandatory under national regulations</td></tr>
+                <tr><td>Australia, New Zealand</td><td><strong>Australian Standards</strong></td><td>Required under NCC; state-specific provisions apply</td></tr>
+                <tr><td>Middle East (UAE, Qatar, KSA)</td><td>Eurocodes (common) or AISC/ACI (US)</td><td>Client/authority specification governs — no uniform mandate</td></tr>
+                <tr><td>Southeast Asia (SG, MY, PH)</td><td>Mixed: Eurocodes, BS, or local adaptations</td><td>Singapore uses SS EN (Singapore Eurocode); Malaysia uses MS EN</td></tr>
+                <tr><td>Sri Lanka, South Asia</td><td>British Standards (legacy) or Eurocodes</td><td>Transitioning to Eurocodes in most professional practices</td></tr>
+                <tr><td>Australian-funded overseas project</td><td>Often Australian Standards</td><td>Check contract specification — AS may be required by funder</td></tr>
+            </tbody>
+        </table>
+
+        <div class="highlight-box">
+            <p>🌏 <strong>International projects:</strong> When a project spans multiple jurisdictions or has no clearly mandated code, I typically recommend Eurocodes — they are the most internationally recognised, the most comprehensively documented, and increasingly adopted as the global default in markets transitioning away from legacy national codes.</p>
+        </div>
+
+        <h2 id="role">The Structural Engineer's Role in Code Selection</h2>
+        <p>A competent structural engineer practicing internationally must be proficient in both code families. This is not merely about knowing which equations to apply — it requires a deep understanding of the <strong>philosophy, safety margin calibration, and construction industry context</strong> behind each code.</p>
+        <p>On international projects, I work to the code specified in the contract or required by the local authority. Where the code is unspecified, I engage with the client to establish the correct basis of design before any calculations begin — because changing codes mid-project means redesigning every element from scratch.</p>
+        <p>Both Eurocodes and Australian Standards are rigorous, well-tested frameworks that produce safe, efficient structures when applied correctly. The key is knowing which applies to your project and engaging an engineer with genuine, hands-on experience in both systems.</p>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#intro">Why Code Selection Matters</a></li>
+                <li><a href="#eurocodes">The Eurocodes (EC0–EC9)</a></li>
+                <li><a href="#australian">Australian Standards (AS)</a></li>
+                <li><a href="#comparison">Key Technical Differences</a></li>
+                <li><a href="#which">Which Code for Your Project?</a></li>
+                <li><a href="#role">The Engineer's Role</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">📐</div>
+            <h4>Need Structural Design to EC or AS?</h4>
+            <p>Full structural analysis and design to Eurocodes or Australian Standards using SAP2000 and SpaceGass. Delivered worldwide.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+            <a href="index.html#pricing" class="sidebar-cta-secondary">See Pricing →</a>
+        </div>
+    </aside>
+</div>
+
+<section class="blog-related">
+    <h3>Related Articles</h3>
+    <div class="related-grid">
+        <a href="blog-what-is-bim.html" class="related-card">
+            <span class="rel-cat">BIM Fundamentals</span>
+            <span class="rel-title">What Is BIM? A Complete Guide for Clients, Architects & Engineers</span>
+            <span class="rel-link">Read Article →</span>
+        </a>
+        <a href="blog-clash-detection.html" class="related-card">
+            <span class="rel-cat">Clash Detection</span>
+            <span class="rel-title">How Navisworks Clash Detection Saves Thousands Before Construction Begins</span>
+            <span class="rel-link">Read Article →</span>
+        </a>
+    </div>
+</section>
+
+<section class="blog-bottom-cta">
+    <h2>Need Structural Design to<br><em>Eurocodes or Australian Standards?</em></h2>
+    <p>With hands-on experience in both code families across 50+ projects, I deliver fully compliant structural analysis and design — for residential, commercial, and industrial structures worldwide.</p>
+    <div class="blog-cta-btns">
+        <a href="index.html#contact" class="btn-cta-green">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.975 0C5.375 0 0 5.373 0 11.975c0 2.11.548 4.09 1.503 5.82L0 24l6.335-1.493A11.932 11.932 0 0011.975 24c6.6 0 11.975-5.373 11.975-11.975C23.95 5.373 18.575 0 11.975 0zm0 21.818a9.84 9.84 0 01-5.022-1.379l-.36-.213-3.761.886.9-3.666-.233-.376A9.832 9.832 0 012.182 11.975c0-5.406 4.398-9.793 9.793-9.793 5.394 0 9.793 4.387 9.793 9.793 0 5.405-4.399 9.843-9.793 9.843z"/></svg>
+            WhatsApp Quote
+        </a>
+        <a href="index.html#services" class="btn-cta-outline">View All Services →</a>
+    </div>
+</section>
+
+<footer class="blog-footer">
+    <span>© 2026 Kasun Samarasinghe — Structural Engineer & BIM Specialist</span>
+    <a href="index.html">← Back to Portfolio</a>
+</footer>
+
+</body>
+</html>

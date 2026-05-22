@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME CSS VARIABLES
+   These are applied via [data-theme="dark"] / [data-theme="light"]
+   on the <html> element, toggled by useSteelStore.toggleTheme().
+═══════════════════════════════════════════════════════════════ */
+
+/* ── LIGHT (default) ────────────────────────────────────────── */
+:root,
+[data-theme="light"] {
+  --color-surface:    #f6f8fa;
+  --color-surface-2:  #ffffff;
+  --color-surface-3:  #f0f3f6;
+  --color-surface-4:  #e8ecf0;
+  --color-border:     #d0d7de;
+  --color-border-sub: rgba(0,0,0,0.08);
+  --color-text:       #1f2328;
+  --color-text-muted: #57606a;
+  --color-text-dim:   rgba(31,35,40,0.55);
+  --color-accent:     #16a34a;
+  --color-accent-h:   #15803d;
+  --color-accent-bg:  rgba(22,163,74,0.10);
+  --color-tooltip-bg: #1f2328;
+  --color-table-alt:  #f0f3f6;
+  --shadow-sm:        0 1px 3px rgba(0,0,0,0.10);
+  --shadow-md:        0 4px 16px rgba(0,0,0,0.12);
+  --shadow-nav:       0 -4px 20px rgba(0,0,0,0.08);
+}
+
+/* ── DARK ───────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --color-surface:    #0d1117;
+  --color-surface-2:  #161b22;
+  --color-surface-3:  #1c2128;
+  --color-surface-4:  #21262d;
+  --color-border:     #30363d;
+  --color-border-sub: rgba(255,255,255,0.08);
+  --color-text:       #e6edf3;
+  --color-text-muted: #8b949e;
+  --color-text-dim:   rgba(230,237,243,0.45);
+  --color-accent:     #22c55e;
+  --color-accent-h:   #16a34a;
+  --color-accent-bg:  rgba(34,197,94,0.10);
+  --color-tooltip-bg: #21262d;
+  --color-table-alt:  #1c2128;
+  --shadow-sm:        0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md:        0 4px 16px rgba(0,0,0,0.5);
+  --shadow-nav:       0 -4px 20px rgba(0,0,0,0.4);
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+}
+
+/*
+ * KaTeX Fix: Tailwind's box-sizing:border-box (applied via @layer base above)
+ * breaks KaTeX's span-based layout engine which requires content-box sizing.
+ * This block MUST be outside @layer so it has higher specificity than Tailwind.
+ * Also do NOT override font-size — KaTeX needs its own 1.21em/1.2 font scale.
+ */
+.katex,
+.katex *,
+.katex::before,
+.katex::after,
+.katex *::before,
+.katex *::after {
+  box-sizing: content-box !important;
+}
+
+/* Colour-scheme neutral: keep KaTeX text readable in both themes */
+.katex { color: inherit; }
+
+@layer components {
+  /* Card */
+  .card {
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-text-muted);
+    border-radius: 9999px;
+  }
+
+  /* Pass / Fail badges */
+  .pass-badge {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
+    background-color: rgba(34,197,94,0.15);
+    color: #16a34a;
+    border: 1px solid rgba(34,197,94,0.4);
+  }
+  .fail-badge {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
+    background-color: rgba(248,113,113,0.15);
+    color: #dc2626;
+    border: 1px solid rgba(248,113,113,0.4);
+  }
+
+  /* Step card */
+  .step-card {
+    @apply rounded-xl p-6 mb-4;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+  }
+
+  /* Hide scrollbar utility */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Theme transition helper applied to panels */
+  .theme-panel {
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+}
