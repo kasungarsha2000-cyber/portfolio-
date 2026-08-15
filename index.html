@@ -598,39 +598,120 @@
             <div class="section-line"></div>
         </div>
         <div class="section-head-row">
-            <h2 class="section-h2">Let's Have a Look<br>at <em>My Portfolio</em></h2>
-            <a href="#contact" class="btn-green-sm">View All →</a>
+            <h2 class="section-h2">Featured Engineering<br><em>Projects &amp; BIM Models</em></h2>
+            <a href="#contact" class="btn-green-sm">Request Custom Project →</a>
         </div>
 
-        <div class="port-intro-text reveal">
-            <p>A 2-storey residential building — complete BIM architectural modeling delivered in Revit. All 8 images
-                below are from the same coordinated project model. Click any image to view full size.</p>
-        </div>
-        <div class="port-gallery-grid">
-            <div class="port-gallery-item port-gallery-featured reveal" onclick="openLightbox(0)">
-                <img src="images/project1.jpg" alt="2-Storey Residential BIM Model — 3D Overview, Autodesk Revit LOD 350" loading="lazy">
+        <p class="section-sub-text reveal">Explore multi-disciplinary engineering projects featuring end-to-end Architectural planning, Eurocode structural designs, MEP coordination, and high-precision Autodesk Revit LOD 350 BIM models.</p>
+
+        <!-- PORTFOLIO SHOWCASE LIST -->
+        <div class="portfolio-projects-list">
+
+            <!-- PROJECT 1: FEATURED 2-STOREY RESIDENTIAL BUILDING -->
+            <div class="port-card featured-port-card reveal">
+                <div class="port-card-top-badge">
+                    <span class="badge-dot"></span> FEATURED MULTI-DISCIPLINARY SHOWCASE
+                </div>
+
+                <!-- Hero Architectural Render Banner -->
+                <div class="port-hero-banner" onclick="openLightbox(0)">
+                    <img src="images/arch-view.webp" alt="2-Storey Residential Residence — Exterior Architectural 3D Render" loading="lazy" onerror="this.onerror=null;this.src='images/arch-view.png';">
+                    <div class="port-hero-overlay">
+                        <div class="port-hero-tag">🏛️ Exterior Architectural 3D Render</div>
+                        <div class="port-hero-zoom-btn"><span>🔍 View Full Resolution</span></div>
+                    </div>
+                </div>
+
+                <!-- Project Content Body -->
+                <div class="port-card-body">
+                    <div class="port-card-header">
+                        <div>
+                            <div class="port-tags-row">
+                                <span class="pt-tag">Architectural Design</span>
+                                <span class="pt-tag">Structural Eurocode 2</span>
+                                <span class="pt-tag">MEP Systems</span>
+                                <span class="pt-tag">Autodesk Revit LOD 350</span>
+                            </div>
+                            <h3 class="port-project-title">Multi-Disciplinary 2-Storey Residential Building</h3>
+                        </div>
+                        <div class="port-rate-pill">
+                            <span class="pr-label">Scope</span>
+                            <span class="pr-val">LOD 350 Full Design</span>
+                        </div>
+                    </div>
+
+                    <p class="port-project-desc">
+                        A complete multi-disciplinary building design package engineered for a luxury 2-storey residential building.
+                        My scope encompassed full <strong>Architectural space planning &amp; exterior rendering</strong>,
+                        rigorous <strong>Structural Engineering compliant with Eurocode 2 (EN 1992-1-1)</strong> for foundations, columns, beams, and suspended RC floor slabs,
+                        as well as integrated <strong>MEP Engineering</strong> (cold/hot water supply, foul drainage, power distribution, architectural lighting, and split-system HVAC routing).
+                    </p>
+
+                    <!-- Technical Specs Grid -->
+                    <div class="port-specs-grid">
+                        <div class="ps-card">
+                            <div class="ps-icon">🏛️</div>
+                            <div class="ps-title">Architectural Design</div>
+                            <div class="ps-desc">Parametric 3D Revit model, space layout, elevations, and exterior photorealistic renders.</div>
+                        </div>
+                        <div class="ps-card">
+                            <div class="ps-icon">🧱</div>
+                            <div class="ps-title">Structural Engineering</div>
+                            <div class="ps-desc">Eurocode 2 (EN 1992-1-1) verifications for pad footings, RC columns, beams &amp; slabs.</div>
+                        </div>
+                        <div class="ps-card">
+                            <div class="ps-icon">⚡</div>
+                            <div class="ps-title">MEP Systems</div>
+                            <div class="ps-desc">Integrated plumbing supply/drainage, electrical power/lighting, and HVAC routing.</div>
+                        </div>
+                        <div class="ps-card">
+                            <div class="ps-icon">📐</div>
+                            <div class="ps-title">BIM Deliverables</div>
+                            <div class="ps-desc">Autodesk Revit LOD 350 coordinated model, AutoCAD 2D drawings &amp; quantity schedules.</div>
+                        </div>
+                    </div>
+
+                    <!-- Coordinated BIM Drawings Sub-Gallery Carousel (8 Screenshots) -->
+                    <div class="port-subgallery-header">
+                        <h4 class="subg-title">Coordinated Revit BIM Drawings &amp; Technical Views</h4>
+                        <span class="subg-count">8 Model Views</span>
+                    </div>
+
+                    <div class="port-carousel-wrapper">
+                        <button class="port-carousel-btn prev-btn" id="portCarouselPrev" aria-label="Previous view">‹</button>
+                        <div class="port-carousel-viewport" id="portCarouselViewport">
+                            <div class="port-carousel-track" id="portCarouselTrack">
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(1)">
+                                    <img src="images/project1.webp" alt="2-Storey Residential BIM Model — 3D Overview" loading="lazy" onerror="this.onerror=null;this.src='images/project1.jpg';">
+                                </div>
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(2)">
+                                    <img src="images/project2.webp" alt="2-Storey Residential BIM Model — Ground Floor Plan" loading="lazy" onerror="this.onerror=null;this.src='images/project2.jpg';">
+                                </div>
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(3)">
+                                    <img src="images/project3.webp" alt="2-Storey Residential BIM Model — Front Elevation" loading="lazy" onerror="this.onerror=null;this.src='images/project3.jpg';">
+                                </div>
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(4)">
+                                    <img src="images/project4.webp" alt="2-Storey Residential BIM Model — Side Elevation" loading="lazy" onerror="this.onerror=null;this.src='images/project4.jpg';">
+                                </div>
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(5)">
+                                    <img src="images/project5.webp" alt="2-Storey Residential BIM Model — 3D Perspective" loading="lazy" onerror="this.onerror=null;this.src='images/project5.jpg';">
+                                </div>
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(6)">
+                                    <img src="images/project6.webp" alt="2-Storey Residential BIM Model — Building Section" loading="lazy" onerror="this.onerror=null;this.src='images/project6.jpg';">
+                                </div>
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(7)">
+                                    <img src="images/project7.webp" alt="2-Storey Residential BIM Model — Interior Layout" loading="lazy" onerror="this.onerror=null;this.src='images/project7.jpg';">
+                                </div>
+                                <div class="port-carousel-slide reveal" onclick="openLightbox(8)">
+                                    <img src="images/project8.webp" alt="2-Storey Residential BIM Model — Structural Detail" loading="lazy" onerror="this.onerror=null;this.src='images/project8.jpg';">
+                                </div>
+                            </div>
+                        </div>
+                        <button class="port-carousel-btn next-btn" id="portCarouselNext" aria-label="Next view">›</button>
+                    </div>
+                </div>
             </div>
-            <div class="port-gallery-item reveal" onclick="openLightbox(1)">
-                <img src="images/project2.jpg" alt="2-Storey Residential BIM Model — Ground Floor Plan, Autodesk Revit" loading="lazy">
-            </div>
-            <div class="port-gallery-item reveal" onclick="openLightbox(2)">
-                <img src="images/project3.jpg" alt="2-Storey Residential BIM Model — Front Elevation View, Autodesk Revit" loading="lazy">
-            </div>
-            <div class="port-gallery-item reveal" onclick="openLightbox(3)">
-                <img src="images/project4.jpg" alt="2-Storey Residential BIM Model — Side Elevation View, Autodesk Revit" loading="lazy">
-            </div>
-            <div class="port-gallery-item reveal" onclick="openLightbox(4)">
-                <img src="images/project5.jpg" alt="2-Storey Residential BIM Model — 3D Perspective View, Autodesk Revit" loading="lazy">
-            </div>
-            <div class="port-gallery-item reveal" onclick="openLightbox(5)">
-                <img src="images/project6.jpg" alt="2-Storey Residential BIM Model — Section View, Autodesk Revit" loading="lazy">
-            </div>
-            <div class="port-gallery-item reveal" onclick="openLightbox(6)">
-                <img src="images/project7.jpg" alt="2-Storey Residential BIM Model — Interior Room View, Autodesk Revit" loading="lazy">
-            </div>
-            <div class="port-gallery-item reveal" onclick="openLightbox(7)">
-                <img src="images/project8.jpg" alt="2-Storey Residential BIM Model — Structural Detail View, Autodesk Revit" loading="lazy">
-            </div>
+
         </div>
 
         <!-- Lightbox -->
@@ -643,28 +724,14 @@
                 <div class="lb-caption" id="lbCaption"></div>
             </div>
         </div>
-
-        <div class="port-project-meta reveal">
-            <div class="port-meta-tags"><span>BIM Architectural
-                    Modeling</span><span>Revit</span><span>AutoCAD</span><span>2-Storey Residential</span><span>LOD
-                    350</span></div>
-            <div class="port-meta-row">
-                <div class="port-meta-desc">Full BIM architectural model of a 2-storey residential building. Includes
-                    all floors, elevations, sections, and 3D views. Modeled in Autodesk Revit with AutoCAD integration.
-                </div>
-                <div class="port-meta-price">
-                    <div class="port-price-label">Project Budget</div>
-                    <div class="port-price-val">$499</div>
-                    <div class="port-price-note">Fixed project rate</div>
-                </div>
-            </div>
-        </div>
     </section>
 
     <!-- ═══════════════ TIMELINE ═══════════════ -->
     <section id="timeline" class="section timeline-section">
         <!-- Interactive Background Image Reveal Layer -->
         <div id="timeline-bg-reveal" class="timeline-bg-reveal"></div>
+        <!-- Light Wave Pulse & Mist Aura Layer -->
+        <div id="timeline-light-wave" class="timeline-light-wave"></div>
 
         <div class="section-label-wrap">
             <div class="section-line"></div>
@@ -677,7 +744,7 @@
         <div class="timeline-legend reveal">
             <div class="tl-legend-side left">
                 <span class="tl-legend-icon">🎓</span>
-                <span class="tl-legend-title">Academic &amp; Qualifications</span>
+                <span class="tl-legend-title">Academic Qualifications</span>
             </div>
             <div class="tl-legend-divider"></div>
             <div class="tl-legend-side right">
@@ -690,11 +757,11 @@
         <div class="timeline-central-wrap">
             <div class="timeline-central-line"></div>
 
-            <!-- Timeline Item 1: MPhil (Academic - Left) -->
-            <div class="tl-row tl-left reveal">
-                <div class="tl-content">
-                    <div class="tl-card academic" data-bg="images/service-structural-design.webp">
-                        <div class="tl-card-bg-overlay" style="background-image: url('images/service-structural-design.webp');"></div>
+            <!-- 2024 Year Node: Dual Entry (Both Academic MPhil & Career BIM Modeler linked to single 2024 Node) -->
+            <div class="tl-row tl-dual reveal">
+                <!-- Academic Card (Left) -->
+                <div class="tl-content left">
+                    <div class="tl-card academic" data-bg="images/timeline/mphil-struct.webp">
                         <div class="tl-card-top">
                             <span class="tl-badge academic">🎓 Academic</span>
                             <span class="tl-period active"><span class="pulse-green"></span> 2024 – Present</span>
@@ -706,23 +773,17 @@
                         </div>
                     </div>
                 </div>
-                <div class="tl-node active">
-                    <div class="tl-node-dot"></div>
-                    <div class="tl-node-pulse"></div>
-                </div>
-                <div class="tl-empty"></div>
-            </div>
 
-            <!-- Timeline Item 2: Civil Engineer & BIM Modeler (Career - Right) -->
-            <div class="tl-row tl-right reveal">
-                <div class="tl-empty"></div>
-                <div class="tl-node active">
+                <!-- Shared 2024 Central Node -->
+                <div class="tl-node active dual-node">
+                    <span class="tl-node-year">2024</span>
                     <div class="tl-node-dot"></div>
                     <div class="tl-node-pulse"></div>
                 </div>
-                <div class="tl-content">
-                    <div class="tl-card career" data-bg="images/service-bim-structural.webp">
-                        <div class="tl-card-bg-overlay" style="background-image: url('images/service-bim-structural.webp');"></div>
+
+                <!-- Career Card (Right) -->
+                <div class="tl-content right">
+                    <div class="tl-card career" data-bg="images/timeline/civil-bim-modeler.webp">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period active"><span class="pulse-green"></span> 2024 – Present</span>
@@ -736,15 +797,15 @@
                 </div>
             </div>
 
-            <!-- Timeline Item 3: Civil & Environmental Engineer (Career - Right) -->
+            <!-- 2023 Year Node: Career -->
             <div class="tl-row tl-right reveal">
                 <div class="tl-empty"></div>
                 <div class="tl-node">
+                    <span class="tl-node-year">2023</span>
                     <div class="tl-node-dot"></div>
                 </div>
-                <div class="tl-content">
-                    <div class="tl-card career" data-bg="images/service-eurocode-design.webp">
-                        <div class="tl-card-bg-overlay" style="background-image: url('images/service-eurocode-design.webp');"></div>
+                <div class="tl-content right">
+                    <div class="tl-card career" data-bg="images/timeline/civil-env-engineer.webp">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period">2023 – 2024</span>
@@ -758,37 +819,15 @@
                 </div>
             </div>
 
-            <!-- Timeline Item 4: BSc (Hons) (Academic - Left) -->
-            <div class="tl-row tl-left reveal">
-                <div class="tl-content">
-                    <div class="tl-card academic" data-bg="images/project1.webp">
-                        <div class="tl-card-bg-overlay" style="background-image: url('images/project1.webp');"></div>
-                        <div class="tl-card-top">
-                            <span class="tl-badge academic">🎓 Academic</span>
-                            <span class="tl-period">2019 – 2024</span>
-                        </div>
-                        <h3 class="tl-role">BSc (Hons) Civil &amp; Environmental Engineering</h3>
-                        <div class="tl-place">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
-                            University of Ruhuna, Sri Lanka
-                        </div>
-                    </div>
-                </div>
-                <div class="tl-node">
-                    <div class="tl-node-dot"></div>
-                </div>
-                <div class="tl-empty"></div>
-            </div>
-
-            <!-- Timeline Item 5: Design Engineer (Career - Right) -->
+            <!-- 2022 Year Node: Career -->
             <div class="tl-row tl-right reveal">
                 <div class="tl-empty"></div>
                 <div class="tl-node">
+                    <span class="tl-node-year">2022</span>
                     <div class="tl-node-dot"></div>
                 </div>
-                <div class="tl-content">
-                    <div class="tl-card career" data-bg="images/service-bim-coordination.webp">
-                        <div class="tl-card-bg-overlay" style="background-image: url('images/service-bim-coordination.webp');"></div>
+                <div class="tl-content right">
+                    <div class="tl-card career" data-bg="images/timeline/design-engineer.webp">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period">2022 – 2023</span>
@@ -802,15 +841,15 @@
                 </div>
             </div>
 
-            <!-- Timeline Item 6: Freelance BIM Specialist (Career - Right) -->
+            <!-- 2021 Year Node: Career -->
             <div class="tl-row tl-right reveal">
                 <div class="tl-empty"></div>
                 <div class="tl-node">
+                    <span class="tl-node-year">2021</span>
                     <div class="tl-node-dot"></div>
                 </div>
-                <div class="tl-content">
-                    <div class="tl-card career" data-bg="images/service-clash-detection.webp">
-                        <div class="tl-card-bg-overlay" style="background-image: url('images/service-clash-detection.webp');"></div>
+                <div class="tl-content right">
+                    <div class="tl-card career" data-bg="images/timeline/freelance-bim-spec.webp">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period active"><span class="pulse-green"></span> 2021 – Present</span>
@@ -824,11 +863,32 @@
                 </div>
             </div>
 
-            <!-- Timeline Item 7: G.C.E. A/L (Academic - Left) -->
+            <!-- 2019 Year Node: Academic -->
             <div class="tl-row tl-left reveal">
-                <div class="tl-content">
-                    <div class="tl-card academic" data-bg="images/project5.webp">
-                        <div class="tl-card-bg-overlay" style="background-image: url('images/project5.webp');"></div>
+                <div class="tl-content left">
+                    <div class="tl-card academic" data-bg="images/timeline/bsc-civil-eng.webp">
+                        <div class="tl-card-top">
+                            <span class="tl-badge academic">🎓 Academic</span>
+                            <span class="tl-period">2019 – 2024</span>
+                        </div>
+                        <h3 class="tl-role">BSc (Hons) Civil &amp; Environmental Engineering</h3>
+                        <div class="tl-place">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+                            University of Ruhuna, Sri Lanka
+                        </div>
+                    </div>
+                </div>
+                <div class="tl-node">
+                    <span class="tl-node-year">2019</span>
+                    <div class="tl-node-dot"></div>
+                </div>
+                <div class="tl-empty"></div>
+            </div>
+
+            <!-- 2016 Year Node: Academic -->
+            <div class="tl-row tl-left reveal">
+                <div class="tl-content left">
+                    <div class="tl-card academic" data-bg="images/timeline/gce-al-science.webp">
                         <div class="tl-card-top">
                             <span class="tl-badge academic">🎓 Academic</span>
                             <span class="tl-period">2016 – 2018</span>
@@ -841,6 +901,7 @@
                     </div>
                 </div>
                 <div class="tl-node">
+                    <span class="tl-node-year">2016</span>
                     <div class="tl-node-dot"></div>
                 </div>
                 <div class="tl-empty"></div>

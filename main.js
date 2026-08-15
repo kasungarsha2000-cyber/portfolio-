@@ -467,14 +467,15 @@ document.addEventListener('keydown', e => {
 
 /* ── LIGHTBOX ── */
 const lbImages = [
-  { src: 'images/project1.jpg', caption: 'BIM Residential Building — Overview' },
-  { src: 'images/project2.jpg', caption: 'Ground Floor Plan' },
-  { src: 'images/project3.jpg', caption: 'Front Elevation View' },
-  { src: 'images/project4.jpg', caption: 'Side Elevation View' },
-  { src: 'images/project5.jpg', caption: '3D Perspective View' },
-  { src: 'images/project6.jpg', caption: 'Section View' },
-  { src: 'images/project7.jpg', caption: 'Interior Layout' },
-  { src: 'images/project8.jpg', caption: 'Roof Plan' },
+  { src: 'images/arch-view.webp', caption: '2-Storey Residential Residence — Architectural Exterior 3D Render' },
+  { src: 'images/project1.jpg', caption: '2-Storey Residential BIM Model — 3D Structural Overview (Autodesk Revit LOD 350)' },
+  { src: 'images/project2.jpg', caption: '2-Storey Residential BIM Model — Ground Floor Architectural Plan' },
+  { src: 'images/project3.jpg', caption: '2-Storey Residential BIM Model — Front Exterior Elevation' },
+  { src: 'images/project4.jpg', caption: '2-Storey Residential BIM Model — Side Architectural Elevation' },
+  { src: 'images/project5.jpg', caption: '2-Storey Residential BIM Model — 3D Perspective & Spatial View' },
+  { src: 'images/project6.jpg', caption: '2-Storey Residential BIM Model — Cross-Sectional Building View' },
+  { src: 'images/project7.jpg', caption: '2-Storey Residential BIM Model — Interior Architectural Layout' },
+  { src: 'images/project8.jpg', caption: '2-Storey Residential BIM Model — Structural Reinforcement Detail' }
 ];
 let lbCurrent = 0;
 
@@ -516,12 +517,115 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeLightbox();
 });
 
-/* ── TIMELINE INTERACTIVE HOVER BACKGROUND REVEAL ── */
+/* ── AUTO-ROTATING & MANUAL BIM DRAWINGS CAROUSEL ── */
+function initBimCarousel() {
+  const viewport = document.getElementById('portCarouselViewport');
+  const prevBtn = document.getElementById('portCarouselPrev');
+  const nextBtn = document.getElementById('portCarouselNext');
+
+  if (!viewport) return;
+
+  let autoTimer = null;
+  const scrollStep = 296;
+  const intervalMs = 3000;
+
+  function advanceCarousel() {
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+    if (viewport.scrollLeft >= maxScroll - 10) {
+      viewport.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      viewport.scrollBy({ left: scrollStep, behavior: 'smooth' });
+    }
+  }
+
+  function startAuto() {
+    stopAuto();
+    autoTimer = setInterval(advanceCarousel, intervalMs);
+  }
+
+  function stopAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      stopAuto();
+      if (viewport.scrollLeft <= 10) {
+        viewport.scrollTo({ left: viewport.scrollWidth, behavior: 'smooth' });
+      } else {
+        viewport.scrollBy({ left: -scrollStep, behavior: 'smooth' });
+      }
+      startAuto();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      stopAuto();
+      advanceCarousel();
+      startAuto();
+    });
+  }
+
+  viewport.addEventListener('mouseenter', stopAuto);
+  viewport.addEventListener('mouseleave', startAuto);
+  viewport.addEventListener('touchstart', stopAuto, { passive: true });
+  viewport.addEventListener('touchend', startAuto, { passive: true });
+
+  startAuto();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initBimCarousel);
+} else {
+  initBimCarousel();
+}
+
+/* ── TIMELINE INTERACTIVE MISTY LIGHT-WAVE HOVER BACKGROUND REVEAL ── */
 function initTimelineHoverBg() {
+  const timelineSection = document.getElementById('timeline');
   const bgReveal = document.getElementById('timeline-bg-reveal');
+  const lightWave = document.getElementById('timeline-light-wave');
   const tlCards = document.querySelectorAll('#timeline .tl-card');
 
-  if (!bgReveal || !tlCards.length) return;
+  if (!bgReveal || !tlCards.length || !timelineSection) return;
+
+  function triggerMistWave(card) {
+    const currentBg = card.getAttribute('data-bg');
+    if (!currentBg) return;
+
+    const sectionRect = timelineSection.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+
+    const cardCenterX = cardRect.left + cardRect.width / 2 - sectionRect.left;
+    const cardCenterY = cardRect.top + cardRect.height / 2 - sectionRect.top;
+
+    const xPct = Math.round((cardCenterX / sectionRect.width) * 10000) / 100;
+    const yPct = Math.round((cardCenterY / sectionRect.height) * 10000) / 100;
+
+    // Position light spotlight & mist aura relative to hovered card position
+    bgReveal.style.setProperty('--reveal-x', `${xPct}%`);
+    bgReveal.style.setProperty('--reveal-y', `${yPct}%`);
+
+    if (lightWave) {
+      lightWave.style.setProperty('--reveal-x-px', `${cardCenterX}px`);
+      lightWave.style.setProperty('--reveal-y-px', `${cardCenterY}px`);
+
+      // Trigger expanding light wave pulse
+      lightWave.classList.remove('active');
+      void lightWave.offsetWidth; // Force reflow
+      lightWave.classList.add('active');
+    }
+
+    // Set background image & activate misty spotlight mask reveal
+    bgReveal.style.backgroundImage = `url('${currentBg}')`;
+    bgReveal.classList.add('active');
+  }
 
   tlCards.forEach(card => {
     const bgUrl = card.getAttribute('data-bg');
@@ -531,24 +635,17 @@ function initTimelineHoverBg() {
     }
 
     card.addEventListener('mouseenter', () => {
-      const currentBg = card.getAttribute('data-bg');
-      if (currentBg) {
-        bgReveal.style.backgroundImage = `url('${currentBg}')`;
-        bgReveal.classList.add('active');
-      }
+      triggerMistWave(card);
     });
 
     card.addEventListener('mouseleave', () => {
       bgReveal.classList.remove('active');
+      if (lightWave) lightWave.classList.remove('active');
     });
 
     // Touch support for mobile viewports
     card.addEventListener('touchstart', () => {
-      const currentBg = card.getAttribute('data-bg');
-      if (currentBg) {
-        bgReveal.style.backgroundImage = `url('${currentBg}')`;
-        bgReveal.classList.add('active');
-      }
+      triggerMistWave(card);
     }, { passive: true });
   });
 }
