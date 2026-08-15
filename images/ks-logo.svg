@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <!-- Platinum Silver Gradient for K -->
+    <linearGradient id="ksV4White" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+
+    <!-- Electric Cyber Emerald Gradient for S -->
+    <linearGradient id="ksV4Emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f089"/>
+      <stop offset="50%" stop-color="#00d072"/>
+      <stop offset="100%" stop-color="#009447"/>
+    </linearGradient>
+
+    <!-- Metallic Specular Highlight -->
+    <linearGradient id="ksV4Highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Ambient Shadow Filter for Depth on Any Background -->
+    <filter id="ksV4Shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#00f089" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- TRANSPARENT BACKGROUND - ULTRA-SLEEK LUXURY TECH MONOGRAM (KS) -->
+  <g filter="url(#ksV4Shadow)" transform="translate(1, 0)">
+
+    <!-- LETTER K: Clean Architectural Precision Pillar & Diagonal Beams -->
+    <!-- Vertical Spine Pillar -->
+    <path fill="url(#ksV4White)" d="
+      M 16 16
+      H 28
+      V 84
+      H 16
+      Z
+    "/>
+
+    <!-- K Top Arm (Sleek Tapered Beam) -->
+    <polygon points="28,44 58,16 72,16 38,48" fill="url(#ksV4White)"/>
+
+    <!-- K Bottom Arm (Sleek Tapered Beam) -->
+    <polygon points="32,44 38,48 72,84 58,84 28,52" fill="url(#ksV4White)"/>
+
+    <!-- Top Pillar Highlight Facet -->
+    <rect x="16" y="16" width="12" height="5" fill="url(#ksV4Highlight)"/>
+
+    <!-- LETTER S: Intertwined Fluid Cyber Ribbon -->
+    <!-- S Top Loop -->
+    <path fill="url(#ksV4Emerald)" d="
+      M 50 16
+      C 68 16 85 17 86 28
+      C 87 38 60 41 60,50
+      C 60 58 87 61 85,72
+      C 83 83 68 84 50 84
+      L 45 76
+      C 62 76 74 75 74 67
+      C 74 60 47 56 47 47
+      C 47 38 74 33 74 25
+      C 74 22 62 22 45 22
+      Z
+    "/>
+
+    <!-- S Center Accent Gem Facet -->
+    <polygon points="50,16 64,16 60,20 45,20" fill="#00f089" opacity="0.9"/>
+  </g>
+</svg>

@@ -44,6 +44,17 @@ body {
     letter-spacing: .02em;
 }
 
+.blog-nav-brand img {
+    display: block;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.blog-nav-brand img:hover {
+    transform: scale(1.05);
+    filter: drop-shadow(0 3px 8px rgba(0, 240, 137, 0.4));
+}
+
 .blog-nav-dot {
     width: 8px;
     height: 8px;

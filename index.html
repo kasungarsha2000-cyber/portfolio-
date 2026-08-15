@@ -16,7 +16,8 @@
     <meta name="theme-color" content="#00c566">
 
     <!-- Favicon & app icons -->
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/svg+xml" href="images/ks-logo.svg">
+    <link rel="alternate icon" type="image/png" href="images/logo.png">
     <link rel="shortcut icon" href="images/logo.png">
     <link rel="apple-touch-icon" href="images/logo.png">
 
@@ -175,7 +176,7 @@
     <!-- ═══════════════ NAV ═══════════════ -->
     <nav class="navbar" id="mainNav">
         <div class="nav-brand">
-            <div class="nav-dot nav-dot-logo">KS</div>
+            <img src="images/ks-logo.svg" alt="KS — Kasun Samarasinghe logo" class="nav-logo-img" width="34" height="34">
             <div class="nav-brand-text">
                 <span class="nav-name">STRUCTURAL ENGINEER</span>
                 <span class="nav-sub">Kasun Samarasinghe</span>
@@ -728,11 +729,6 @@
 
     <!-- ═══════════════ TIMELINE ═══════════════ -->
     <section id="timeline" class="section timeline-section">
-        <!-- Interactive Background Image Reveal Layer -->
-        <div id="timeline-bg-reveal" class="timeline-bg-reveal"></div>
-        <!-- Light Wave Pulse & Mist Aura Layer -->
-        <div id="timeline-light-wave" class="timeline-light-wave"></div>
-
         <div class="section-label-wrap">
             <div class="section-line"></div>
             <span class="section-label">Background</span>
@@ -761,7 +757,7 @@
             <div class="tl-row tl-dual reveal">
                 <!-- Academic Card (Left) -->
                 <div class="tl-content left">
-                    <div class="tl-card academic" data-bg="images/timeline/mphil-struct.webp">
+                    <div class="tl-card academic">
                         <div class="tl-card-top">
                             <span class="tl-badge academic">🎓 Academic</span>
                             <span class="tl-period active"><span class="pulse-green"></span> 2024 – Present</span>
@@ -783,7 +779,7 @@
 
                 <!-- Career Card (Right) -->
                 <div class="tl-content right">
-                    <div class="tl-card career" data-bg="images/timeline/civil-bim-modeler.webp">
+                    <div class="tl-card career">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period active"><span class="pulse-green"></span> 2024 – Present</span>
@@ -805,7 +801,7 @@
                     <div class="tl-node-dot"></div>
                 </div>
                 <div class="tl-content right">
-                    <div class="tl-card career" data-bg="images/timeline/civil-env-engineer.webp">
+                    <div class="tl-card career">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period">2023 – 2024</span>
@@ -827,7 +823,7 @@
                     <div class="tl-node-dot"></div>
                 </div>
                 <div class="tl-content right">
-                    <div class="tl-card career" data-bg="images/timeline/design-engineer.webp">
+                    <div class="tl-card career">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period">2022 – 2023</span>
@@ -849,7 +845,7 @@
                     <div class="tl-node-dot"></div>
                 </div>
                 <div class="tl-content right">
-                    <div class="tl-card career" data-bg="images/timeline/freelance-bim-spec.webp">
+                    <div class="tl-card career">
                         <div class="tl-card-top">
                             <span class="tl-badge career">💼 Career</span>
                             <span class="tl-period active"><span class="pulse-green"></span> 2021 – Present</span>
@@ -866,7 +862,7 @@
             <!-- 2019 Year Node: Academic -->
             <div class="tl-row tl-left reveal">
                 <div class="tl-content left">
-                    <div class="tl-card academic" data-bg="images/timeline/bsc-civil-eng.webp">
+                    <div class="tl-card academic">
                         <div class="tl-card-top">
                             <span class="tl-badge academic">🎓 Academic</span>
                             <span class="tl-period">2019 – 2024</span>
@@ -888,7 +884,7 @@
             <!-- 2016 Year Node: Academic -->
             <div class="tl-row tl-left reveal">
                 <div class="tl-content left">
-                    <div class="tl-card academic" data-bg="images/timeline/gce-al-science.webp">
+                    <div class="tl-card academic">
                         <div class="tl-card-top">
                             <span class="tl-badge academic">🎓 Academic</span>
                             <span class="tl-period">2016 – 2018</span>
@@ -927,7 +923,7 @@
             <div class="pricing-preview-card reveal">
                 <div class="pp-badge">Fixed Scope</div>
                 <h3 class="pp-title">Project-Based</h3>
-                <div class="pp-price">$300 <span>/ starting</span></div>
+                <div class="pp-price">$50 <span>/ starting</span></div>
                 <p class="pp-desc">Ideal for well-defined deliverables like single 3D Revit models, specific clash reports, or structural calculation packages.</p>
                 <ul class="pp-features">
                     <li>✓ Fixed upfront quotation</li>
@@ -942,7 +938,7 @@
             <div class="pricing-preview-card featured reveal">
                 <div class="pp-badge popular">Most Popular</div>
                 <h3 class="pp-title">Hourly Consulting</h3>
-                <div class="pp-price">$35 <span>/ hr</span></div>
+                <div class="pp-price">$30 <span>/ hr</span></div>
                 <p class="pp-desc">Best for evolving scopes, continuous design revisions, model auditing, or ad-hoc technical support on active projects.</p>
                 <ul class="pp-features">
                     <li>✓ Accurate time-tracked billing</li>
@@ -957,7 +953,7 @@
             <div class="pricing-preview-card reveal">
                 <div class="pp-badge">Dedicated</div>
                 <h3 class="pp-title">Monthly Retainer</h3>
-                <div class="pp-price">$1,200 <span>/ month</span></div>
+                <div class="pp-price">$2,000 <span>/ month</span></div>
                 <p class="pp-desc">For engineering consultancies and contractors requiring dedicated monthly BIM modeling and structural design capacity.</p>
                 <ul class="pp-features">
                     <li>✓ 40+ dedicated hours per month</li>
@@ -1195,8 +1191,8 @@
         <div class="footer-top">
             <div class="footer-brand">
                 <div class="footer-logo">
-                    <div class="nav-dot large"></div>
-                    <span>Kasun</span>
+                    <img src="images/ks-logo.svg" alt="KS logo" class="footer-logo-img" width="40" height="40">
+                    <span>Kasun Samarasinghe</span>
                 </div>
                 <p class="footer-tagline">Structural Engineer &amp; BIM Specialist.<br>Building the future, one model at
                     a time.</p>

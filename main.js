@@ -517,30 +517,72 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeLightbox();
 });
 
-/* ── AUTO-ROTATING & MANUAL BIM DRAWINGS CAROUSEL ── */
+/* ── ENDLESS AUTO-ROTATING & MANUAL BIM DRAWINGS CAROUSEL ── */
 function initBimCarousel() {
   const viewport = document.getElementById('portCarouselViewport');
+  const track = document.getElementById('portCarouselTrack');
   const prevBtn = document.getElementById('portCarouselPrev');
   const nextBtn = document.getElementById('portCarouselNext');
 
-  if (!viewport) return;
+  if (!viewport || !track) return;
+
+  // Clone every original slide once so the strip repeats seamlessly —
+  // the scroll position silently wraps inside the doubled track and
+  // the viewer never sees an empty slot or a hard jump-back.
+  const originals = Array.from(track.children);
+  if (!originals.length) return;
+  const firstClone = originals[0].cloneNode(true);
+  firstClone.setAttribute('aria-hidden', 'true');
+  firstClone.setAttribute('tabindex', '-1');
+  track.appendChild(firstClone);
+  originals.slice(1).forEach(slide => {
+    const clone = slide.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.setAttribute('tabindex', '-1');
+    track.appendChild(clone);
+  });
 
   let autoTimer = null;
+  let loopWidth = 0;
   const scrollStep = 296;
   const intervalMs = 3000;
 
-  function advanceCarousel() {
-    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
-    if (viewport.scrollLeft >= maxScroll - 10) {
-      viewport.scrollTo({ left: 0, behavior: 'smooth' });
-    } else {
-      viewport.scrollBy({ left: scrollStep, behavior: 'smooth' });
+  function measureLoop() {
+    // Exact distance from the first original to its clone — one full lap
+    loopWidth = firstClone.offsetLeft - originals[0].offsetLeft;
+  }
+  measureLoop();
+  window.addEventListener('resize', measureLoop);
+  window.addEventListener('load', measureLoop);
+
+  // Instantly (invisibly) wrap the scroll offset back into the first copy
+  function silentJump(left) {
+    const prevBehavior = viewport.style.scrollBehavior;
+    viewport.style.scrollBehavior = 'auto';
+    viewport.scrollLeft = left;
+    viewport.style.scrollBehavior = prevBehavior;
+  }
+
+  viewport.addEventListener('scroll', () => {
+    if (loopWidth <= 0) measureLoop();
+    if (loopWidth > 0 && viewport.scrollLeft >= loopWidth - 1) {
+      silentJump(viewport.scrollLeft - loopWidth);
     }
+  }, { passive: true });
+
+  function advanceCarousel(dir) {
+    if (loopWidth <= 0) measureLoop();
+    if (dir < 0 && viewport.scrollLeft < scrollStep) {
+      // Wrap forward into the cloned copy first so the backwards
+      // scroll is always possible — endless in both directions.
+      silentJump(viewport.scrollLeft + loopWidth);
+    }
+    viewport.scrollBy({ left: dir * scrollStep, behavior: 'smooth' });
   }
 
   function startAuto() {
     stopAuto();
-    autoTimer = setInterval(advanceCarousel, intervalMs);
+    autoTimer = setInterval(() => advanceCarousel(1), intervalMs);
   }
 
   function stopAuto() {
@@ -554,11 +596,7 @@ function initBimCarousel() {
     prevBtn.addEventListener('click', (e) => {
       e.preventDefault();
       stopAuto();
-      if (viewport.scrollLeft <= 10) {
-        viewport.scrollTo({ left: viewport.scrollWidth, behavior: 'smooth' });
-      } else {
-        viewport.scrollBy({ left: -scrollStep, behavior: 'smooth' });
-      }
+      advanceCarousel(-1);
       startAuto();
     });
   }
@@ -567,7 +605,7 @@ function initBimCarousel() {
     nextBtn.addEventListener('click', (e) => {
       e.preventDefault();
       stopAuto();
-      advanceCarousel();
+      advanceCarousel(1);
       startAuto();
     });
   }
@@ -586,74 +624,110 @@ if (document.readyState === 'loading') {
   initBimCarousel();
 }
 
-/* ── TIMELINE INTERACTIVE MISTY LIGHT-WAVE HOVER BACKGROUND REVEAL ── */
-function initTimelineHoverBg() {
-  const timelineSection = document.getElementById('timeline');
-  const bgReveal = document.getElementById('timeline-bg-reveal');
-  const lightWave = document.getElementById('timeline-light-wave');
-  const tlCards = document.querySelectorAll('#timeline .tl-card');
+/* ── FLOATING PROFILE BADGES: ORGANIC DRIFT + DRAG + ELASTIC SPRING RECOIL ── */
+function initFloatTagPhysics() {
+  const tags = document.querySelectorAll('.about-circle-wrap .float-tag');
+  if (!tags.length) return;
 
-  if (!bgReveal || !tlCards.length || !timelineSection) return;
+  const STIFFNESS = 0.22; // spring pull toward the anchor point
+  const DAMPING = 0.68;   // velocity decay — fast start, smooth settle
 
-  function triggerMistWave(card) {
-    const currentBg = card.getAttribute('data-bg');
-    if (!currentBg) return;
+  const state = Array.from(tags).map((el, i) => {
+    // Kill the CSS keyframe float so JS owns the transform entirely
+    el.style.animation = 'none';
+    return {
+      el,
+      x: 0, y: 0,             // current offset from CSS anchor position
+      vx: 0, vy: 0,
+      dragging: false,
+      springing: true,         // ease gently into the drift orbit on load
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.35 + Math.random() * 0.4,
+      ampX: 5 + Math.random() * 6,
+      ampY: 7 + Math.random() * 7,
+      pointerId: null,
+      startPointer: { x: 0, y: 0 },
+      startOffset: { x: 0, y: 0 }
+    };
+  });
 
-    const sectionRect = timelineSection.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-
-    const cardCenterX = cardRect.left + cardRect.width / 2 - sectionRect.left;
-    const cardCenterY = cardRect.top + cardRect.height / 2 - sectionRect.top;
-
-    const xPct = Math.round((cardCenterX / sectionRect.width) * 10000) / 100;
-    const yPct = Math.round((cardCenterY / sectionRect.height) * 10000) / 100;
-
-    // Position light spotlight & mist aura relative to hovered card position
-    bgReveal.style.setProperty('--reveal-x', `${xPct}%`);
-    bgReveal.style.setProperty('--reveal-y', `${yPct}%`);
-
-    if (lightWave) {
-      lightWave.style.setProperty('--reveal-x-px', `${cardCenterX}px`);
-      lightWave.style.setProperty('--reveal-y-px', `${cardCenterY}px`);
-
-      // Trigger expanding light wave pulse
-      lightWave.classList.remove('active');
-      void lightWave.offsetWidth; // Force reflow
-      lightWave.classList.add('active');
-    }
-
-    // Set background image & activate misty spotlight mask reveal
-    bgReveal.style.backgroundImage = `url('${currentBg}')`;
-    bgReveal.classList.add('active');
+  function driftTarget(s, t) {
+    return {
+      x: Math.sin(t * s.speed + s.phase) * s.ampX,
+      y: Math.cos(t * s.speed * 0.8 + s.phase * 1.3) * s.ampY
+    };
   }
 
-  tlCards.forEach(card => {
-    const bgUrl = card.getAttribute('data-bg');
-    if (bgUrl) {
-      const img = new Image();
-      img.src = bgUrl;
+  function loop(now) {
+    const t = now / 1000;
+    state.forEach(s => {
+      if (s.dragging) {
+        // Position is driven directly by pointermove — nothing to do here
+      } else if (s.springing) {
+        // Elastic recoil: accelerate toward the drift orbit, dampen velocity
+        const target = driftTarget(s, t);
+        s.vx = (s.vx + (target.x - s.x) * STIFFNESS) * DAMPING;
+        s.vy = (s.vy + (target.y - s.y) * STIFFNESS) * DAMPING;
+        s.x += s.vx;
+        s.y += s.vy;
+        if (Math.abs(target.x - s.x) < 0.6 && Math.abs(target.y - s.y) < 0.6 &&
+            Math.abs(s.vx) < 0.08 && Math.abs(s.vy) < 0.08) {
+          s.springing = false; // settled — hand back to pure drift
+        }
+      } else {
+        // Slow organic drift around the anchor
+        const target = driftTarget(s, t);
+        s.x = target.x;
+        s.y = target.y;
+      }
+      s.el.style.transform = `translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px)`;
+    });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  state.forEach(s => {
+    s.el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      s.dragging = true;
+      s.springing = false;
+      s.pointerId = e.pointerId;
+      s.startPointer = { x: e.clientX, y: e.clientY };
+      s.startOffset = { x: s.x, y: s.y };
+      s.vx = 0;
+      s.vy = 0;
+      try { s.el.setPointerCapture(e.pointerId); } catch (_) {}
+      s.el.style.cursor = 'grabbing';
+      s.el.style.zIndex = '30';
+    });
+
+    s.el.addEventListener('pointermove', e => {
+      if (!s.dragging || e.pointerId !== s.pointerId) return;
+      const nx = s.startOffset.x + (e.clientX - s.startPointer.x);
+      const ny = s.startOffset.y + (e.clientY - s.startPointer.y);
+      s.vx = nx - s.x; // record throw velocity for a lively release
+      s.vy = ny - s.y;
+      s.x = nx;
+      s.y = ny;
+    });
+
+    function release(e) {
+      if (!s.dragging || e.pointerId !== s.pointerId) return;
+      s.dragging = false;
+      s.springing = true; // elastic recoil back toward the drift orbit
+      s.pointerId = null;
+      s.el.style.cursor = 'grab';
+      s.el.style.zIndex = '';
     }
-
-    card.addEventListener('mouseenter', () => {
-      triggerMistWave(card);
-    });
-
-    card.addEventListener('mouseleave', () => {
-      bgReveal.classList.remove('active');
-      if (lightWave) lightWave.classList.remove('active');
-    });
-
-    // Touch support for mobile viewports
-    card.addEventListener('touchstart', () => {
-      triggerMistWave(card);
-    }, { passive: true });
+    s.el.addEventListener('pointerup', release);
+    s.el.addEventListener('pointercancel', release);
   });
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initTimelineHoverBg);
+  document.addEventListener('DOMContentLoaded', initFloatTagPhysics);
 } else {
-  initTimelineHoverBg();
+  initFloatTagPhysics();
 }
 
 
