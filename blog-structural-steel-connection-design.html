@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Structural Steel Connection Design: Bolts, Welds & Moment Joints to EC3 | Kasun Samarasinghe</title>
+    <meta name="description" content="A comprehensive structural steel connection design guide per Eurocode 3 (EN 1993-1-8): non-preloaded and preloaded bolts, fillet weld capacity, and end-plate moment connections.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-structural-steel-connection-design.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-structural-steel-connection-design.html">
+    <meta property="og:title" content="Structural Steel Connection Design: Bolts, Welds & Moment Joints to EC3">
+    <meta property="og:description" content="In-depth guide to EN 1993-1-8 connection design: component method, shear & tension interaction in bolts, fillet weld design, and moment joint stiffness classification.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-steel-connection-design.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Structural Steel Connection Design to EC3">
+    <meta name="twitter:description" content="Learn EN 1993-1-8 connection principles: bolt shear/bearing, weld strength, and T-stub flexural resistance.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-steel-connection-design.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Structural Steel Connection Design: Bolts, Welds & Moment Joints to EC3 (EN 1993-1-8)",
+      "description": "Comprehensive design guide for structural steel connections per Eurocode 3 (EN 1993-1-8).",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-02",
+      "dateModified": "2026-06-02",
+      "image": "https://kasunsamarasinghe.com/images/blog-steel-connection-design.webp",
+      "url": "https://kasunsamarasinghe.com/blog-structural-steel-connection-design.html",
+      "keywords": ["Eurocode 3", "EN 1993-1-8", "steel connection design", "bolted joints", "fillet welds", "moment connection", "T-stub model"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">Steel Engineering</div>
+    <h1>Structural Steel Connection Design:<br><em>Bolts, Welds & Moment Joints to EC3</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>10 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-steel-connection-design.webp" alt="Heavy structural steel bolted moment connection during site erection" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="component-method">1. The Component Method (EN 1993-1-8)</h2>
+        <p>Eurocode 3 Part 1-8 (EN 1993-1-8) evaluates joint behavior using the <strong>Component Method</strong>. Every structural connection is modeled as an assembly of basic springs representing elemental components: column web in tension, beam flange in compression, end-plate in bending, and bolts in tension or shear.</p>
+        <p>This approach allows engineers to calculate joint resistance (<i>M</i><sub>j,Rd</sub>), rotational stiffness (<i>S</i><sub>j,ini</sub>), and rotation capacity (&phi;<sub>cd</sub>) in a unified framework.</p>
+
+        <h2 id="bolted-joints">2. Bolted Connection Verification</h2>
+        <p>Bolts are categorized by grade (e.g., 8.8 or 10.9) and preloading status (Category A, B, C for shear; Category D, E for tension). For non-preloaded Category A bolts in shear, the design shear resistance per shear plane <i>F</i><sub>v,Rd</sub> is:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>F</i><sub>v,Rd</sub> = &alpha;<sub>v</sub> &middot; <i>f</i><sub>ub</sub> &middot; <i>A</i> / &gamma;<sub>M2</sub>
+        </div>
+
+        <p>Where &alpha;<sub>v</sub> = 0.6 for Grade 8.8 (when shear plane passes through threaded portion) and &gamma;<sub>M2</sub> = 1.25. The bearing resistance <i>F</i><sub>b,Rd</sub> of the connected plate is verified by:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>F</i><sub>b,Rd</sub> = <i>k</i><sub>1</sub> &middot; &alpha;<sub>b</sub> &middot; <i>f</i><sub>u</sub> &middot; <i>d</i> &middot; <i>t</i> / &gamma;<sub>M2</sub>
+        </div>
+
+        <p>When bolts experience simultaneous shear (<i>F</i><sub>v,Ed</sub>) and tension (<i>F</i><sub>t,Ed</sub>), the interaction criterion must be satisfied:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            (<i>F</i><sub>v,Ed</sub> / <i>F</i><sub>v,Rd</sub>) + (<i>F</i><sub>t,Ed</sub> / 1.4 <i>F</i><sub>t,Rd</sub>) &le; 1.0
+        </div>
+
+        <h2 id="weld-design">3. Fillet Weld Design (Directional Method)</h2>
+        <p>EN 1993-1-8 provides two methods for weld design: the Directional Method and the Simplified Method. Under the Directional Method, stresses on the throat area (<i>a</i> &middot; <i>l</i>) are resolved into normal stress perpendicular to the throat (&sigma;<sub>&perp;</sub>), normal stress parallel to throat (&sigma;<sub>||</sub>), shear stress perpendicular to throat (&tau;<sub>&perp;</sub>), and shear stress parallel to throat (&tau;<sub>||</sub>).</p>
+
+        <p>The weld is adequate if both criteria are satisfied:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            [&sigma;<sub>&perp;</sub><sup>2</sup> + 3 &middot; (&tau;<sub>&perp;</sub><sup>2</sup> + &tau;<sub>||</sub><sup>2</sup>)]<sup>0.5</sup> &le; <i>f</i><sub>u</sub> / (&beta;<sub>w</sub> &middot; &gamma;<sub>M2</sub>)&nbsp;&nbsp;AND&nbsp;&nbsp;&sigma;<sub>&perp;</sub> &le; 0.9 <i>f</i><sub>u</sub> / &gamma;<sub>M2</sub>
+        </div>
+
+        <p>Where correlation factor &beta;<sub>w</sub> depends on steel grade (0.8 for S275, 0.85 for S355, 1.0 for S460).</p>
+
+        <h2 id="moment-connections">4. Bolted End-Plate Moment Connections & T-Stubs</h2>
+        <p>T-stub model idealization is used to evaluate equivalent tension resistance of end-plates and column flanges. Three failure modes are evaluated:</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Mode</th><th>Description</th><th>Governing Factor</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Mode 1</td><td>Complete yielding of the flange / end-plate</td><td>Plastic bending resistance of plate (prying action present)</td></tr>
+                <tr><td>Mode 2</td><td>Bolt failure with yielding of the flange / end-plate</td><td>Combined bolt tension + reduced prying action</td></tr>
+                <tr><td>Mode 3</td><td>Bolt failure alone</td><td>Tension resistance of bolt group (no prying)</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="summary">Key Design Rules</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Edge Distances</h4><p>Ensure <i>e</i><sub>1</sub> &ge; 1.2 <i>d</i><sub>0</sub> and <i>e</i><sub>2</sub> &ge; 1.2 <i>d</i><sub>0</sub> to avoid premature tear-out.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Stiffness Classification</h4><p>Classify joints as Rigid, Semi-Rigid, or Nominally Pinned relative to beam stiffness <i>EI</i>/<i>L</i>.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Ductility & Detailing</h4><p>In plastic analysis, ensure connection resistance exceeds member capacity to guarantee hinge formation in member.</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#component-method">Component Method</a></li>
+                <li><a href="#bolted-joints">Bolted Connections</a></li>
+                <li><a href="#weld-design">Fillet Weld Design</a></li>
+                <li><a href="#moment-connections">Moment Connections & T-Stubs</a></li>
+                <li><a href="#summary">Key Design Rules</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">🔩</div>
+            <h4>Need Steel Connection Packages?</h4>
+            <p>IDEA Statica & EC3 compliant steel connection design packages with component checks and drawings.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer & BIM Specialist specializing in steel frame analysis, advanced connection detailing, and Eurocode compliance.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Steel Connection Calculations?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I provide IDEA Statica & EC3 compliant steel connection design packages complete with component checks and fabrication drawings.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

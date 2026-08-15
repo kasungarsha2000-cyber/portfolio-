@@ -247,19 +247,43 @@ function toggleFaq(item) {
   if (!wasOpen) item.classList.add('open');
 }
 
-/* ── MOBILE NAV ── */
+/* ── MOBILE NAV: slide-in drawer + backdrop ── */
 const hamburger = document.getElementById('hamburger');
 const mobileNav = document.getElementById('mobileNav');
-if (hamburger) {
-  hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('open');
-    mobileNav?.classList.toggle('open');
-  });
+
+// Inject backdrop element once so we don't need to touch every page's HTML
+let mobileBackdrop = document.querySelector('.mobile-nav-backdrop');
+if (!mobileBackdrop && mobileNav) {
+  mobileBackdrop = document.createElement('div');
+  mobileBackdrop.className = 'mobile-nav-backdrop';
+  document.body.appendChild(mobileBackdrop);
+  mobileBackdrop.addEventListener('click', closeMobile);
+}
+
+function openMobile() {
+  hamburger?.classList.add('open');
+  mobileNav?.classList.add('open');
+  mobileBackdrop?.classList.add('open');
+  document.body.style.overflow = 'hidden';
 }
 function closeMobile() {
   hamburger?.classList.remove('open');
   mobileNav?.classList.remove('open');
+  mobileBackdrop?.classList.remove('open');
+  document.body.style.overflow = '';
 }
+if (hamburger) {
+  hamburger.addEventListener('click', () => {
+    if (mobileNav?.classList.contains('open')) closeMobile();
+    else openMobile();
+  });
+}
+// Escape key closes the drawer
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileNav?.classList.contains('open')) closeMobile();
+});
+// Any link inside the drawer closes it on click
+mobileNav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setTimeout(closeMobile, 60)));
 
 /* ── NAV: dark over hero → white after scrolling past hero ── */
 const mainNav = document.getElementById('mainNav');
@@ -297,6 +321,23 @@ const barObserver = new IntersectionObserver(entries => {
 const toolsSection = document.getElementById('tools');
 if (toolsSection) barObserver.observe(toolsSection);
 
+/* ── RELIABLE HASH SCROLL (handles cross-page anchor nav) ── */
+(function () {
+  function scrollToHash() {
+    const hash = window.location.hash;
+    if (!hash || hash === '#') return;
+    const target = document.querySelector(hash);
+    if (!target) return;
+    const navH = (document.getElementById('mainNav') || { offsetHeight: 72 }).offsetHeight;
+    const y = target.getBoundingClientRect().top + window.scrollY - navH - 10;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+  // Fire on load (handles cross-page navigation with a hash)
+  window.addEventListener('load', () => setTimeout(scrollToHash, 80));
+  // Fire on same-page hash changes
+  window.addEventListener('hashchange', scrollToHash);
+})();
+
 /* ── STAGGER SERVICE CARDS ON LOAD ── */
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.svc-card').forEach((card, i) => {
@@ -308,7 +349,61 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ── QUOTE POPUP ── */
+/* ── Auto-inject the quote popup on any page that doesn't have it ── */
+function ensureQuotePopup() {
+  if (document.getElementById('quotePopup')) return;
+  const wa = `<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.975 0C5.375 0 0 5.373 0 11.975c0 2.11.548 4.09 1.503 5.82L0 24l6.335-1.493A11.932 11.932 0 0011.975 24c6.6 0 11.975-5.373 11.975-11.975C23.95 5.373 18.575 0 11.975 0zm0 21.818a9.84 9.84 0 01-5.022-1.379l-.36-.213-3.761.886.9-3.666-.233-.376A9.832 9.832 0 012.182 11.975c0-5.406 4.398-9.793 9.793-9.793 5.394 0 9.793 4.387 9.793 9.793 0 5.405-4.399 9.843-9.793 9.843z"/></svg>`;
+  const services = [
+    'BIM Architectural Modeling', 'BIM Structural Modeling', 'BIM MEP Modeling',
+    'Navisworks Clash Detection & Resolution', 'BIM Coordination',
+    'Structural Design using SAP2000 & SpaceGass', 'Eurocode Structural Design',
+    'Australian Standards Design'
+  ];
+  const svcBtns = services.map(s => {
+    const shortLabel = s
+      .replace('BIM Architectural Modeling', 'BIM Architectural')
+      .replace('BIM Structural Modeling', 'BIM Structural')
+      .replace('BIM MEP Modeling', 'BIM MEP')
+      .replace('Navisworks Clash Detection & Resolution', 'Clash Detection')
+      .replace('Structural Design using SAP2000 & SpaceGass', 'Structural Design')
+      .replace('Eurocode Structural Design', 'Eurocode Design');
+    return `<button class="pop-btn" type="button" data-service="${s.replace(/"/g,'&quot;')}" onclick="popSvcToggle(this,'${s.replace(/'/g,"\\'")}')">${shortLabel}</button>`;
+  }).join('');
+  const html = `
+  <div class="popup-overlay" id="quotePopup" onclick="closePopupOutside(event)">
+    <div class="popup-box">
+      <button class="popup-close" onclick="closeQuotePopup()" aria-label="Close">&times;</button>
+      <div class="popup-header">
+        <div class="popup-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3 class="popup-title">Request a Quote</h3>
+        <p class="popup-sub">Fill in your details and I'll respond via WhatsApp within 24 hours.</p>
+      </div>
+      <div class="popup-body">
+        <div class="popup-row">
+          <div class="popup-field"><label class="popup-label">Your Name</label><input type="text" id="popName" class="popup-input" placeholder="e.g. John Smith"></div>
+          <div class="popup-field"><label class="popup-label">Company / Project</label><input type="text" id="popCompany" class="popup-input" placeholder="e.g. ABC Construction Ltd."></div>
+        </div>
+        <div class="popup-field">
+          <label class="popup-label">Service(s) Required</label>
+          <div class="popup-picker">
+            ${svcBtns}
+            <button class="pop-btn pop-other-btn" type="button" data-service="Other / Custom Inquiry" style="grid-column:span 2;text-align:center" onclick="popSvcToggle(this,'Other / Custom Inquiry')">Other / Custom</button>
+          </div>
+        </div>
+        <div id="popDynFields"></div>
+        <button class="popup-send-btn" onclick="sendPopupQuote()">${wa} Send via WhatsApp</button>
+      </div>
+    </div>
+  </div>`;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = html.trim();
+  document.body.appendChild(wrap.firstChild);
+}
+
 function openQuotePopup(svc) {
+  ensureQuotePopup();
   popSelected.clear();
   document.querySelectorAll('.pop-btn').forEach(b => b.classList.remove('on'));
   if (svc) {
@@ -372,14 +467,14 @@ document.addEventListener('keydown', e => {
 
 /* ── LIGHTBOX ── */
 const lbImages = [
-  { src: 'images/project1.png', caption: 'BIM Residential Building — Overview' },
-  { src: 'images/project2.png', caption: 'Ground Floor Plan' },
-  { src: 'images/project3.png', caption: 'Front Elevation View' },
-  { src: 'images/project4.png', caption: 'Side Elevation View' },
-  { src: 'images/project5.png', caption: '3D Perspective View' },
-  { src: 'images/project6.png', caption: 'Section View' },
-  { src: 'images/project7.png', caption: 'Interior Layout' },
-  { src: 'images/project8.png', caption: 'Roof Plan' },
+  { src: 'images/project1.jpg', caption: 'BIM Residential Building — Overview' },
+  { src: 'images/project2.jpg', caption: 'Ground Floor Plan' },
+  { src: 'images/project3.jpg', caption: 'Front Elevation View' },
+  { src: 'images/project4.jpg', caption: 'Side Elevation View' },
+  { src: 'images/project5.jpg', caption: '3D Perspective View' },
+  { src: 'images/project6.jpg', caption: 'Section View' },
+  { src: 'images/project7.jpg', caption: 'Interior Layout' },
+  { src: 'images/project8.jpg', caption: 'Roof Plan' },
 ];
 let lbCurrent = 0;
 

@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eurocode 2 (EN 1992-1-1) Structural Concrete Design Guide &amp; Reactive Sandbox | Kasun Samarasinghe</title>
+    <meta name="description" content="Comprehensive Eurocode 2 (EN 1992-1-1) reinforced concrete structural design guide, micro-step clause verification, decision-tree pathways, LaTeX formulas, CAD diagrams, and reactive sandboxes by Kasun Samarasinghe, Chartered Structural Engineer.">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/ec2-rc-design-guide.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/ec2-rc-design-guide.html">
+    <meta property="og:title" content="Eurocode 2 (EN 1992-1-1) RC Design Guide &amp; Sandbox — Kasun Samarasinghe">
+    <meta property="og:description" content="Interactive Eurocode 2 structural concrete design reference, step-by-step clause verification, micro-steps, decision-tree paths, CAD diagrams, and reactive sandboxes.">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Eurocode 2 RC Structural Design Guide">
+    <meta name="twitter:description" content="Interactive Eurocode 2 concrete design formulas, micro-step clause verifications, decision-tree logic, CAD drawings, and real-time design sandboxes.">
+    <link rel="icon" type="image/png" href="images/logo.png">
+
+    <!-- Fonts & Styling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- KaTeX Mathematical Formatting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="initKaTeX()"></script>
+
+    <style>
+        :root {
+            --green: #22c55e;
+            --green-hover: #16a34a;
+            --dark: #0f172a;
+            --gray: #64748b;
+            --light-bg: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        .guide-hero {
+            padding: 130px 60px 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-bottom: 1px solid var(--border);
+        }
+        .page-crumb { font-size: 13px; color: var(--gray); margin-bottom: 12px; }
+        .page-crumb a { color: var(--gray); text-decoration: none; transition: color .2s; }
+        .page-crumb a:hover { color: var(--green); }
+        .page-crumb .sep { margin: 0 8px; opacity: 0.5; }
+        .guide-hero h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; color: #0f172a; letter-spacing: -0.02em; margin-bottom: 12px; }
+        .guide-hero p.lead { max-width: 820px; font-size: 16px; color: #475569; line-height: 1.65; margin-bottom: 20px; }
+
+        .standard-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .std-badge {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e293b;
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* GLOBAL MOBILE RESET & PREVENT OVERFLOW */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        .guide-main-wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 40px 60px 80px;
+            width: 100%;
+        }
+
+        /* MEMBER SELECTOR GRID & DROPDOWN */
+        .member-selector-wrap {
+            margin-bottom: 36px;
+        }
+
+        /* Desktop Grid Selector */
+        .member-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .member-tile {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 14px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            font-family: inherit;
+        }
+
+        .member-tile:hover {
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+        }
+
+        .member-tile.active {
+            border-color: var(--green);
+            background: #f0fdf4;
+            box-shadow: 0 4px 14px rgba(34, 197, 94, 0.15);
+        }
+
+        .member-tile.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--green);
+            border-radius: 14px 14px 0 0;
+        }
+
+        .tile-icon-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .tile-icon {
+            width: 36px;
+            height: 36px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            transition: all 0.2s;
+        }
+
+        .member-tile.active .tile-icon {
+            background: #ffffff;
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .tile-num {
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+            letter-spacing: 0.05em;
+        }
+
+        .member-tile.active .tile-num {
+            color: var(--green);
+        }
+
+        .tile-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 4px;
+            line-height: 1.25;
+        }
+
+        .tile-sub {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        /* Mobile Dropdown Container */
+        .member-selector-mobile {
+            display: none;
+        }
+
+        .mobile-select-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .member-select-dropdown {
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid var(--green);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            outline: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.1);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2315803d' viewBox='0 0 16 16'%3E%3Cpath d='M8 11.5l-5-5h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 14px;
+        }
+
+        /* Legacy Nav Member Selector Tabs */
+        .member-tabs-nav {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 36px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn:hover { color: #0f172a; }
+        .tab-btn.active {
+            color: var(--green);
+            border-bottom-color: var(--green);
+            background: #f0fdf4;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* Two-Column Split Layout */
+        .guide-grid-split {
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .guide-steps-col, .sandbox-sticky-wrap {
+            min-width: 0; /* Prevents grid blowout on code/math elements */
+        }
+
+        .step-section-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 24px;
+            letter-spacing: -0.01em;
+        }
+
+        /* Micro-Step Design Cards */
+        .micro-step-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            transition: border-color 0.2s;
+            max-width: 100%;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .micro-step-card:hover {
+            border-color: #cbd5e1;
+        }
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .step-num-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .step-badge {
+            background: #0f172a;
+            color: #ffffff;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .step-title-text {
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .clause-tag {
+            background: #f1f5f9;
+            color: #475569;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .step-body p {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.65;
+            margin-bottom: 14px;
+        }
+
+        .formula-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--green);
+            padding: 16px 20px;
+            border-radius: 0 10px 10px 0;
+            margin: 16px 0 8px 0;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Inline Symbol Notation Key Styling */
+        .notation-key {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid var(--green);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin: 8px 0 20px 0;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s ease;
+        }
+        .notation-key:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06);
+        }
+        .notation-key-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .notation-key-title::before {
+            content: '📐';
+            font-size: 12px;
+        }
+        .notation-key-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 8px 14px;
+            align-items: center;
+        }
+        .notation-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.5;
+            background: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+        .notation-item:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+        .notation-sym {
+            font-weight: 700;
+            background: #f0fdf4;
+            color: #15803d;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid #bbf7d0;
+            font-size: 12.5px;
+            flex-shrink: 0;
+            min-width: max-content;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .notation-def {
+            color: #475569;
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        /* Decision Tree Branch Container */
+        .branch-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .branch-card {
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+        .branch-card.path-a {
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+        }
+        .branch-card.path-b {
+            border-color: #fef08a;
+            background: #fefce8;
+        }
+        .branch-title {
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .path-a .branch-title { color: #166534; }
+        .path-b .branch-title { color: #854d0e; }
+        .branch-desc {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        /* Right Column Sticky Sandbox */
+        .sandbox-sticky-wrap {
+            position: sticky;
+            top: 90px;
+        }
+        .sandbox-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .sandbox-header {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sandbox-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .live-badge {
+            background: var(--green);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sandbox-body {
+            padding: 24px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .input-val-num {
+            font-family: 'Fira Code', monospace;
+            color: var(--green);
+            font-weight: 700;
+        }
+        .sandbox-slider {
+            width: 100%;
+            accent-color: var(--green);
+            cursor: pointer;
+        }
+
+        /* CAD Drawing Preview Container */
+        .cad-diagram-wrap {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: center;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .cad-diagram-wrap svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Sandbox Calculation Results Box */
+        .results-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .result-row:last-child { border-bottom: none; }
+        .res-label { color: #64748b; font-weight: 500; }
+        .res-value { font-family: 'Fira Code', monospace; font-weight: 700; color: #0f172a; }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .status-pass { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .status-fail { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+        /* GLOSSARY SECTION STYLES */
+        .glossary-section {
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .glossary-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        }
+
+        .glossary-header {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .glossary-title-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .glossary-icon {
+            font-size: 28px;
+            background: #f0fdf4;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #bbf7d0;
+            line-height: 1;
+        }
+
+        .glossary-h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .glossary-sub {
+            font-size: 14px;
+            color: #64748b;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+
+        .glossary-cat-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .glossary-dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px 14px;
+            align-items: baseline;
+        }
+
+        .glossary-dl dt {
+            font-weight: 700;
+            color: #0f172a;
+            background: #f8fafc;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            text-align: center;
+            min-width: 55px;
+        }
+
+        .glossary-dl dd {
+            margin: 0;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1024px) {
+            .guide-grid-split { grid-template-columns: 1fr; }
+            .sandbox-sticky-wrap { position: static; margin-top: 30px; }
+            .guide-main-wrap { padding: 30px 24px 60px; }
+            .guide-hero { padding: 100px 24px 30px; }
+            .member-selector-grid { grid-template-columns: repeat(3, 1fr); }
+            .glossary-grid { grid-template-columns: 1fr; gap: 24px; }
+        }
+
+        @media (max-width: 768px) {
+            .guide-hero h1 { font-size: 26px; }
+            .guide-hero p.lead { font-size: 14px; }
+            .member-selector-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .member-selector-mobile { display: block; margin-bottom: 20px; }
+            .member-tabs-nav { display: none; }
+            .branch-container { grid-template-columns: 1fr; }
+            .micro-step-card { padding: 20px 16px; border-radius: 14px; }
+            .step-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .step-title-text { font-size: 15px; line-height: 1.3; }
+            .formula-box { padding: 12px 14px; font-size: 13px; max-width: 100%; overflow-x: auto; }
+            .sandbox-body { padding: 16px; }
+            .cad-diagram-wrap { padding: 10px; }
+            .cad-diagram-wrap svg { max-width: 100%; height: auto; }
+            .glossary-card { padding: 20px 16px; border-radius: 14px; }
+            .glossary-h2 { font-size: 18px; }
+            .glossary-title-group { gap: 12px; }
+            .glossary-dl { grid-template-columns: 1fr; gap: 4px 0; margin-bottom: 16px; }
+            .glossary-dl dt { display: inline-block; text-align: left; margin-bottom: 4px; }
+            .glossary-dl dd { margin-bottom: 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .member-selector-grid { grid-template-columns: 1fr; }
+            .guide-main-wrap { padding: 20px 14px 40px; }
+            .step-title-text { font-size: 15px; }
+            .input-label-row { font-size: 12px; }
+            .result-row { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar scrolled" id="mainNav">
+        <div class="nav-brand">
+            <div class="nav-dot nav-dot-logo">KS</div>
+            <div class="nav-brand-text">
+                <span class="nav-name">STRUCTURAL ENGINEER</span>
+                <span class="nav-sub">Kasun Samarasinghe</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="tools.html" style="color:#22c55e;font-weight:700">Tools</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+        <a href="index.html#contact" class="nav-cta">Hire Me →</a>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <div class="mobile-nav" id="mobileNav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html" class="active">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="index.html#contact" class="mobile-cta">Hire Me →</a>
+    </div>
+
+    <!-- PAGE HERO -->
+    <header class="guide-hero">
+        <div class="page-crumb">
+            <a href="index.html">Home</a>
+            <span class="sep">/</span>
+            <a href="tools.html">Tools</a>
+            <span class="sep">/</span>
+            <span>EC2 Design Guide</span>
+        </div>
+        <h1>Eurocode 2 (EN 1992-1-1) <em>Structural Concrete Design Hub</em></h1>
+        <p class="lead">Step-by-step Eurocode 2 reinforced concrete design guide, detailed clause derivations, micro-step decision trees, and live reactive sandboxes for structural engineers.</p>
+
+        <div class="standard-tags">
+            <span class="std-badge">EN 1992-1-1:2004</span>
+            <span class="std-badge">EN 1990 (Basis of Design)</span>
+            <span class="std-badge">EN 1997-1 (Geotechnical)</span>
+            <span class="std-badge">UK National Annex</span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT HUB -->
+    <main class="guide-main-wrap">
+
+        <!-- MEMBER SELECTOR GRID & MOBILE DROPDOWN -->
+        <div class="member-selector-wrap">
+            <!-- Mobile Select Dropdown -->
+            <div class="member-selector-mobile">
+                <label for="mobileMemberSelect" class="mobile-select-label">Select Eurocode 2 Design Member:</label>
+                <select id="mobileMemberSelect" class="member-select-dropdown" onchange="switchMemberTab(this.value)">
+                    <option value="beam">1. RC Beams (Flexure &amp; Shear ULS/SLS)</option>
+                    <option value="column">2. RC Columns (Slenderness &amp; N-M Curves)</option>
+                    <option value="slab">3. RC Slabs (Bending &amp; Punching Shear)</option>
+                    <option value="footing">4. Pad Footings (Bearing &amp; Punching)</option>
+                    <option value="wall">5. Retaining Walls (Earth Pressure &amp; Stability)</option>
+                </select>
+            </div>
+
+            <!-- Desktop / Tablet Grid -->
+            <div class="member-selector-grid">
+                <button type="button" class="member-tile active" id="tile-beam" onclick="switchMemberTab('beam', this)">
+                    <div class="tile-icon-row">
+                        <div class="tile-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </div>
+                        <span class="tile-num">01</span>
+                    </div>
+                    <div>
+                        <div class="tile-title">RC Beams</div>
+                        <div class="tile-sub">Flexure &amp; Shear ULS, SLS</div>
+                    </div>
+                </button>
+
+                <button type="button" class="member-tile" id="tile-column" onclick="switchMemberTab('column', this)">
+                    <div class="tile-icon-row">
+                        <div class="tile-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18M8 7h8M8 17h8"></path></svg>
+                        </div>
+                        <span class="tile-num">02</span>
+                    </div>
+                    <div>
+                        <div class="tile-title">RC Columns</div>
+                        <div class="tile-sub">Slenderness &amp; N-M Curves</div>
+                    </div>
+                </button>
+
+                <button type="button" class="member-tile" id="tile-slab" onclick="switchMemberTab('slab', this)">
+                    <div class="tile-icon-row">
+                        <div class="tile-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 3v18"></path></svg>
+                        </div>
+                        <span class="tile-num">03</span>
+                    </div>
+                    <div>
+                        <div class="tile-title">RC Slabs</div>
+                        <div class="tile-sub">Bending &amp; Punching Shear</div>
+                    </div>
+                </button>
+
+                <button type="button" class="member-tile" id="tile-footing" onclick="switchMemberTab('footing', this)">
+                    <div class="tile-icon-row">
+                        <div class="tile-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19h16M7 15l5-5 5 5"></path></svg>
+                        </div>
+                        <span class="tile-num">04</span>
+                    </div>
+                    <div>
+                        <div class="tile-title">Pad Footings</div>
+                        <div class="tile-sub">Bearing &amp; Shear Verifications</div>
+                    </div>
+                </button>
+
+                <button type="button" class="member-tile" id="tile-wall" onclick="switchMemberTab('wall', this)">
+                    <div class="tile-icon-row">
+                        <div class="tile-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 21V3h4v14h12v4H4z"></path></svg>
+                        </div>
+                        <span class="tile-num">05</span>
+                    </div>
+                    <div>
+                        <div class="tile-title">Retaining Walls</div>
+                        <div class="tile-sub">Earth Pressure &amp; Stability</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 1: RC BEAMS -->
+        <!-- ========================================== -->
+        <div id="pane-beam" class="tab-pane active">
+            <div class="guide-grid-split">
+
+                <!-- Left Column: Detailed Step-by-Step Workflow -->
+                <div class="guide-steps-col">
+                    <h2 class="step-section-title">Eurocode 2 Beam Design Workflow</h2>
+
+                    <!-- Step 1 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">1</span>
+                                <span class="step-title-text">Material Design Strengths &amp; Effective Depth ($d$)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 3.1.6 &amp; Cl. 4.4.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate design concrete compressive strength $f_{cd}$ and steel yield strength $f_{yd}$ using partial safety factors $\gamma_c = 1.5$ and $\gamma_s = 1.15$:</p>
+                            <div class="formula-box">
+                                $$f_{cd} = \frac{\alpha_{cc} \cdot f_{ck}}{\gamma_c} = \frac{0.85 \cdot f_{ck}}{1.5}, \quad f_{yd} = \frac{f_{yk}}{\gamma_s} = \frac{f_{yk}}{1.15}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$f_{cd}$</span><span class="notation-def">= design concrete compressive strength (MPa)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{ck}$</span><span class="notation-def">= characteristic cylinder concrete strength (MPa)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\alpha_{cc}$</span><span class="notation-def">= long-term compressive coefficient (0.85 per UK NA)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\gamma_c$</span><span class="notation-def">= concrete partial safety factor ($\gamma_c = 1.5$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{yd}$</span><span class="notation-def">= design steel yield strength (MPa)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{yk}$</span><span class="notation-def">= characteristic steel yield strength (MPa)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\gamma_s$</span><span class="notation-def">= steel partial safety factor ($\gamma_s = 1.15$)</span></div>
+                                </div>
+                            </div>
+                            <p>Determine effective depth $d$ from overall depth $h$, nominal cover $c_{nom}$, link diameter $\phi_{link}$, and main bar radius $\phi/2$:</p>
+                            <div class="formula-box">
+                                $$d = h - c_{nom} - \phi_{link} - \frac{\phi}{2}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$d$</span><span class="notation-def">= effective depth of tension reinforcement (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$h$</span><span class="notation-def">= overall section depth (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$c_{nom}$</span><span class="notation-def">= nominal concrete cover to stirrups (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\phi_{link}$</span><span class="notation-def">= shear link stirrup bar diameter (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\phi$</span><span class="notation-def">= main tension longitudinal bar diameter (mm)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">2</span>
+                                <span class="step-title-text">ULS Flexural Bending Factor ($K$) &amp; Decision Tree</span>
+                            </div>
+                            <span class="clause-tag">Cl. 6.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate normalized bending factor $K$ to check section moment capacity:</p>
+                            <div class="formula-box">
+                                $$K = \frac{M_{Ed}}{b \cdot d^2 \cdot f_{ck}}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$K$</span><span class="notation-def">= normalized flexural bending factor (dimensionless)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$M_{Ed}$</span><span class="notation-def">= design ULS bending moment at section (kNm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$b$</span><span class="notation-def">= section width (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$d$</span><span class="notation-def">= effective depth of section (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{ck}$</span><span class="notation-def">= characteristic concrete strength (MPa)</span></div>
+                                </div>
+                            </div>
+
+                            <div class="branch-container">
+                                <div class="branch-card path-a">
+                                    <div class="branch-title">✓ Path A: $K \le K_{bal} = 0.167$</div>
+                                    <div class="branch-desc">
+                                        Singly reinforced section.<br>
+                                        Lever arm $z = d \left[0.5 + \sqrt{0.25 - \frac{K}{1.134}}\right] \le 0.95d$.<br>
+                                        Tension steel: $A_{s,req} = \frac{M_{Ed}}{f_{yd} \cdot z}$.
+                                    </div>
+                                </div>
+
+                                <div class="branch-card path-b">
+                                    <div class="branch-title">⚠ Path B: $K > 0.167$</div>
+                                    <div class="branch-desc">
+                                        Doubly reinforced section required.<br>
+                                        Compression steel $A_{s2} = \frac{(K - 0.167)f_{ck}bd^2}{f_{yd}(d - d')}$.<br>
+                                        Tension steel $A_{s1} = \frac{0.167 f_{ck}bd^2}{f_{yd}(0.82d)} + A_{s2}$.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">3</span>
+                                <span class="step-title-text">Minimum &amp; Maximum Reinforcement Limits</span>
+                            </div>
+                            <span class="clause-tag">Cl. 9.2.1.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Enforce brittle failure prevention limits for tension reinforcement:</p>
+                            <div class="formula-box">
+                                $$A_{s,min} = 0.26 \frac{f_{ctm}}{f_{yk}} b_t d \ge 0.0013 b_t d, \quad A_{s,max} = 0.04 A_c$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$A_{s,min}$</span><span class="notation-def">= minimum tension steel area for ductility (mm²)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{ctm}$</span><span class="notation-def">= mean tensile strength of concrete ($0.30 f_{ck}^{2/3}$, MPa)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{yk}$</span><span class="notation-def">= characteristic steel yield strength (MPa)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$b_t$</span><span class="notation-def">= mean width of tension zone (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$d$</span><span class="notation-def">= effective depth (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A_{s,max}$</span><span class="notation-def">= maximum allowable steel area ($0.04 A_c$, mm²)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A_c$</span><span class="notation-def">= total concrete area ($b \cdot h$, mm²)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">4</span>
+                                <span class="step-title-text">ULS Shear Verification &amp; Strut Angle ($\theta$)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 6.2.2 &amp; Cl. 6.2.3</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate concrete shear capacity $V_{Rd,c}$ without shear links:</p>
+                            <div class="formula-box">
+                                $$V_{Rd,c} = \left[ C_{Rd,c} k (100 \rho_l f_{ck})^{1/3} + k_1 \sigma_{cp} \right] b_w d \ge v_{min} b_w d$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$V_{Rd,c}$</span><span class="notation-def">= concrete shear resistance without links (kN)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$C_{Rd,c}$</span><span class="notation-def">= concrete shear factor ($0.18 / \gamma_c = 0.12$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$k$</span><span class="notation-def">= scale size effect factor ($1 + \sqrt{200/d} \le 2.0$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\rho_l$</span><span class="notation-def">= longitudinal tension steel ratio ($A_{sl}/(b_w d) \le 0.02$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$b_w$</span><span class="notation-def">= web width of section (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$v_{min}$</span><span class="notation-def">= minimum shear strength factor ($0.035 k^{3/2} f_{ck}^{1/2}$)</span></div>
+                                </div>
+                            </div>
+                            <div class="branch-container">
+                                <div class="branch-card path-a">
+                                    <div class="branch-title">✓ Path A: $V_{Ed} \le V_{Rd,c}$</div>
+                                    <div class="branch-desc">
+                                        Provide minimum nominal shear links:<br>
+                                        $\frac{A_{sw}}{s} = \frac{\rho_{w,min} \cdot b_w \cdot \sin\alpha}{1}$.
+                                    </div>
+                                </div>
+                                <div class="branch-card path-b">
+                                    <div class="branch-title">⚠ Path B: $V_{Ed} > V_{Rd,c}$</div>
+                                    <div class="branch-desc">
+                                        Designed shear links required.<br>
+                                        Variable strut inclination $21.8^\circ \le \theta \le 45^\circ$.<br>
+                                        $\frac{A_{sw}}{s} = \frac{V_{Ed}}{z \cdot f_{ywd} \cdot \cot\theta}$.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">5</span>
+                                <span class="step-title-text">SLS Deflection Check (Span-to-Depth Ratio)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 7.4.2</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Verify limiting span-to-effective-depth ratio $(l/d)_{lim}$:</p>
+                            <div class="formula-box">
+                                $$\left(\frac{l}{d}\right)_{lim} = K_{def} \left[ 11 + 1.5\sqrt{f_{ck}} \frac{\rho_0}{\rho} + 3.2\sqrt{f_{ck}} \left( \frac{\rho_0}{\rho} - 1 \right)^{3/2} \right] \cdot F_1 F_2 F_3$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$(l/d)_{lim}$</span><span class="notation-def">= limiting allowable span-to-effective-depth ratio</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$K_{def}$</span><span class="notation-def">= structural system factor (1.0 simple, 1.3 continuous, 0.4 cantilever)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\rho_0$</span><span class="notation-def">= reference reinforcement ratio ($\sqrt{f_{ck}} \times 10^{-3}$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\rho$</span><span class="notation-def">= required tension reinforcement ratio ($A_{s,req} / (b d)$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$F_1, F_2, F_3$</span><span class="notation-def">= flange, long span ($l > 7$m), and stress ratio correction factors</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Right Column: Interactive Calculation Sandbox -->
+                <div class="sandbox-sticky-wrap">
+                    <div class="sandbox-card">
+                        <div class="sandbox-header">
+                            <h3>RC Beam Calculation Sandbox</h3>
+                            <span class="live-badge">Live EC2 Engine</span>
+                        </div>
+                        <div class="sandbox-body">
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Beam Width $b$</span><span class="input-val-num" id="bm_b_val">300 mm</span></div>
+                                <input type="range" min="200" max="600" step="25" value="300" class="sandbox-slider" id="bm_b" oninput="calcBeam()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Beam Depth $h$</span><span class="input-val-num" id="bm_h_val">500 mm</span></div>
+                                <input type="range" min="300" max="900" step="25" value="500" class="sandbox-slider" id="bm_h" oninput="calcBeam()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Design Moment $M_{Ed}$</span><span class="input-val-num" id="bm_med_val">180 kNm</span></div>
+                                <input type="range" min="20" max="600" step="10" value="180" class="sandbox-slider" id="bm_med" oninput="calcBeam()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Design Shear Force $V_{Ed}$</span><span class="input-val-num" id="bm_ved_val">120 kN</span></div>
+                                <input type="range" min="20" max="400" step="10" value="120" class="sandbox-slider" id="bm_ved" oninput="calcBeam()">
+                            </div>
+
+                            <!-- Vector Drawing -->
+                            <div class="cad-diagram-wrap">
+                                <svg id="beamSvg" width="300" height="210" viewBox="0 0 300 210">
+                                    <defs>
+                                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+                                        </marker>
+                                    </defs>
+                                    <rect id="svg_beam_rect" x="90" y="20" width="120" height="130" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                                    <rect id="svg_beam_link" x="98" y="28" width="104" height="114" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3 2"/>
+                                    <!-- 3 Bottom Tension Bars -->
+                                    <circle id="svg_beam_bar1" cx="114" cy="126" r="6" fill="#0f172a"/>
+                                    <circle id="svg_beam_bar2" cx="150" cy="126" r="6" fill="#0f172a"/>
+                                    <circle id="svg_beam_bar3" cx="186" cy="126" r="6" fill="#0f172a"/>
+                                    <!-- 2 Top Hanger Bars -->
+                                    <circle id="svg_beam_top1" cx="114" cy="36" r="5" fill="#0f172a"/>
+                                    <circle id="svg_beam_top2" cx="186" cy="36" r="5" fill="#0f172a"/>
+
+                                    <!-- CAD Dimension lines -->
+                                    <line id="svg_beam_dim_b" x1="90" y1="165" x2="210" y2="165" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_b_text" x="150" y="180" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">b = 300 mm</text>
+
+                                    <line id="svg_beam_dim_h" x1="225" y1="20" x2="225" y2="150" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_h_text" x="233" y="90" font-size="11" font-weight="700" fill="#0f172a" text-anchor="start">h = 500 mm</text>
+                                </svg>
+                                <div class="diagram-caption">CAD Cross-Section &amp; Reinforcement</div>
+                            </div>
+
+                            <div class="results-box">
+                                <div class="result-row">
+                                    <span class="res-label">Effective Depth $d$</span>
+                                    <span class="res-value" id="bm_res_d">440 mm</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Flexural $K$ Factor</span>
+                                    <span class="res-value" id="bm_res_k">0.104</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Required Steel $A_{s,req}$</span>
+                                    <span class="res-value" id="bm_res_as">1020 mm²</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Concrete Shear $V_{Rd,c}$</span>
+                                    <span class="res-value" id="bm_res_vrdc">68.4 kN</span>
+                                </div>
+                                <div class="result-row" style="margin-top:10px; border-bottom:none;">
+                                    <span class="res-label">Status</span>
+                                    <span class="status-pill status-pass" id="bm_res_status">✓ PASS (Singly Reinforced)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 2: RC COLUMNS -->
+        <!-- ========================================== -->
+        <div id="pane-column" class="tab-pane">
+            <div class="guide-grid-split">
+                <div class="guide-steps-col">
+                    <h2 class="step-section-title">Eurocode 2 Column Design Workflow</h2>
+
+                    <!-- Step 1 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">1</span>
+                                <span class="step-title-text">Effective Height ($l_0$) &amp; Slenderness Ratio ($\lambda$)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 5.8.3.2</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate effective column height $l_0$ considering end restraint factors $k_1, k_2$:</p>
+                            <div class="formula-box">
+                                $$l_0 = 0.5 \cdot L \cdot \sqrt{\left(1 + \frac{k_1}{0.45 + k_1}\right)\left(1 + \frac{k_2}{0.45 + k_2}\right)}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$l_0$</span><span class="notation-def">= effective column height (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$L$</span><span class="notation-def">= clear unbraced column height (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$k_1, k_2$</span><span class="notation-def">= relative end joint flexibility coefficients ($0.1$ fixed, $1.0$ pinned)</span></div>
+                                </div>
+                            </div>
+                            <p>Radius of gyration $i$ for rectangular column section $b \times h$:</p>
+                            <div class="formula-box">
+                                $$i = \sqrt{\frac{I}{A}} = \frac{h}{\sqrt{12}} \approx 0.289 h, \quad \lambda = \frac{l_0}{i}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$i$</span><span class="notation-def">= radius of gyration of concrete section (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$I$</span><span class="notation-def">= second moment of area ($b h^3 / 12$, mm⁴)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A$</span><span class="notation-def">= cross-sectional area ($b \cdot h$, mm²)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$h$</span><span class="notation-def">= section depth in bending direction (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\lambda$</span><span class="notation-def">= slenderness ratio (dimensionless)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">2</span>
+                                <span class="step-title-text">Limiting Slenderness ($\lambda_{lim}$) &amp; 2nd Order Curvature</span>
+                            </div>
+                            <span class="clause-tag">Cl. 5.8.3.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Determine limiting slenderness criterion $\lambda_{lim}$:</p>
+                            <div class="formula-box">
+                                $$\lambda_{lim} = \frac{20 \cdot A \cdot B \cdot C}{\sqrt{n}}, \quad \text{where } n = \frac{N_{Ed}}{A_c \cdot f_{cd}}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$\lambda_{lim}$</span><span class="notation-def">= limiting slenderness threshold</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A$</span><span class="notation-def">= creep factor ($1 / (1 + 0.2 \varphi_{ef}) \approx 0.7$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$B$</span><span class="notation-def">= reinforcement factor ($\sqrt{1 + 2\omega} \approx 1.1$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$C$</span><span class="notation-def">= moment ratio factor ($1.7 - r_m \approx 0.7$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$n$</span><span class="notation-def">= relative axial force ratio</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$N_{Ed}$</span><span class="notation-def">= design axial compression force (kN)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A_c$</span><span class="notation-def">= concrete cross-section area (mm²)</span></div>
+                                </div>
+                            </div>
+
+                            <div class="branch-container">
+                                <div class="branch-card path-a">
+                                    <div class="branch-title">✓ Path A: $\lambda \le \lambda_{lim}$</div>
+                                    <div class="branch-desc">
+                                        Short Column.<br>
+                                        Second-order flexural effects can be safely ignored ($M_{2} = 0$).
+                                    </div>
+                                </div>
+                                <div class="branch-card path-b">
+                                    <div class="branch-title">⚠ Path B: $\lambda > \lambda_{lim}$</div>
+                                    <div class="branch-desc">
+                                        Slender Column.<br>
+                                        Must calculate 2nd order nominal curvature moment:<br>
+                                        $M_2 = N_{Ed} \cdot e_2 = N_{Ed} \cdot \left(\frac{1}{r} \frac{l_0^2}{c}\right)$.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">3</span>
+                                <span class="step-title-text">Design Bending Moment ($M_{Ed}$) &amp; Imperfections ($e_i$)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 5.2</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Include geometric execution imperfection eccentricity $e_i$ and minimum eccentricity $e_0$:</p>
+                            <div class="formula-box">
+                                $$e_i = \theta_i \frac{l_0}{2} = \frac{l_0}{400}, \quad e_0 = \max\left(20\text{ mm}, \frac{h}{30}\right)$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$e_i$</span><span class="notation-def">= geometric imperfection eccentricity (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\theta_i$</span><span class="notation-def">= inclination angle deviation ($1/200$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$e_0$</span><span class="notation-def">= minimum design eccentricity ($\max(20\text{mm}, h/30)$)</span></div>
+                                </div>
+                            </div>
+                            <div class="formula-box">
+                                $$M_{Ed} = \max\left( N_{Ed} \cdot e_0, \quad M_{0Ed} + N_{Ed}\cdot e_i + M_2 \right)$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$M_{Ed}$</span><span class="notation-def">= total design ULS moment including 1st &amp; 2nd order effects (kNm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$M_{0Ed}$</span><span class="notation-def">= 1st order ULS moment from structural analysis (kNm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$M_2$</span><span class="notation-def">= 2nd order nominal curvature moment (kNm)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">4</span>
+                                <span class="step-title-text">$N-M$ Interaction Diagram Capacity Envelope</span>
+                            </div>
+                            <span class="clause-tag">Cl. 6.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Verify that applied axial load $N_{Ed}$ and total moment $M_{Ed}$ fall inside the concrete/steel interaction capacity envelope ($N_{Rd}-M_{Rd}$).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column Sandbox -->
+                <div class="sandbox-sticky-wrap">
+                    <div class="sandbox-card">
+                        <div class="sandbox-header">
+                            <h3>RC Column Calculation Sandbox</h3>
+                            <span class="live-badge">Live EC2 Engine</span>
+                        </div>
+                        <div class="sandbox-body">
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Column Width $b$</span><span class="input-val-num" id="col_b_val">350 mm</span></div>
+                                <input type="range" min="200" max="600" step="25" value="350" class="sandbox-slider" id="col_b" oninput="calcColumn()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Column Depth $h$</span><span class="input-val-num" id="col_h_val">350 mm</span></div>
+                                <input type="range" min="200" max="600" step="25" value="350" class="sandbox-slider" id="col_h" oninput="calcColumn()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Axial Load $N_{Ed}$</span><span class="input-val-num" id="col_ned_val">1200 kN</span></div>
+                                <input type="range" min="200" max="3000" step="50" value="1200" class="sandbox-slider" id="col_ned" oninput="calcColumn()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>First Order Moment $M_{Ed}$</span><span class="input-val-num" id="col_med_val">85 kNm</span></div>
+                                <input type="range" min="10" max="400" step="5" value="85" class="sandbox-slider" id="col_med" oninput="calcColumn()">
+                            </div>
+
+                            <!-- Corrected Column SVG Figure -->
+                            <div class="cad-diagram-wrap">
+                                <svg id="colSvg" width="300" height="210" viewBox="0 0 300 210">
+                                    <defs>
+                                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+                                        </marker>
+                                    </defs>
+                                    <rect id="svg_col_rect" x="75" y="25" width="130" height="130" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                                    <!-- Column Link Tie -->
+                                    <rect id="svg_col_link" x="83" y="33" width="114" height="114" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3 2"/>
+                                    <!-- 4 Corner Main Bars -->
+                                    <circle id="svg_col_c1" cx="93" cy="43" r="6" fill="#0f172a"/>
+                                    <circle id="svg_col_c2" cx="187" cy="43" r="6" fill="#0f172a"/>
+                                    <circle id="svg_col_c3" cx="93" cy="137" r="6" fill="#0f172a"/>
+                                    <circle id="svg_col_c4" cx="187" cy="137" r="6" fill="#0f172a"/>
+
+                                    <!-- CAD Dimension lines & text for b and h -->
+                                    <line id="svg_col_dim_b" x1="75" y1="170" x2="205" y2="170" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_col_txt_b" x="140" y="185" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">b = 350 mm</text>
+
+                                    <line id="svg_col_dim_h" x1="220" y1="25" x2="220" y2="155" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_col_txt_h" x="228" y="94" font-size="11" font-weight="700" fill="#0f172a" text-anchor="start">h = 350 mm</text>
+                                </svg>
+                                <div class="diagram-caption">Column Cross-Section &amp; Reinforcement</div>
+                            </div>
+
+                            <div class="results-box">
+                                <div class="result-row">
+                                    <span class="res-label">Slenderness $\lambda$</span>
+                                    <span class="res-value" id="col_res_lam">35.6</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Limiting $\lambda_{lim}$</span>
+                                    <span class="res-value" id="col_res_lim">34.2</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Main Steel $A_{s,req}$</span>
+                                    <span class="res-value" id="col_res_as">1225 mm² (4H20)</span>
+                                </div>
+                                <div class="result-row" style="margin-top:10px; border-bottom:none;">
+                                    <span class="res-label">Status</span>
+                                    <span class="status-pill status-pass" id="col_res_status">✓ PASS (Short Column)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 3: RC SLABS -->
+        <!-- ========================================== -->
+        <div id="pane-slab" class="tab-pane">
+            <div class="guide-grid-split">
+                <div class="guide-steps-col">
+                    <h2 class="step-section-title">Eurocode 2 Slab &amp; Punching Shear Workflow</h2>
+
+                    <!-- Step 1 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">1</span>
+                                <span class="step-title-text">Punching Shear at Column Perimeter ($u_0$) &amp; Control ($u_1$)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 6.4.2</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate column face perimeter $u_0$ and basic control perimeter $u_1$ located at distance $2.0d$ from column face:</p>
+                            <div class="formula-box">
+                                $$u_0 = 2(c_x + c_y), \quad u_1 = 2(c_x + c_y) + 2\pi(2d) = u_0 + 4\pi d$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$u_0$</span><span class="notation-def">= loaded column perimeter length (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$u_1$</span><span class="notation-def">= basic control perimeter at distance $2.0d$ (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$c_x, c_y$</span><span class="notation-def">= rectangular column cross-section dimensions (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$d$</span><span class="notation-def">= mean effective slab depth, $d = (d_x + d_y)/2$ (mm)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">2</span>
+                                <span class="step-title-text">Maximum Shear Stress at Column Perimeter ($v_{Ed,0}$)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 6.4.5</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Check crushing limit of concrete at column face:</p>
+                            <div class="formula-box">
+                                $$v_{Ed,0} = \frac{\beta \cdot V_{Ed}}{u_0 \cdot d} \le v_{Rd,max} = 0.5 \nu f_{cd}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$v_{Ed,0}$</span><span class="notation-def">= maximum punching shear stress at column face ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\beta$</span><span class="notation-def">= moment transfer factor ($\beta = 1.15$ internal, $1.4$ edge column)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$V_{Ed}$</span><span class="notation-def">= design ultimate column shear force (kN)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$v_{Rd,max}$</span><span class="notation-def">= maximum concrete crushing shear stress limit ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\nu$</span><span class="notation-def">= concrete shear strength reduction factor, $\nu = 0.6(1 - f_{ck}/250)$</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{cd}$</span><span class="notation-def">= design compressive concrete strength ($N/mm^2$)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">3</span>
+                                <span class="step-title-text">Applied Shear Stress ($v_{Ed,1}$) vs Concrete Capacity ($v_{Rd,c}$)</span>
+                            </div>
+                            <span class="clause-tag">Cl. 6.4.3 &amp; Cl. 6.4.4</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate applied shear stress $v_{Ed,1}$ at control perimeter $u_1$:</p>
+                            <div class="formula-box">
+                                $$v_{Ed,1} = \frac{\beta \cdot V_{Ed}}{u_1 \cdot d}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$v_{Ed,1}$</span><span class="notation-def">= punching shear stress at basic control perimeter $u_1$ ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$v_{Rd,c}$</span><span class="notation-def">= design concrete punching shear resistance without links ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$v_{Rd,cs}$</span><span class="notation-def">= punching shear resistance with shear links ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A_{sw}$</span><span class="notation-def">= cross-sectional area of one perimeter of shear links ($mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$s_r$</span><span class="notation-def">= radial spacing of shear link perimeters (mm)</span></div>
+                                </div>
+                            </div>
+
+                            <div class="branch-container">
+                                <div class="branch-card path-a">
+                                    <div class="branch-title">✓ Path A: $v_{Ed,1} \le v_{Rd,c}$</div>
+                                    <div class="branch-desc">
+                                        No punching shear reinforcement required.<br>
+                                        Concrete slab capacity alone is adequate.
+                                    </div>
+                                </div>
+                                <div class="branch-card path-b">
+                                    <div class="branch-title">⚠ Path B: $v_{Ed,1} > v_{Rd,c}$</div>
+                                    <div class="branch-desc">
+                                        Provide vertical shear stud rails or link legs.<br>
+                                        $v_{Rd,cs} = 0.75 v_{Rd,c} + 1.5 \left(\frac{d}{s_r}\right) A_{sw} f_{ywd,ef} \frac{1}{u_1 d} \ge v_{Ed,1}$.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slab Sandbox -->
+                <div class="sandbox-sticky-wrap">
+                    <div class="sandbox-card">
+                        <div class="sandbox-header">
+                            <h3>RC Slab Calculation Sandbox</h3>
+                            <span class="live-badge">Live EC2 Engine</span>
+                        </div>
+                        <div class="sandbox-body">
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Slab Depth $h$</span><span class="input-val-num" id="slb_h_val">250 mm</span></div>
+                                <input type="range" min="150" max="400" step="10" value="250" class="sandbox-slider" id="slb_h" oninput="calcSlab()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Punching Shear Load $V_{Ed}$</span><span class="input-val-num" id="slb_ved_val">380 kN</span></div>
+                                <input type="range" min="100" max="900" step="20" value="380" class="sandbox-slider" id="slb_ved" oninput="calcSlab()">
+                            </div>
+
+                            <!-- Professional CAD Slab CAD Figure -->
+                            <div class="cad-diagram-wrap">
+                                <svg id="slabSvg" width="300" height="210" viewBox="0 0 300 210">
+                                    <defs>
+                                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+                                        </marker>
+                                    </defs>
+                                    <!-- Slab Plan Boundary -->
+                                    <rect id="svg_slb_outline" x="20" y="15" width="260" height="160" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+
+                                    <!-- 2.0d Punching Perimeter u1 -->
+                                    <rect id="svg_slb_perim" x="55" y="35" width="190" height="120" rx="30" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+                                    <!-- Column Head u0 -->
+                                    <rect id="svg_slb_col" x="120" y="70" width="60" height="50" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+
+                                    <!-- Stud Rail Markers (Radial Studs) -->
+                                    <line x1="150" y1="70" x2="150" y2="35" stroke="#0f172a" stroke-width="1.2"/>
+                                    <line x1="150" y1="120" x2="150" y2="155" stroke="#0f172a" stroke-width="1.2"/>
+                                    <line x1="120" y1="95" x2="55" y2="95" stroke="#0f172a" stroke-width="1.2"/>
+                                    <line x1="180" y1="95" x2="245" y2="95" stroke="#0f172a" stroke-width="1.2"/>
+
+                                    <!-- 2.0d Distance Dimension Line -->
+                                    <line id="svg_slb_dim_2d" x1="180" y1="70" x2="235" y2="70" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_slb_txt_2d" x="207" y="62" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">2.0d</text>
+
+                                    <text id="svg_slb_col_text" x="150" y="99" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">Col (u0)</text>
+                                    <text id="svg_slb_perim_text" x="150" y="193" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Control Perimeter u1 at 2.0d</text>
+                                </svg>
+                                <div class="diagram-caption">Slab Plan View: Column &amp; 2.0d Control Perimeter</div>
+                            </div>
+
+                            <div class="results-box">
+                                <div class="result-row">
+                                    <span class="res-label">Control Perimeter $u_1$</span>
+                                    <span class="res-value" id="slb_res_u1">4366 mm</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Shear Stress $v_{Ed,1}$</span>
+                                    <span class="res-value" id="slb_res_ved">0.46 N/mm²</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Concrete Shear $v_{Rd,c}$</span>
+                                    <span class="res-value" id="slb_res_vrd">0.65 N/mm²</span>
+                                </div>
+                                <div class="result-row" style="margin-top:10px; border-bottom:none;">
+                                    <span class="res-label">Status</span>
+                                    <span class="status-pill status-pass" id="slb_res_status">✓ PASS (No Links Needed)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 4: PAD FOOTINGS -->
+        <!-- ========================================== -->
+        <div id="pane-footing" class="tab-pane">
+            <div class="guide-grid-split">
+                <div class="guide-steps-col">
+                    <h2 class="step-section-title">Eurocode 2 &amp; 7 Pad Footing Workflow</h2>
+
+                    <!-- Step 1 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">1</span>
+                                <span class="step-title-text">Soil Bearing Pressure &amp; Eccentricity ($e$) Check</span>
+                            </div>
+                            <span class="clause-tag">EN 1997-1 &amp; EC2</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate eccentric loading $e = M_{Ed}/N_{Ed}$ and check maximum soil pressure $q_{max}$:</p>
+                            <div class="formula-box">
+                                $$e = \frac{M_{Ed}}{N_{Ed}}, \quad q_{max,min} = \frac{N_{Ed}}{B \cdot L} \left( 1 \pm \frac{6e}{B} \right) \le q_{allow}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$e$</span><span class="notation-def">= load eccentricity at base, $e = M_{Ed}/N_{Ed}$ (m)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$N_{Ed}$</span><span class="notation-def">= ultimate axial column load (kN)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$M_{Ed}$</span><span class="notation-def">= ultimate column moment at footing top (kNm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$q_{max}, q_{min}$</span><span class="notation-def">= maximum &amp; minimum soil contact pressures ($kPa$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$B, L$</span><span class="notation-def">= footing width &amp; length planar dimensions (m)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$q_{allow}$</span><span class="notation-def">= allowable net soil bearing capacity ($kPa$)</span></div>
+                                </div>
+                            </div>
+
+                            <div class="branch-container">
+                                <div class="branch-card path-a">
+                                    <div class="branch-title">✓ Path A: $e \le B/6$</div>
+                                    <div class="branch-desc">
+                                        No soil uplift across footing base.<br>
+                                        Trapezoidal or uniform pressure distribution.
+                                    </div>
+                                </div>
+                                <div class="branch-card path-b">
+                                    <div class="branch-title">⚠ Path B: $e > B/6$</div>
+                                    <div class="branch-desc">
+                                        Partial soil uplift occurs.<br>
+                                        Triangular bearing pressure: $q_{max} = \frac{2 N_{Ed}}{3 L (B/2 - e)} \le q_{allow}$.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">2</span>
+                                <span class="step-title-text">Critical Bending Moment at Column Face</span>
+                            </div>
+                            <span class="clause-tag">EC2 Cl. 6.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate maximum cantilever bending moment $M_{Ed,footing}$ at column face:</p>
+                            <div class="formula-box">
+                                $$M_{Ed,footing} = q_{avg} \cdot L \cdot \frac{(B - a)^2}{8}, \quad A_{s,req} = \frac{M_{Ed,footing}}{f_{yd} \cdot z}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$M_{Ed,footing}$</span><span class="notation-def">= design bending moment at column face (kNm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$q_{avg}$</span><span class="notation-def">= average soil pressure over cantilever projection ($kPa$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$a$</span><span class="notation-def">= column dimension parallel to width $B$ (m)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A_{s,req}$</span><span class="notation-def">= required bottom flexural reinforcement ($mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{yd}$</span><span class="notation-def">= design yield strength of steel reinforcement ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$z$</span><span class="notation-def">= flexural internal lever arm ($z \approx 0.95d$) (mm)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footing Sandbox -->
+                <div class="sandbox-sticky-wrap">
+                    <div class="sandbox-card">
+                        <div class="sandbox-header">
+                            <h3>Pad Footing Calculation Sandbox</h3>
+                            <span class="live-badge">Live EC2 Engine</span>
+                        </div>
+                        <div class="sandbox-body">
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Footing Width $B$</span><span class="input-val-num" id="ft_b_val">2.2 m</span></div>
+                                <input type="range" min="1.0" max="4.0" step="0.1" value="2.2" class="sandbox-slider" id="ft_b" oninput="calcFooting()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Column Load $N_{Ed}$</span><span class="input-val-num" id="ft_ned_val">850 kN</span></div>
+                                <input type="range" min="200" max="2500" step="50" value="850" class="sandbox-slider" id="ft_ned" oninput="calcFooting()">
+                            </div>
+
+                            <!-- Corrected CAD Footing Diagram -->
+                            <div class="cad-diagram-wrap">
+                                <svg id="footingSvg" width="300" height="210" viewBox="0 0 300 210">
+                                    <defs>
+                                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+                                        </marker>
+                                    </defs>
+
+                                    <!-- N_Ed Arrow Pointing DOWN onto Column Top -->
+                                    <line id="svg_ft_load_arrow" x1="150" y1="8" x2="150" y2="38" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrow)"/>
+                                    <text x="162" y="24" font-size="11" font-weight="800" fill="#0f172a">N_Ed</text>
+
+                                    <!-- Column -->
+                                    <rect id="svg_ft_col" x="130" y="40" width="40" height="40" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+                                    <text x="150" y="64" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">a</text>
+
+                                    <!-- Footing Pad -->
+                                    <rect id="svg_ft_pad" x="40" y="80" width="220" height="40" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+
+                                    <!-- Ground Line -->
+                                    <line id="svg_ft_ground" x1="25" y1="120" x2="275" y2="120" stroke="#0f172a" stroke-width="1.8"/>
+
+                                    <!-- Upward Soil Reaction Pressure Arrows -->
+                                    <g id="svg_ft_arrows"></g>
+
+                                    <!-- Footing Width B Dimension Line -->
+                                    <line id="svg_ft_dim_b" x1="40" y1="175" x2="260" y2="175" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_ft_txt_b" x="150" y="190" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">B = 2.2 m</text>
+
+                                    <!-- Pad Depth h Dimension Line -->
+                                    <line id="svg_ft_dim_h" x1="270" y1="80" x2="270" y2="120" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_ft_txt_h" x="278" y="104" font-size="10" font-weight="700" fill="#0f172a" text-anchor="start">h</text>
+                                </svg>
+                                <div class="diagram-caption">Pad Footing Elevation &amp; Soil Reaction</div>
+                            </div>
+
+                            <div class="results-box">
+                                <div class="result-row">
+                                    <span class="res-label">Max Soil Pressure $q_{max}$</span>
+                                    <span class="res-value" id="ft_res_qmax">175.6 kPa</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Allowable Soil Limit</span>
+                                    <span class="res-value">200.0 kPa</span>
+                                </div>
+                                <div class="result-row" style="margin-top:10px; border-bottom:none;">
+                                    <span class="res-label">Bearing Status</span>
+                                    <span class="status-pill status-pass" id="ft_res_status">✓ PASS (Soil Pressure Safe)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- TAB 5: RETAINING WALLS -->
+        <!-- ========================================== -->
+        <div id="pane-wall" class="tab-pane">
+            <div class="guide-grid-split">
+                <div class="guide-steps-col">
+                    <h2 class="step-section-title">Eurocode 2 &amp; 7 Cantilever Retaining Wall Workflow</h2>
+
+                    <!-- Step 1 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">1</span>
+                                <span class="step-title-text">Rankine Active Pressure ($K_a$) &amp; Earth Thrust ($P_{ae}$)</span>
+                            </div>
+                            <span class="clause-tag">EN 1997-1 Cl. 9</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate Rankine active earth pressure coefficient $K_a$ for soil friction angle $\phi'$:</p>
+                            <div class="formula-box">
+                                $$K_a = \tan^2\left(45^\circ - \frac{\phi'}{2}\right) = \frac{1 - \sin\phi'}{1 + \sin\phi'}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$K_a$</span><span class="notation-def">= Rankine active earth pressure coefficient</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\phi'$</span><span class="notation-def">= effective angle of internal friction of backfill soil (deg)</span></div>
+                                </div>
+                            </div>
+                            <p>Horizontal active earth thrust force $P_{ae}$ acting at height $H/3$ above base:</p>
+                            <div class="formula-box">
+                                $$P_{ae} = \frac{1}{2} K_a \gamma H^2, \quad M_{o} = P_{ae} \cdot \left(\frac{H}{3}\right)$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$P_{ae}$</span><span class="notation-def">= total horizontal active earth thrust per unit length ($kN/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\gamma$</span><span class="notation-def">= unit weight of retained backfill soil ($kN/m^3$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$H$</span><span class="notation-def">= total vertical wall height from base to top (m)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$M_o$</span><span class="notation-def">= overturning moment about toe of wall base ($kNm/m$)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">2</span>
+                                <span class="step-title-text">Overturning &amp; Sliding Stability Verification</span>
+                            </div>
+                            <span class="clause-tag">EN 1997-1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Verify factors of safety for wall overturning and base sliding:</p>
+                            <div class="formula-box">
+                                $$FOS_{over} = \frac{M_r}{M_o} \ge 2.0, \quad FOS_{slide} = \frac{(\sum W) \cdot \tan\delta}{P_{ae}} \ge 1.5$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$FOS_{over}$</span><span class="notation-def">= factor of safety against overturning about toe ($\ge 2.0$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$FOS_{slide}$</span><span class="notation-def">= factor of safety against base sliding ($\ge 1.5$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$M_r$</span><span class="notation-def">= stabilizing restoring moment from self-weight ($kNm/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$M_o$</span><span class="notation-def">= lateral earth thrust overturning moment ($kNm/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\sum W$</span><span class="notation-def">= total vertical dead weight of stem, base, &amp; backfill ($kN/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$\delta$</span><span class="notation-def">= base soil friction angle ($\delta \approx 2\phi'/3$) (deg)</span></div>
+                                </div>
+                            </div>
+
+                            <div class="branch-container">
+                                <div class="branch-card path-a">
+                                    <div class="branch-title">✓ Path A: $FOS_{over} \ge 2.0$ &amp; $FOS_{slide} \ge 1.5$</div>
+                                    <div class="branch-desc">
+                                        Global wall stability verified.<br>
+                                        Proceed to stem base bending moment $M_{Ed,stem}$ check.
+                                    </div>
+                                </div>
+                                <div class="branch-card path-b">
+                                    <div class="branch-title">⚠ Path B: Stability Failed</div>
+                                    <div class="branch-desc">
+                                        Increase base slab width $B$ or add a base shear key under stem.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">3</span>
+                                <span class="step-title-text">Stem Base Flexural Bending &amp; Reinforcement</span>
+                            </div>
+                            <span class="clause-tag">EC2 Cl. 6.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate design moment $M_{Ed,stem}$ and main vertical rear face reinforcement $A_{s,stem}$:</p>
+                            <div class="formula-box">
+                                $$M_{Ed,stem} = 1.35 \cdot \left[ \frac{1}{6} K_a \gamma h_{stem}^3 \right], \quad A_{s,req} = \frac{M_{Ed,stem}}{f_{yd} \cdot z}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$M_{Ed,stem}$</span><span class="notation-def">= design flexural moment at junction of stem and base ($kNm/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$h_{stem}$</span><span class="notation-def">= clear vertical height of stem wall (m)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A_{s,req}$</span><span class="notation-def">= required main tension vertical reinforcement in rear face ($mm^2/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$f_{yd}$</span><span class="notation-def">= design yield strength of steel reinforcement ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$z$</span><span class="notation-def">= internal flexural lever arm ($z \approx 0.95 d_{stem}$) (mm)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">4</span>
+                                <span class="step-title-text">Heel &amp; Toe Base Slab Bending Design</span>
+                            </div>
+                            <span class="clause-tag">EC2 Cl. 6.1</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Calculate cantilever bending moment on heel slab due to soil load:</p>
+                            <div class="formula-box">
+                                $$M_{Ed,heel} = 1.35 \cdot \frac{\gamma_{soil} h_{stem} b_{heel}^2}{2}, \quad A_{s,heel} = \frac{M_{Ed,heel}}{f_{yd} \cdot z}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$M_{Ed,heel}$</span><span class="notation-def">= ultimate design moment at top face of heel slab ($kNm/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$b_{heel}$</span><span class="notation-def">= rear cantilever projection width of heel slab (m)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$A_{s,heel}$</span><span class="notation-def">= required top tension reinforcement in heel slab ($mm^2/m$)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="micro-step-card">
+                        <div class="step-header">
+                            <div class="step-num-title">
+                                <span class="step-badge">5</span>
+                                <span class="step-title-text">Stem Base Ultimate Shear Verification</span>
+                            </div>
+                            <span class="clause-tag">EC2 Cl. 6.2</span>
+                        </div>
+                        <div class="step-body">
+                            <p>Verify concrete shear capacity $v_{Rd,c}$ at base of stem without links:</p>
+                            <div class="formula-box">
+                                $$V_{Ed,stem} = 1.35 \cdot \left[ \frac{1}{2} K_a \gamma h_{stem}^2 \right], \quad v_{Ed,stem} = \frac{V_{Ed,stem}}{b \cdot d_{stem}} \le v_{Rd,c}$$
+                            </div>
+                            <div class="notation-key">
+                                <div class="notation-key-title">Symbol Notation Key</div>
+                                <div class="notation-key-grid">
+                                    <div class="notation-item"><span class="notation-sym">$V_{Ed,stem}$</span><span class="notation-def">= ultimate shear force at stem base ($kN/m$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$v_{Ed,stem}$</span><span class="notation-def">= design shear stress ($N/mm^2$)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$d_{stem}$</span><span class="notation-def">= effective depth of vertical stem wall at base (mm)</span></div>
+                                    <div class="notation-item"><span class="notation-sym">$v_{Rd,c}$</span><span class="notation-def">= concrete design shear resistance without shear links ($N/mm^2$)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Retaining Wall Sandbox -->
+                <div class="sandbox-sticky-wrap">
+                    <div class="sandbox-card">
+                        <div class="sandbox-header">
+                            <h3>Retaining Wall Calculation Sandbox</h3>
+                            <span class="live-badge">Live EC2 Engine</span>
+                        </div>
+                        <div class="sandbox-body">
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Wall Height $H$</span><span class="input-val-num" id="wl_h_val">4.5 m</span></div>
+                                <input type="range" min="2.0" max="8.0" step="0.25" value="4.5" class="sandbox-slider" id="wl_h" oninput="calcWall()">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label-row"><span>Soil Friction Angle $\phi'$</span><span class="input-val-num" id="wl_phi_val">30°</span></div>
+                                <input type="range" min="25" max="40" step="1" value="30" class="sandbox-slider" id="wl_phi" oninput="calcWall()">
+                            </div>
+
+                            <!-- Corrected Retaining Wall Diagram with Height H and Base B -->
+                            <div class="cad-diagram-wrap">
+                                <svg id="wallSvg" width="300" height="210" viewBox="0 0 300 210">
+                                    <defs>
+                                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+                                        </marker>
+                                    </defs>
+
+                                    <!-- Base Slab -->
+                                    <rect id="svg_wl_base" x="50" y="150" width="190" height="25" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+
+                                    <!-- Wall Stem -->
+                                    <polygon id="svg_wl_stem" points="110,150 125,40 145,40 145,150" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+
+                                    <!-- Earth Pressure Triangle -->
+                                    <polygon id="svg_wl_tri" points="145,150 220,150 145,40" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+                                    <!-- Earth Thrust Arrow P_ae at H/3 -->
+                                    <line id="svg_wl_pae" x1="210" y1="120" x2="150" y2="120" stroke="#0f172a" stroke-width="2" marker-end="url(#arrow)"/>
+                                    <text id="svg_wl_txt" x="180" y="112" font-size="10" font-weight="700" fill="#0f172a">P_ae (H/3)</text>
+
+                                    <!-- Height H Dimension Line -->
+                                    <line id="svg_wl_dim_h" x1="25" y1="40" x2="25" y2="175" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_wl_txt_h" x="14" y="110" transform="rotate(-90 14 110)" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">H = 4.5 m</text>
+
+                                    <!-- Base Width B Dimension Line -->
+                                    <line id="svg_wl_dim_b" x1="50" y1="190" x2="240" y2="190" stroke="#0f172a" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                                    <text id="svg_wl_txt_b" x="145" y="204" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">B = 2.7 m</text>
+                                </svg>
+                                <div class="diagram-caption">Cantilever Wall Section &amp; Earth Pressure</div>
+                            </div>
+
+                            <div class="results-box">
+                                <div class="result-row">
+                                    <span class="res-label">Active Pressure Coeff $K_a$</span>
+                                    <span class="res-value" id="wl_res_ka">0.333</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Stem Base Moment $M_{Ed}$</span>
+                                    <span class="res-value" id="wl_res_med">91.1 kNm/m</span>
+                                </div>
+                                <div class="result-row">
+                                    <span class="res-label">Overturning FOS</span>
+                                    <span class="res-value" id="wl_res_fos">2.45</span>
+                                </div>
+                                <div class="result-row" style="margin-top:10px; border-bottom:none;">
+                                    <span class="res-label">Stability Status</span>
+                                    <span class="status-pill status-pass" id="wl_res_status">✓ PASS (Stable)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <div class="nav-dot large"></div>
+                    <span>Kasun</span>
+                </div>
+                <p class="footer-tagline">Structural Engineer &amp; BIM Specialist.<br>Building the future, one model at a time.</p>
+            </div>
+            <div class="footer-nav">
+                <div class="fn-title">Navigation</div>
+                <a href="services.html">Services</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="tools.html">Tools</a>
+                <a href="blog.html">Blog</a>
+                <a href="index.html#contact">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+            <span>Structural Engineer &amp; BIM Specialist &middot; Sri Lanka</span>
+        </div>
+    </footer>
+
+    <!-- MAIN INTERACTIVE CALCULATOR JAVASCRIPT -->
+    <script src="main.js"></script>
+    <script>
+        function initKaTeX() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError : false
+                });
+            }
+        }
+
+        function switchMemberTab(memberId, btnElement) {
+            // Update pane visibility
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            const targetPane = document.getElementById('pane-' + memberId);
+            if (targetPane) targetPane.classList.add('active');
+
+            // Update desktop tiles active state
+            document.querySelectorAll('.member-tile').forEach(tile => tile.classList.remove('active'));
+            const activeTile = btnElement || document.getElementById('tile-' + memberId);
+            if (activeTile) activeTile.classList.add('active');
+
+            // Synchronize mobile select dropdown
+            const mobileSelect = document.getElementById('mobileMemberSelect');
+            if (mobileSelect && mobileSelect.value !== memberId) {
+                mobileSelect.value = memberId;
+            }
+
+            // Re-render KaTeX math formulas
+            setTimeout(() => { initKaTeX(); }, 50);
+        }
+
+        /* 1. BEAM CALCULATION ENGINE */
+        function calcBeam() {
+            const b = parseFloat(document.getElementById('bm_b').value);
+            const h = parseFloat(document.getElementById('bm_h').value);
+            const Med = parseFloat(document.getElementById('bm_med').value);
+            const Ved = parseFloat(document.getElementById('bm_ved').value);
+
+            document.getElementById('bm_b_val').innerText = b + ' mm';
+            document.getElementById('bm_h_val').innerText = h + ' mm';
+            document.getElementById('bm_med_val').innerText = Med + ' kNm';
+            document.getElementById('bm_ved_val').innerText = Ved + ' kN';
+
+            // DYNAMIC SVG GEOMETRY RESCALING
+            const rectW = 70 + ((b - 200) / 400) * 100; // 70px to 170px
+            const rectH = 80 + ((h - 300) / 600) * 80;  // 80px to 160px
+            const rectX = 125 - rectW / 2;
+            const rectY = 20;
+
+            const beamRect = document.getElementById('svg_beam_rect');
+            const beamLink = document.getElementById('svg_beam_link');
+            if (beamRect) {
+                beamRect.setAttribute('x', rectX);
+                beamRect.setAttribute('y', rectY);
+                beamRect.setAttribute('width', rectW);
+                beamRect.setAttribute('height', rectH);
+            }
+            if (beamLink) {
+                beamLink.setAttribute('x', rectX + 8);
+                beamLink.setAttribute('y', rectY + 8);
+                beamLink.setAttribute('width', rectW - 16);
+                beamLink.setAttribute('height', rectH - 16);
+            }
+
+            // Rebar Positions
+            const botY = rectY + rectH - 16;
+            const topY = rectY + 16;
+            document.getElementById('svg_beam_bar1')?.setAttribute('cx', rectX + 16);
+            document.getElementById('svg_beam_bar1')?.setAttribute('cy', botY);
+            document.getElementById('svg_beam_bar2')?.setAttribute('cx', rectX + rectW / 2);
+            document.getElementById('svg_beam_bar2')?.setAttribute('cy', botY);
+            document.getElementById('svg_beam_bar3')?.setAttribute('cx', rectX + rectW - 16);
+            document.getElementById('svg_beam_bar3')?.setAttribute('cy', botY);
+
+            document.getElementById('svg_beam_top1')?.setAttribute('cx', rectX + 16);
+            document.getElementById('svg_beam_top1')?.setAttribute('cy', topY);
+            document.getElementById('svg_beam_top2')?.setAttribute('cx', rectX + rectW - 16);
+            document.getElementById('svg_beam_top2')?.setAttribute('cy', topY);
+
+            // Dimension Annotations
+            const dimB = document.getElementById('svg_beam_dim_b');
+            const txtB = document.getElementById('svg_b_text');
+            const dimH = document.getElementById('svg_beam_dim_h');
+            const txtH = document.getElementById('svg_h_text');
+
+            if (dimB) {
+                const yLine = rectY + rectH + 15;
+                dimB.setAttribute('x1', rectX);
+                dimB.setAttribute('y1', yLine);
+                dimB.setAttribute('x2', rectX + rectW);
+                dimB.setAttribute('y2', yLine);
+                if (txtB) {
+                    txtB.setAttribute('x', rectX + rectW / 2);
+                    txtB.setAttribute('y', yLine + 15);
+                    txtB.textContent = 'b = ' + b + ' mm';
+                }
+            }
+
+            if (dimH) {
+                const xLine = rectX + rectW + 15;
+                dimH.setAttribute('x1', xLine);
+                dimH.setAttribute('y1', rectY);
+                dimH.setAttribute('x2', xLine);
+                dimH.setAttribute('y2', rectY + rectH);
+                if (txtH) {
+                    txtH.setAttribute('x', xLine + 8);
+                    txtH.setAttribute('y', rectY + rectH / 2 + 4);
+                    txtH.textContent = 'h = ' + h + ' mm';
+                }
+            }
+
+            const fck = 30; // C30/37
+            const fyk = 500;
+            const d = h - 35 - 10 - 10; // cover 35, link 10, bar r 10
+            const fcd = (0.85 * fck) / 1.5;
+            const fyd = fyk / 1.15;
+
+            const K = (Med * 1e6) / (b * d * d * fck);
+            let As = 0;
+            let statusText = "";
+            let pass = true;
+
+            if (K <= 0.167) {
+                let z = d * (0.5 + Math.sqrt(0.25 - K / 1.134));
+                if (z > 0.95 * d) z = 0.95 * d;
+                As = (Med * 1e6) / (fyd * z);
+                statusText = "✓ PASS (Singly Reinforced)";
+            } else {
+                const z = 0.82 * d;
+                const As2 = ((K - 0.167) * fck * b * d * d) / (fyd * (d - 40));
+                const As1 = (0.167 * fck * b * d * d) / (fyd * z) + As2;
+                As = As1;
+                statusText = "⚠ PASS (Doubly Reinforced)";
+            }
+
+            // Concrete shear capacity
+            const k_shear = Math.min(2.0, 1 + Math.sqrt(200 / d));
+            const rho_l = Math.min(0.02, As / (b * d));
+            const v_min = 0.035 * Math.pow(k_shear, 1.5) * Math.sqrt(fck);
+            const Vrdc = Math.max(v_min * b * d / 1000, (0.12 * k_shear * Math.pow(100 * rho_l * fck, 1/3)) * b * d / 1000);
+
+            document.getElementById('bm_res_d').innerText = Math.round(d) + ' mm';
+            document.getElementById('bm_res_k').innerText = K.toFixed(3);
+            document.getElementById('bm_res_as').innerText = Math.round(As) + ' mm²';
+            document.getElementById('bm_res_vrdc').innerText = Vrdc.toFixed(1) + ' kN';
+
+            const statusEl = document.getElementById('bm_res_status');
+            statusEl.innerText = statusText;
+            statusEl.className = 'status-pill ' + (pass ? 'status-pass' : 'status-fail');
+        }
+
+        /* 2. COLUMN CALCULATION ENGINE */
+        function calcColumn() {
+            const b = parseFloat(document.getElementById('col_b').value);
+            const h = parseFloat(document.getElementById('col_h').value);
+            const Ned = parseFloat(document.getElementById('col_ned').value);
+            const Med = parseFloat(document.getElementById('col_med').value);
+
+            document.getElementById('col_b_val').innerText = b + ' mm';
+            document.getElementById('col_h_val').innerText = h + ' mm';
+            document.getElementById('col_ned_val').innerText = Ned + ' kN';
+            document.getElementById('col_med_val').innerText = Med + ' kNm';
+
+            // DYNAMIC SVG GEOMETRY RESCALING & ALIGNMENT FIX
+            const colW = 60 + ((b - 200) / 400) * 80;  // 60px to 140px
+            const colH = 60 + ((h - 200) / 400) * 80;  // 60px to 140px
+            const colX = 130 - colW / 2;
+            const colY = 90 - colH / 2;
+
+            const colRect = document.getElementById('svg_col_rect');
+            const colLink = document.getElementById('svg_col_link');
+
+            if (colRect) {
+                colRect.setAttribute('x', colX);
+                colRect.setAttribute('y', colY);
+                colRect.setAttribute('width', colW);
+                colRect.setAttribute('height', colH);
+            }
+            if (colLink) {
+                colLink.setAttribute('x', colX + 8);
+                colLink.setAttribute('y', colY + 8);
+                colLink.setAttribute('width', colW - 16);
+                colLink.setAttribute('height', colH - 16);
+            }
+
+            // Corrected Corner Bar IDs matching HTML
+            document.getElementById('svg_col_c1')?.setAttribute('cx', colX + 16);
+            document.getElementById('svg_col_c1')?.setAttribute('cy', colY + 16);
+            document.getElementById('svg_col_c2')?.setAttribute('cx', colX + colW - 16);
+            document.getElementById('svg_col_c2')?.setAttribute('cy', colY + 16);
+            document.getElementById('svg_col_c3')?.setAttribute('cx', colX + 16);
+            document.getElementById('svg_col_c3')?.setAttribute('cy', colY + colH - 16);
+            document.getElementById('svg_col_c4')?.setAttribute('cx', colX + colW - 16);
+            document.getElementById('svg_col_c4')?.setAttribute('cy', colY + colH - 16);
+
+            const dimB = document.getElementById('svg_col_dim_b');
+            const txtB = document.getElementById('svg_col_txt_b');
+            const dimH = document.getElementById('svg_col_dim_h');
+            const txtH = document.getElementById('svg_col_txt_h');
+
+            if (dimB) {
+                const yLine = colY + colH + 15;
+                dimB.setAttribute('x1', colX);
+                dimB.setAttribute('y1', yLine);
+                dimB.setAttribute('x2', colX + colW);
+                dimB.setAttribute('y2', yLine);
+                if (txtB) {
+                    txtB.setAttribute('x', colX + colW / 2);
+                    txtB.setAttribute('y', yLine + 15);
+                    txtB.textContent = 'b = ' + b + ' mm';
+                }
+            }
+
+            if (dimH) {
+                const xLine = colX + colW + 15;
+                dimH.setAttribute('x1', xLine);
+                dimH.setAttribute('y1', colY);
+                dimH.setAttribute('x2', xLine);
+                dimH.setAttribute('y2', colY + colH);
+                if (txtH) {
+                    txtH.setAttribute('x', xLine + 8);
+                    txtH.setAttribute('y', colY + colH / 2 + 4);
+                    txtH.textContent = 'h = ' + h + ' mm';
+                }
+            }
+
+            const L0 = 3600; // mm
+            const i = 0.289 * h;
+            const lambda = L0 / i;
+            const fcd = (0.85 * 30) / 1.5;
+            const n = (Ned * 1000) / (b * h * fcd);
+            const lambda_lim = (20 * 0.7 * 1.1 * 0.7) / Math.sqrt(Math.max(0.1, n));
+
+            const isShort = lambda <= lambda_lim;
+            const As = (0.01 * b * h); // 1% nominal reinforcement
+
+            document.getElementById('col_res_lam').innerText = lambda.toFixed(1);
+            document.getElementById('col_res_lim').innerText = lambda_lim.toFixed(1);
+            document.getElementById('col_res_as').innerText = Math.round(As) + ' mm²';
+
+            const statusEl = document.getElementById('col_res_status');
+            if (isShort) {
+                statusEl.innerText = '✓ PASS (Short Column)';
+                statusEl.className = 'status-pill status-pass';
+            } else {
+                statusEl.innerText = '⚠ SLENDER (2nd Order M₂ Req)';
+                statusEl.className = 'status-pill status-fail';
+            }
+        }
+
+        /* 3. SLAB CALCULATION ENGINE */
+        function calcSlab() {
+            const h = parseFloat(document.getElementById('slb_h').value);
+            const Ved = parseFloat(document.getElementById('slb_ved').value);
+
+            document.getElementById('slb_h_val').innerText = h + ' mm';
+            document.getElementById('slb_ved_val').innerText = Ved + ' kN';
+
+            // DYNAMIC SVG GEOMETRY RESCALING FOR SLAB PLAN & 2.0d PERIMETER
+            const pW = 120 + ((h - 150) / 250) * 80; // 120px to 200px
+            const pH = 80 + ((h - 150) / 250) * 60;  // 80px to 140px
+            const pX = 150 - pW / 2;
+            const pY = 95 - pH / 2;
+
+            const perimRect = document.getElementById('svg_slb_perim');
+            if (perimRect) {
+                perimRect.setAttribute('x', pX);
+                perimRect.setAttribute('y', pY);
+                perimRect.setAttribute('width', pW);
+                perimRect.setAttribute('height', pH);
+            }
+
+            const dim2d = document.getElementById('svg_slb_dim_2d');
+            const txt2d = document.getElementById('svg_slb_txt_2d');
+            if (dim2d) {
+                dim2d.setAttribute('x1', 180);
+                dim2d.setAttribute('y1', 70);
+                dim2d.setAttribute('x2', pX + pW);
+                dim2d.setAttribute('y2', 70);
+                if (txt2d) {
+                    txt2d.setAttribute('x', (180 + pX + pW) / 2);
+                }
+            }
+
+            const d = h - 30; // mm
+            const cx = 400, cy = 400; // column dimensions mm
+            const u0 = 2 * (cx + cy);
+            const u1 = u0 + 4 * Math.PI * d; // perimeter at 2d
+
+            const beta = 1.15; // internal column factor
+            const v_ed = (beta * Ved * 1000) / (u1 * d);
+            const v_rdc = 0.65; // N/mm2 approx C30/37
+
+            document.getElementById('slb_res_u1').innerText = Math.round(u1) + ' mm';
+            document.getElementById('slb_res_ved').innerText = v_ed.toFixed(2) + ' N/mm²';
+            document.getElementById('slb_res_vrd').innerText = v_rdc.toFixed(2) + ' N/mm²';
+
+            const statusEl = document.getElementById('slb_res_status');
+            if (v_ed <= v_rdc) {
+                statusEl.innerText = '✓ PASS (No Links Needed)';
+                statusEl.className = 'status-pill status-pass';
+            } else {
+                statusEl.innerText = '⚠ FAIL (Stud Rails Required)';
+                statusEl.className = 'status-pill status-fail';
+            }
+        }
+
+        /* 4. FOOTING CALCULATION ENGINE */
+        function calcFooting() {
+            const B = parseFloat(document.getElementById('ft_b').value);
+            const Ned = parseFloat(document.getElementById('ft_ned').value);
+
+            document.getElementById('ft_b_val').innerText = B + ' m';
+            document.getElementById('ft_ned_val').innerText = Ned + ' kN';
+
+            // DYNAMIC SVG GEOMETRY RESCALING
+            const padW = 100 + ((B - 1.0) / 3.0) * 160; // 100px to 260px
+            const padX = 150 - padW / 2;
+
+            const ftPad = document.getElementById('svg_ft_pad');
+            const ftGround = document.getElementById('svg_ft_ground');
+            const ftArrowsGroup = document.getElementById('svg_ft_arrows');
+            const ftDimB = document.getElementById('svg_ft_dim_b');
+            const ftTxtB = document.getElementById('svg_ft_txt_b');
+
+            if (ftPad) {
+                ftPad.setAttribute('x', padX);
+                ftPad.setAttribute('width', padW);
+            }
+            if (ftGround) {
+                ftGround.setAttribute('x1', padX - 15);
+                ftGround.setAttribute('x2', padX + padW + 15);
+            }
+            if (ftDimB) {
+                ftDimB.setAttribute('x1', padX);
+                ftDimB.setAttribute('x2', padX + padW);
+                if (ftTxtB) {
+                    ftTxtB.setAttribute('x', 150);
+                    ftTxtB.textContent = 'B = ' + B + ' m';
+                }
+            }
+
+            const qmax = Ned / (B * B); // uniform pressure for concentric load
+            const qallow = 200.0;
+
+            if (ftArrowsGroup) {
+                let arrowHTML = '';
+                const numArrows = 5;
+                const arrowStep = padW / (numArrows + 1);
+                const arrowLen = Math.min(35, 12 + (qmax / 200) * 20);
+
+                for (let k = 1; k <= numArrows; k++) {
+                    const ax = padX + k * arrowStep;
+                    // Upward pointing soil reaction arrows
+                    arrowHTML += `<line x1="${ax}" y1="160" x2="${ax}" y2="${160 - arrowLen}" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>`;
+                }
+                ftArrowsGroup.innerHTML = arrowHTML;
+            }
+
+            document.getElementById('ft_res_qmax').innerText = qmax.toFixed(1) + ' kPa';
+
+            const statusEl = document.getElementById('ft_res_status');
+            if (qmax <= qallow) {
+                statusEl.innerText = '✓ PASS (Soil Pressure Safe)';
+                statusEl.className = 'status-pill status-pass';
+            } else {
+                statusEl.innerText = '⚠ FAIL (Exceeds Allowable Soil)';
+                statusEl.className = 'status-pill status-fail';
+            }
+        }
+
+        /* 5. RETAINING WALL CALCULATION ENGINE */
+        function calcWall() {
+            const H = parseFloat(document.getElementById('wl_h').value);
+            const phi = parseFloat(document.getElementById('wl_phi').value);
+
+            document.getElementById('wl_h_val').innerText = H + ' m';
+            document.getElementById('wl_phi_val').innerText = phi + '°';
+
+            // DYNAMIC SVG GEOMETRY RESCALING
+            const baseW = 100 + ((H - 2.0) / 6.0) * 120; // 100px to 220px
+            const stemH = 60 + ((H - 2.0) / 6.0) * 90;   // 60px to 150px
+            const stemTopY = 150 - stemH;
+            const triWidth = 30 + ((H - 2.0) / 6.0) * 70;
+
+            const wlBase = document.getElementById('svg_wl_base');
+            const wlStem = document.getElementById('svg_wl_stem');
+            const wlTri = document.getElementById('svg_wl_tri');
+            const wlPae = document.getElementById('svg_wl_pae');
+            const wlTxt = document.getElementById('svg_wl_txt');
+            const wlDimH = document.getElementById('svg_wl_dim_h');
+            const wlTxtH = document.getElementById('svg_wl_txt_h');
+            const wlDimB = document.getElementById('svg_wl_dim_b');
+            const wlTxtB = document.getElementById('svg_wl_txt_b');
+
+            if (wlBase) {
+                wlBase.setAttribute('width', baseW);
+            }
+            if (wlStem) {
+                wlStem.setAttribute('points', `110,150 125,${stemTopY} 145,${stemTopY} 145,150`);
+            }
+            if (wlTri) {
+                wlTri.setAttribute('points', `145,150 ${145 + triWidth},150 145,${stemTopY}`);
+            }
+            if (wlPae) {
+                const paeY = 150 - stemH / 3;
+                wlPae.setAttribute('y1', paeY);
+                wlPae.setAttribute('y2', paeY);
+                wlPae.setAttribute('x1', 145 + triWidth);
+                wlPae.setAttribute('x2', 145);
+            }
+            if (wlTxt) {
+                wlTxt.setAttribute('x', 145 + triWidth / 2);
+                wlTxt.setAttribute('y', 150 - stemH / 3 - 6);
+            }
+
+            if (wlDimH) {
+                wlDimH.setAttribute('x1', 25);
+                wlDimH.setAttribute('x2', 25);
+                wlDimH.setAttribute('y1', stemTopY);
+                wlDimH.setAttribute('y2', 175);
+                if (wlTxtH) {
+                    const midY = (stemTopY + 175) / 2;
+                    wlTxtH.setAttribute('x', 14);
+                    wlTxtH.setAttribute('y', midY);
+                    wlTxtH.setAttribute('transform', `rotate(-90 14 ${midY})`);
+                    wlTxtH.setAttribute('text-anchor', 'middle');
+                    wlTxtH.textContent = 'H = ' + H + ' m';
+                }
+            }
+
+            const B_real = (0.6 * H).toFixed(1);
+            if (wlDimB) {
+                wlDimB.setAttribute('x1', 50);
+                wlDimB.setAttribute('x2', 50 + baseW);
+                if (wlTxtB) {
+                    wlTxtB.setAttribute('x', 50 + baseW / 2);
+                    wlTxtB.textContent = 'B = ' + B_real + ' m';
+                }
+            }
+
+            const phiRad = (phi * Math.PI) / 180;
+            const Ka = (1 - Math.sin(phiRad)) / (1 + Math.sin(phiRad));
+            const gamma = 18; // kN/m3
+            const Pae = 0.5 * Ka * gamma * H * H;
+            const Mo = Pae * (H / 3);
+
+            const B = 0.6 * H;
+            const Wwall = (0.3 * H * 25) + (B * 0.5 * 25);
+            const Wsoil = (B - 0.3) * H * gamma;
+            const Mr = (Wwall + Wsoil) * (B / 2);
+            const FOS = Mr / Mo;
+
+            document.getElementById('wl_res_ka').innerText = Ka.toFixed(3);
+            document.getElementById('wl_res_med').innerText = Mo.toFixed(1) + ' kNm/m';
+            document.getElementById('wl_res_fos').innerText = FOS.toFixed(2);
+
+            const statusEl = document.getElementById('wl_res_status');
+            if (FOS >= 2.0) {
+                statusEl.innerText = '✓ PASS (Stable FOS >= 2.0)';
+                statusEl.className = 'status-pill status-pass';
+            } else {
+                statusEl.innerText = '⚠ FAIL (Increase Base Width B)';
+                statusEl.className = 'status-pill status-fail';
+            }
+        }
+
+        // Initialize calculators on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            calcBeam();
+            calcColumn();
+            calcSlab();
+            calcFooting();
+            calcWall();
+        });
+    </script>
+</body>
+</html>

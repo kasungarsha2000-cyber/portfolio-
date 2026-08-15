@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEP BIM Coordination Best Practices: Navisworks & BCF | Kasun Samarasinghe</title>
+    <meta name="description" content="Master MEP BIM coordination: setting up clash matrix rules in Navisworks Manage, automating BCF issue tracking, clearance zone modeling, and resolution workflows.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-mep-coordination-best-practices.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-mep-coordination-best-practices.html">
+    <meta property="og:title" content="MEP BIM Coordination Best Practices: Navisworks, BCF & Clash Matrix">
+    <meta property="og:description" content="In-depth guide to MEP structural coordination: clash detection strategies, clearance envelopes, BCF issue management, and reducing site RFI reworks.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-mep-coordination.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MEP BIM Coordination Best Practices">
+    <meta name="twitter:description" content="Learn practical MEP clash management: Navisworks clash sets, BCF workflows, and discipline priority routing.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-mep-coordination.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "MEP BIM Coordination Best Practices: Navisworks, BCF & Clash Matrix",
+      "description": "Comprehensive guide to MEP and structural BIM coordination workflows.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-07",
+      "dateModified": "2026-06-07",
+      "image": "https://kasunsamarasinghe.com/images/blog-mep-coordination.webp",
+      "url": "https://kasunsamarasinghe.com/blog-mep-coordination-best-practices.html",
+      "keywords": ["MEP coordination", "BIM coordination", "Navisworks Manage", "clash detection", "BCF workflow", "clash matrix", "Revit MEP"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">BIM Coordination</div>
+    <h1>MEP BIM Coordination Best Practices:<br><em>Navisworks, BCF & Clash Matrix</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>8 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer & BIM Specialist</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-mep-coordination.webp" alt="Complex 3D MEP ductwork and pipework coordination model in Navisworks" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="clash-matrix">1. Structuring the Project Clash Matrix</h2>
+        <p>A effective MEP BIM coordination process begins with a structured <strong>Clash Matrix</strong>. Running a blanket clash check between all elements creates thousands of non-actionable reports. A prioritized matrix defines clash tests based on discipline hierarchy, tolerances, and element categories.</p>
+
+        <p>Routing priority governs who resolves a conflict:</p>
+        <ol>
+            <li><strong>Gravity Drainage / Soil Pipes:</strong> Highest priority (fixed pitch slope requirements).</li>
+            <li><strong>Large HVAC Supply/Return Ducts:</strong> High priority (space-consuming rigid elements).</li>
+            <li><strong>Pressurized Water / Fire Protection Lines:</strong> Medium priority (route around ducts and beams).</li>
+            <li><strong>Electrical Cable Trays &amp; Conduit:</strong> Flexible priority (easiest to divert).</li>
+        </ol>
+
+        <h2 id="navisworks-setup">2. Navisworks Manage Clash Rules</h2>
+        <p>In Autodesk Navisworks Manage, set up specific Search Sets instead of raw selection trees. Apply rule-based filters to eliminate false positives:</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Clash Test Pair</th><th>Clash Type</th><th>Tolerance (mm)</th><th>Action / Filter Rule</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Structural Beams vs Ductwork</td><td>Hard Clash</td><td>10 mm</td><td>Identify sleeve requirements or web penetrations</td></tr>
+                <tr><td>MEP Pipes vs Structural Framing</td><td>Hard Clash</td><td>10 mm</td><td>Re-route pipe run around member</td></tr>
+                <tr><td>HVAC Duct Insulation vs Cable Tray</td><td>Clearance Clash</td><td>50 mm</td><td>Maintain maintenance envelope</td></tr>
+                <tr><td>Pipe-to-Pipe Same Line (elbows)</td><td>Ignore</td><td>-</td><td>Apply "Items in same group" rule</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="bcf-workflow">3. BCF Issue Tracking Workflows</h2>
+        <p>BIM Collaboration Format (BCF) open standard replaces cumbersome PDF clash reports. Using BCF platforms (e.g., BIMtrack / BIMcollab / Revizto), clash issues are synced directly into Revit environments as 3D viewpoints with element GUIDs.</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            Issue Lifecycle: New &rarr; Assigned &rarr; In Progress &rarr; Resolved in Revit &rarr; Verified in Navisworks &rarr; Closed
+        </div>
+
+        <h2 id="clearance-envelopes">4. Maintenance & Installation Envelopes</h2>
+        <p>Spatial coordination must account for insulation thickness, pipe hangers, valve maintenance access, and duct flange connections. Modeling 3D clearance geometry in Revit families avoids costly site accessibility failures during facility operation.</p>
+
+        <h2 id="summary">MEP Coordination Checklist</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Shared Coordinates</h4><p>Ensure all discipline models (ARC, STR, MEP) share the exact Project Base Point and Survey Point.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Search Sets</h4><p>Build dynamic Navisworks search sets based on OmniClass or Uniformat classification parameters.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Weekly Coordination Meetings</h4><p>Focus meetings strictly on unresolved BCF priority 1 issues rather than viewing thousands of raw clashes.</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#clash-matrix">Project Clash Matrix</a></li>
+                <li><a href="#navisworks-setup">Navisworks Rules</a></li>
+                <li><a href="#bcf-workflow">BCF Issue Tracking</a></li>
+                <li><a href="#clearance-envelopes">Maintenance Envelopes</a></li>
+                <li><a href="#summary">Coordination Checklist</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">⚙️</div>
+            <h4>Need MEP BIM Services?</h4>
+            <p>Navisworks clash detection, BCF issue management, and multi-service ceiling coordination packages.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer & BIM Lead specializing in multi-disciplinary clash resolution, Navisworks management, and ISO 19650 workflows.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Professional BIM Coordination Services?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I lead Navisworks clash detection, BCF issue management, and multi-service ceiling coordination packages.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

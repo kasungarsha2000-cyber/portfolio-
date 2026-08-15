@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shallow Foundation Design: Bearing Capacity & Settlement to EC7 | Kasun Samarasinghe</title>
+    <meta name="description" content="Engineering guide to Eurocode 7 (EN 1997-1) shallow foundation design: GEO and STR limit states, Design Approaches DA1/DA2/DA3, bearing resistance formulas, and settlement estimation.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-shallow-foundation-design-eurocode-7.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-shallow-foundation-design-eurocode-7.html">
+    <meta property="og:title" content="Shallow Foundation Design to Eurocode 7 (EN 1997-1)">
+    <meta property="og:description" content="Step-by-step Eurocode 7 pad and strip footing design: ultimate bearing resistance, sliding check, inclination factors, and SLS immediate and consolidation settlement calculations.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-shallow-foundation-design.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Shallow Foundation Design to EC7">
+    <meta name="twitter:description" content="Master EN 1997-1 foundation design: DA1 vs DA2, bearing capacity calculations, and settlement limits.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-shallow-foundation-design.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Shallow Foundation Design: Bearing Capacity & Settlement to Eurocode 7 (EN 1997-1)",
+      "description": "Comprehensive design guide for pad and strip footings according to Eurocode 7.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-03",
+      "dateModified": "2026-06-03",
+      "image": "https://kasunsamarasinghe.com/images/blog-shallow-foundation-design.webp",
+      "url": "https://kasunsamarasinghe.com/blog-shallow-foundation-design-eurocode-7.html",
+      "keywords": ["Eurocode 7", "EN 1997-1", "shallow foundations", "pad footings", "bearing capacity", "geotechnical design", "settlement analysis"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">Geotechnical Engineering</div>
+    <h1>Shallow Foundation Design:<br><em>Bearing Capacity & Settlement to EC7</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>8 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-shallow-foundation-design.webp" alt="Reinforced concrete pad foundation excavation and rebar installation" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="ec7-framework">1. Eurocode 7 Design Framework (EN 1997-1)</h2>
+        <p>Eurocode 7 (EN 1997-1) introduces partial factor design for geotechnical structures, moving away from overall global factors of safety (e.g., FOS = 3.0). Footing designs must satisfy Ultimate Limit States (GEO &amp; STR) and Serviceability Limit States (SLS).</p>
+
+        <p>Three Design Approaches exist across Europe:</p>
+        <ul>
+            <li><strong>Design Approach 1 (DA1):</strong> Evaluates Combination 1 (Set A1 + Set M1 + Set R1) for structural failure and Combination 2 (Set A2 + Set M2 + Set R1) for geotechnical sizing (used in UK &amp; Ireland).</li>
+            <li><strong>Design Approach 2 (DA2):</strong> Applies partial factors to actions and resistance simultaneously (Set A1 + Set M1 + Set R2) (used in Germany, France, Italy).</li>
+            <li><strong>Design Approach 3 (DA3):</strong> Applies partial factors to structural actions and geotechnical soil parameters (used for slopes and retaining walls).</li>
+        </ul>
+
+        <h2 id="bearing-resistance">2. Ultimate Bearing Resistance Calculation</h2>
+        <p>The analytical equation for effective bearing resistance <i>R</i>/<i>A</i>' under drained conditions is derived from Meyerhof and Brinch-Hansen formulations:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>q</i><sub>rd</sub> = <i>c</i>'<sub>d</sub> &middot; <i>N</i><sub>c</sub> &middot; <i>s</i><sub>c</sub> &middot; <i>i</i><sub>c</sub> + <i>q</i>' &middot; <i>N</i><sub>q</sub> &middot; <i>s</i><sub>q</sub> &middot; <i>i</i><sub>q</sub> + 0.5 &middot; &gamma;' &middot; <i>B</i>' &middot; <i>N</i><sub>&gamma;</sub> &middot; <i>s</i><sub>&gamma;</sub> &middot; <i>i</i><sub>&gamma;</sub>
+        </div>
+
+        <p>Where bearing capacity factors depend on effective design friction angle &phi;'<sub>d</sub> = arctan(tan &phi;' / &gamma;<sub>&phi;</sub>):</p>
+        <ul>
+            <li><i>N</i><sub>q</sub> = e<sup>&pi; tan &phi;'<sub>d</sub></sup> &middot; tan<sup>2</sup>(45&deg; + &phi;'<sub>d</sub>/2)</li>
+            <li><i>N</i><sub>c</sub> = (<i>N</i><sub>q</sub> - 1) &middot; cot &phi;'<sub>d</sub></li>
+            <li><i>N</i><sub>&gamma;</sub> = 2 &middot; (<i>N</i><sub>q</sub> - 1) &middot; tan &phi;'<sub>d</sub></li>
+        </ul>
+
+        <h2 id="eccentricity">3. Eccentricity & Effective Area</h2>
+        <p>When subjected to moment <i>M</i><sub>Ed</sub> and vertical force <i>V</i><sub>Ed</sub>, the eccentricity is <i>e</i> = <i>M</i><sub>Ed</sub> / <i>V</i><sub>Ed</sub>. The effective foundation width and length are adjusted:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>B</i>' = <i>B</i> - 2<i>e</i><sub>B</sub>&nbsp;&nbsp;&nbsp;&amp;&nbsp;&nbsp;&nbsp;<i>L</i>' = <i>L</i> - 2<i>e</i><sub>L</sub>&nbsp;&nbsp;&nbsp;&rArr;&nbsp;&nbsp;&nbsp;<i>A</i>' = <i>B</i>' &middot; <i>L</i>'
+        </div>
+
+        <p>Ensure eccentricity satisfies <i>e</i> &le; <i>B</i>/6 to maintain a fully compressed base without uplift.</p>
+
+        <h2 id="sliding">4. Sliding Verification & Settlement Limits</h2>
+        <p>Sliding resistance <i>R</i><sub>h,d</sub> at the footing-soil interface under drained conditions must satisfy <i>H</i><sub>Ed</sub> &le; <i>R</i><sub>h,d</sub>:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>R</i><sub>h,d</sub> = [<i>V</i>'<sub>d</sub> &middot; tan &delta;<sub>d</sub> + <i>a</i>'<sub>d</sub> &middot; <i>A</i>'] / &gamma;<sub>R,h</sub>
+        </div>
+
+        <p>Where &delta;<sub>d</sub> is the soil-structure interface friction angle (typically 2/3 &phi;'<sub>k</sub> to 1.0 &phi;'<sub>k</sub> for cast-in-place concrete).</p>
+
+        <h2 id="summary">Geotechnical Verification Steps</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Site Investigation</h4><p>Determine characteristic soil parameters (&phi;'<sub>k</sub>, <i>c</i>'<sub>k</sub>, <i>c</i><sub>uk</sub>, &gamma;) and groundwater table depth.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>ULS GEO Verification</h4><p>Check bearing capacity <i>V</i><sub>Ed</sub> &le; <i>R</i><sub>d</sub> and sliding <i>H</i><sub>Ed</sub> &le; <i>R</i><sub>h,d</sub> using DA1/DA2 combinations.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>SLS Settlement Check</h4><p>Calculate immediate elastic settlement and primary consolidation settlement (&Delta;<i>H</i> &le; 25 mm allowable).</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#ec7-framework">EC7 Design Framework</a></li>
+                <li><a href="#bearing-resistance">Bearing Resistance</a></li>
+                <li><a href="#eccentricity">Eccentricity & Effective Area</a></li>
+                <li><a href="#sliding">Sliding & Settlement</a></li>
+                <li><a href="#summary">Verification Steps</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">🧱</div>
+            <h4>Need Foundation Calculations?</h4>
+            <p>Comprehensive EC7 foundation reports for shallow footings, raft foundations, and pile caps.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer with expertise in foundation engineering, soil-structure interaction, and Eurocode 7 geotechnical compliance.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Foundation Design Calculations?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I prepare comprehensive EC7 foundation calculations for shallow footings, raft foundations, and pile caps.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

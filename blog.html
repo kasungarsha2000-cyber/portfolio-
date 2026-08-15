@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog — BIM &amp; Structural Engineering Insights | Kasun Samarasinghe</title>
+    <meta name="description" content="In-depth articles on BIM modeling, Navisworks clash detection, and structural design codes (Eurocode &amp; Australian Standards) by structural engineer Kasun Samarasinghe.">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog.html">
+    <meta property="og:title" content="Blog — BIM & Structural Engineering Insights">
+    <meta property="og:description" content="In-depth articles on BIM modeling, Navisworks clash detection, and structural design codes by structural engineer Kasun Samarasinghe.">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Blog — BIM & Structural Engineering Insights">
+    <meta name="twitter:description" content="In-depth articles on BIM modeling, Navisworks clash detection, and structural design codes by structural engineer Kasun Samarasinghe.">
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-hero {
+            padding: 120px 60px 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        }
+        .page-hero .section-h2 { margin-top: 8px; }
+        .page-hero p.lead { max-width: 680px; margin-top: 12px; font-size: 16px; color: var(--gray); line-height: 1.6; }
+        .page-crumb { font-size: 12px; color: var(--gray); margin-bottom: 8px; }
+        .page-crumb a { color: var(--gray); text-decoration: none; }
+        .page-crumb a:hover { color: var(--green); }
+        .page-crumb .sep { margin: 0 6px; opacity: 0.5; }
+        @media(max-width:900px) { .page-hero { padding: 100px 28px 32px; } }
+        @media(max-width:600px) { .page-hero { padding: 90px 20px 24px; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar scrolled" id="mainNav">
+        <div class="nav-brand">
+            <div class="nav-dot nav-dot-logo">KS</div>
+            <div class="nav-brand-text">
+                <span class="nav-name">STRUCTURAL ENGINEER</span>
+                <span class="nav-sub">Kasun Samarasinghe</span>
+            </div>
+        </div>
+                <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="tools.html">Tools</a></li>
+            <li><a href="blog.html" style="color:#22c55e;font-weight:700">Blog</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+        <a href="#" onclick="openQuotePopup(); return false;" class="nav-cta">Hire Me →</a>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+        <div class="mobile-nav" id="mobileNav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html" style="color:#22c55e;font-weight:700">Blog</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="#" onclick="closeMobile(); openQuotePopup && openQuotePopup(); return false;" class="mobile-nav-cta">Hire Me →</a>
+    </div>
+
+    <header class="page-hero">
+        <div class="page-crumb">
+            <a href="index.html">Home</a>
+            <span class="sep">›</span>
+            <span style="color:var(--black);font-weight:600">Blog</span>
+        </div>
+        <div class="section-label-wrap" style="justify-content:flex-start;margin:0">
+            <div class="section-line" style="max-width:40px"></div>
+            <span class="section-label">Insights &amp; Education</span>
+        </div>
+        <h1 class="section-h2">BIM &amp; Structural <em>Engineering Blog</em></h1>
+        <p class="lead">Expert deep-dives on BIM modeling, clash detection, and structural design codes — written to help project owners, architects, and engineers make smarter decisions.</p>
+    </header>
+
+    <section id="blog" class="section blog-section" style="padding-top:20px;">
+        <div class="blog-grid">
+            <article class="blog-card reveal">
+                <a href="blog-what-is-bim.html" class="blog-card-img-link" aria-label="Read: What Is BIM?">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-bim-overview.jpg" alt="3D BIM architectural model of a multi-storey building rendered in Autodesk Revit" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">BIM Fundamentals</span>
+                        <span class="blog-read-time">8 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-what-is-bim.html">What Is BIM? A Complete Guide for Clients, Architects &amp; Engineers</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Building Information Modeling is transforming how the world builds. From LOD levels to multi-discipline coordination — everything explained simply, with global project examples.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">May 2026</span>
+                        <a href="blog-what-is-bim.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-clash-detection.html" class="blog-card-img-link" aria-label="Read: Clash Detection guide">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-clash-detection.jpg" alt="Engineers reviewing Navisworks clash detection results on a large monitor in a construction office" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Clash Detection</span>
+                        <span class="blog-read-time">7 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-clash-detection.html">How Navisworks Clash Detection Saves Thousands Before Construction Begins</a>
+                    </h3>
+                    <p class="blog-card-excerpt">One undetected clash between a structural beam and an HVAC duct can cost tens of thousands on site. Here's exactly how clash detection eliminates this risk — before a single brick is laid.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">Apr 2026</span>
+                        <a href="blog-clash-detection.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-eurocode-vs-australian-standards.html" class="blog-card-img-link" aria-label="Read: Eurocode vs Australian Standards">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-structural-design.jpg" alt="Structural engineering drawings, calculations and blueprints on a desk" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Structural Design</span>
+                        <span class="blog-read-time">10 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-eurocode-vs-australian-standards.html">Eurocode vs Australian Standards: Which Design Code Does Your Project Need?</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Choosing the right structural design code is one of the most critical decisions on international projects. This guide breaks down EC2/EC3 vs AS3600/AS4100 — and when to use each.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">Mar 2026</span>
+                        <a href="blog-eurocode-vs-australian-standards.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-rc-beam-slab-design-eurocode-2.html" class="blog-card-img-link" aria-label="Read: RC Beam & Slab Design Eurocode 2">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-rc-beam-slab-design.webp" alt="Reinforced concrete beam and floor slab rebar layout" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Eurocode 2</span>
+                        <span class="blog-read-time">12 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-rc-beam-slab-design-eurocode-2.html">Reinforced Concrete Beam &amp; Slab Design Guide to Eurocode 2 (EN 1992-1-1)</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Step-by-step flexural and shear verification for RC beams and slabs: bending factor K, rebar area calculations, strut angle selection, and crack width checks.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-rc-beam-slab-design-eurocode-2.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-structural-steel-connection-design.html" class="blog-card-img-link" aria-label="Read: Structural Steel Connection Design Eurocode 3">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-steel-connection-design.webp" alt="Structural steel moment connection detailing" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Eurocode 3</span>
+                        <span class="blog-read-time">11 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-structural-steel-connection-design.html">Bolted &amp; Welded Moment Connection Design to Eurocode 3 (EN 1993-1-8)</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Master component method connection design: equivalent T-stub flexural resistance Modes 1 to 3, bolt shear and bearing checks, and weld sizing.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-structural-steel-connection-design.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-shallow-foundation-design-eurocode-7.html" class="blog-card-img-link" aria-label="Read: Shallow Foundation Design Eurocode 7">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-shallow-foundation-design.webp" alt="Shallow foundation pad footing structural design" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Eurocode 7</span>
+                        <span class="blog-read-time">10 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-shallow-foundation-design-eurocode-7.html">Shallow Foundation Bearing Capacity &amp; Settlement to Eurocode 7 (EN 1997-1)</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Comprehensive guide to pad footing and strip foundation design: Design Approaches DA1-DA3, Meyerhof bearing capacity, eccentricity limits, and settlement.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-shallow-foundation-design-eurocode-7.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-retaining-wall-design-eurocode-7.html" class="blog-card-img-link" aria-label="Read: Retaining Wall Design Eurocode 7">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-retaining-wall-design.webp" alt="Cantilever retaining wall stability and structural design" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Eurocode 7</span>
+                        <span class="blog-read-time">11 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-retaining-wall-design-eurocode-7.html">Retaining Wall Overturning, Sliding &amp; Stem Design to Eurocode 7</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Geotechnical and structural design of cantilever retaining walls: Rankine active earth pressure, sliding friction checks, base overturning, and RC stem flexure.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-retaining-wall-design-eurocode-7.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-wind-load-calculation-eurocode-1.html" class="blog-card-img-link" aria-label="Read: Wind Load Calculation Eurocode 1">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-wind-load-calculation.webp" alt="Wind load pressure distribution on high-rise structure" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Eurocode 1</span>
+                        <span class="blog-read-time">10 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-wind-load-calculation-eurocode-1.html">Wind Load Calculation Guide to Eurocode 1 (EN 1991-1-4)</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Step-by-step wind force analysis for buildings: basic wind speed, terrain categories, peak velocity pressure qp(z), and pressure coefficients cpe,10.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-wind-load-calculation-eurocode-1.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-seismic-design-eurocode-8.html" class="blog-card-img-link" aria-label="Read: Seismic Design Eurocode 8">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-seismic-design.webp" alt="Seismic response simulation on shear wall structure" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">Eurocode 8</span>
+                        <span class="blog-read-time">9 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-seismic-design-eurocode-8.html">Earthquake &amp; Seismic Design Fundamentals to Eurocode 8 (EN 1998-1)</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Seismic analysis per EC8: horizontal design response spectrum, behavior factor q, Ductility Classes (DCL/DCM/DCH), base shear, and capacity design.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-seismic-design-eurocode-8.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-mep-coordination-best-practices.html" class="blog-card-img-link" aria-label="Read: MEP BIM Coordination Best Practices">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-mep-coordination.webp" alt="Complex 3D MEP ductwork and pipework coordination model" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">BIM Coordination</span>
+                        <span class="blog-read-time">8 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-mep-coordination-best-practices.html">MEP BIM Coordination Best Practices: Navisworks, BCF &amp; Clash Matrix</a>
+                    </h3>
+                    <p class="blog-card-excerpt">In-depth guide to MEP structural coordination: clash detection strategies, Navisworks search sets, BCF issue tracking, and maintenance envelopes.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-mep-coordination-best-practices.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-scan-to-bim-point-cloud.html" class="blog-card-img-link" aria-label="Read: Scan-to-BIM Point Cloud Guide">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-scan-to-bim.webp" alt="3D point cloud laser scan overlay with parametric Revit BIM structural frame" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">BIM Technology</span>
+                        <span class="blog-read-time">9 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-scan-to-bim-point-cloud.html">Scan-to-BIM &amp; Point Cloud Processing: As-Built Modeling Workflows</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Complete guide to 3D laser scan data conversion: terrestrial scanner registration, CloudCompare filtering, RCP indexing, and parametric Revit modeling.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-scan-to-bim-point-cloud.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-lod-levels-explained.html" class="blog-card-img-link" aria-label="Read: BIM LOD Levels Explained">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-lod-levels.webp" alt="Progressive BIM Level of Development representation" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">BIM Standards</span>
+                        <span class="blog-read-time">8 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-lod-levels-explained.html">BIM Level of Development (LOD 100 to 500) Explained for Engineers</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Detailed breakdown of BIM LOD standards per AIA and BIMForum: element geometry vs reliability, LOD 350 interface coordination, and LOD 400 fabrication detailing.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-lod-levels-explained.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="blog-card reveal">
+                <a href="blog-iso-19650-cde-workflow.html" class="blog-card-img-link" aria-label="Read: ISO 19650 CDE Workflows">
+                    <div class="blog-card-img-wrap">
+                        <img src="images/blog-iso-19650-cde.webp" alt="ISO 19650 Information Management Common Data Environment cloud architecture diagram" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                    </div>
+                </a>
+                <div class="blog-card-body">
+                    <div class="blog-card-top">
+                        <span class="blog-cat">BIM Management</span>
+                        <span class="blog-read-time">9 min read</span>
+                    </div>
+                    <h3 class="blog-card-title">
+                        <a href="blog-iso-19650-cde-workflow.html">ISO 19650 CDE Workflows for Engineering Teams</a>
+                    </h3>
+                    <p class="blog-card-excerpt">Step-by-step ISO 19650 CDE implementation: WIP, Shared, Published, and Archive container states, standard metadata naming conventions, and MIDP/TIDP management.</p>
+                    <div class="blog-card-footer">
+                        <span class="blog-date">June 2026</span>
+                        <a href="blog-iso-19650-cde-workflow.html" class="blog-read-more">Read Article →</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center;padding-top:32px;padding-bottom:80px;">
+        <h2 class="section-h2" style="font-size:28px;margin-bottom:10px;">Have a topic you'd like me to write about?</h2>
+        <p style="color:var(--gray);max-width:520px;margin:0 auto 24px;">Suggest topics or ask engineering questions — I write posts based on what practising engineers actually need.</p>
+        <a href="index.html#contact" class="btn-green">Suggest a topic →</a>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <div class="nav-dot large"></div>
+                    <span>Kasun</span>
+                </div>
+                <p class="footer-tagline">Structural Engineer &amp; BIM Specialist.<br>Building the future, one model at a time.</p>
+            </div>
+            <div class="footer-nav">
+                <div class="fn-title">Navigation</div>
+                <a href="services.html">Services</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="tools.html">Tools</a>
+                <a href="blog.html">Blog</a>
+                <a href="index.html#portfolio">Portfolio</a>
+            </div>
+            <div class="footer-nav">
+                <div class="fn-title">Contact</div>
+                <a href="index.html#contact">Get a Quote</a>
+                <a href="index.html#pricing">Pricing</a>
+                <a href="index.html#faq">FAQ</a>
+                <a href="https://www.linkedin.com/in/kasun-samarasinghe" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Kasun Samarasinghe. All rights reserved.</span>
+            <span>Structural Engineer &amp; BIM Specialist · Sri Lanka</span>
+        </div>
+    </footer>
+
+<script src="main.js"></script>
+</body>
+</html>

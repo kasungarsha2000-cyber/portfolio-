@@ -7,17 +7,17 @@
     <meta name="description" content="A structural engineer's complete comparison of Eurocodes (EC2, EC3, EC7) vs Australian Standards (AS3600, AS4100, AS2870) — differences, National Annexes, and when to use each.">
     <meta name="author" content="Kasun Samarasinghe">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-    <link rel="canonical" href="https://YOUR-DOMAIN.com/blog-eurocode-vs-australian-standards.html">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-eurocode-vs-australian-standards.html">
 
     <meta property="og:type" content="article">
-    <meta property="og:url" content="https://YOUR-DOMAIN.com/blog-eurocode-vs-australian-standards.html">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-eurocode-vs-australian-standards.html">
     <meta property="og:title" content="Eurocode vs Australian Standards: Which Design Code Does Your Project Need?">
     <meta property="og:description" content="EC2 vs AS3600, EC3 vs AS4100, EC7 vs AS2870 — a structural engineer explains the key differences and when to use each code.">
-    <meta property="og:image" content="https://YOUR-DOMAIN.com/images/blog-structural-design.png">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-structural-design.jpg">
     <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Eurocode vs Australian Standards — Structural Design Code Guide">
-    <meta name="twitter:image" content="https://YOUR-DOMAIN.com/images/blog-structural-design.png">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-structural-design.jpg">
 
     <script type="application/ld+json">
     {
@@ -25,12 +25,12 @@
       "@type": "Article",
       "headline": "Eurocode vs Australian Standards: Which Structural Design Code Does Your Project Need?",
       "description": "A detailed comparison of Eurocodes and Australian Standards for structural design — covering concrete, steel, and geotechnical design with practical guidance on code selection.",
-      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://YOUR-DOMAIN.com/" },
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
       "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
       "datePublished": "2026-03-15",
       "dateModified": "2026-05-11",
-      "image": "https://YOUR-DOMAIN.com/images/blog-structural-design.png",
-      "url": "https://YOUR-DOMAIN.com/blog-eurocode-vs-australian-standards.html",
+      "image": "https://kasunsamarasinghe.com/images/blog-structural-design.jpg",
+      "url": "https://kasunsamarasinghe.com/blog-eurocode-vs-australian-standards.html",
       "keywords": ["Eurocode", "Australian Standards", "AS3600", "EC2", "structural design codes", "EC3 vs AS4100"]
     }
     </script>
@@ -48,9 +48,11 @@
         Kasun Samarasinghe
     </a>
     <div class="blog-nav-links">
-        <a href="index.html#services">Services</a>
-        <a href="index.html#portfolio">Portfolio</a>
-        <a href="index.html#blog">Blog</a>
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
         <a href="index.html#contact">Contact</a>
     </div>
     <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
@@ -71,7 +73,7 @@
 </header>
 
 <div class="blog-feat-wrap">
-    <img src="images/blog-structural-design.png" alt="Structural engineering drawings, calculations and blueprints spread across an engineering desk" class="blog-feat-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <img src="images/blog-structural-design.jpg" alt="Structural engineering drawings, calculations and blueprints spread across an engineering desk" class="blog-feat-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" loading="lazy">
     <div class="blog-feat-fallback" style="display:none">📐</div>
 </div>
 
@@ -155,10 +157,10 @@
         <h3>Concrete Design: EC2 vs AS 3600</h3>
         <p>Both codes use limit state design with factored loads and material partial factors. The key differences lie in <strong>load combination coefficients</strong>, <strong>partial material factors</strong>, and <strong>deflection control methods</strong>:</p>
         <ul>
-            <li><strong>Partial factor for concrete (γc):</strong> EC2 uses 1.5 for ULS; AS 3600 uses a capacity reduction factor (φ) of 0.65–0.85 depending on action type — a different mathematical framing of the same safety concept.</li>
-            <li><strong>Load combinations:</strong> EC0 uses 1.35G + 1.5Q as the dominant combination; AS 1170.0 uses 1.2G + 1.5Q — resulting in different governing load cases for the same structure.</li>
-            <li><strong>Minimum reinforcement:</strong> EC2 minimum steel ratios for beams and slabs differ slightly from AS 3600, affecting lightly loaded members most.</li>
-            <li><strong>Deflection limits:</strong> Both codes specify L/250 for total deflection affecting non-structural elements, but the calculation methods for long-term creep and shrinkage effects differ significantly.</li>
+            <li><strong>Partial factor for concrete (&gamma;<sub>c</sub>):</strong> EC2 uses &gamma;<sub>c</sub> = 1.5 for ULS; AS 3600 uses a capacity reduction factor (&phi;) of 0.65&ndash;0.85 depending on action type &mdash; a different mathematical framing of the same safety concept.</li>
+            <li><strong>Load combinations:</strong> EC0 uses 1.35<i>G</i><sub>k</sub> + 1.5<i>Q</i><sub>k</sub> as the dominant ULS combination; AS/NZS 1170.0 uses 1.2<i>G</i> + 1.5<i>Q</i> &mdash; resulting in different governing load cases for the same structure.</li>
+            <li><strong>Minimum reinforcement:</strong> EC2 minimum steel ratios (<i>A</i><sub>s,min</sub>) for beams and slabs differ slightly from AS 3600, affecting lightly loaded members most.</li>
+            <li><strong>Deflection limits:</strong> Both codes specify <i>L</i> / 250 for total deflection affecting non-structural elements, but the calculation methods for long-term creep (&phi;<sub>cc</sub>) and shrinkage strains differ significantly.</li>
         </ul>
 
         <h3>Steel Design: EC3 vs AS 4100</h3>

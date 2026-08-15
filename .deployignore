@@ -1,0 +1,35 @@
+# Paths listed here MUST NOT be uploaded to the Linux server.
+# Consumable by rsync via  --exclude-from=.deployignore
+# Everything else in the working tree is fair game to deploy.
+
+# Version control + local tooling
+.git/
+.gitignore
+.gitattributes
+.claude/
+.vscode/
+.idea/
+
+# Node dependencies (should never exist outside the source folder,
+# but list them defensively in case any get generated at root)
+node_modules/
+
+# Deploy config files themselves
+.deployignore
+DEPLOY.md
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.bak
+*.old
+*.orig
+*~
+
+# Any stray dist / build folders
+dist/
+build/
+.vite/
+.cache/

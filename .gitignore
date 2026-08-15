@@ -1,9 +1,5 @@
 # Dependencies
-Steel Design app/node_modules/
 node_modules/
-
-# Build outputs (keep steel-app/ since it's the deployed build)
-Steel Design app/dist/
 
 # Editor / OS
 .DS_Store
@@ -11,5 +7,5 @@ Thumbs.db
 *.swp
 *.swo
 
-# Vite / TypeScript
-Steel Design app/.vite/
+# Claude Code tooling
+.claude/

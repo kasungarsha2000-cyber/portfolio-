@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earthquake & Seismic Design Fundamentals to Eurocode 8 | Kasun Samarasinghe</title>
+    <meta name="description" content="A structural engineer's guide to Eurocode 8 (EN 1998-1) seismic design: response spectra, ground types (A-E), behavior factor q, lateral force method, and ductility detailing.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-seismic-design-eurocode-8.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-seismic-design-eurocode-8.html">
+    <meta property="og:title" content="Seismic Design Fundamentals to Eurocode 8 (EN 1998-1)">
+    <meta property="og:description" content="Step-by-step seismic analysis to EC8: elastic vs design spectrum, behavior factor q, interstorey drift limits, and capacity design rules for ductile framing.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-seismic-design.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Seismic Design Fundamentals to EC8">
+    <meta name="twitter:description" content="Learn EN 1998-1 seismic principles: peak ground acceleration ag, soil factor S, behavior factor q, and ductility classes DCL/DCM/DCH.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-seismic-design.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Earthquake & Seismic Design Fundamentals to Eurocode 8 (EN 1998-1)",
+      "description": "Comprehensive engineering guide for seismic analysis and ductile structural detailing per Eurocode 8.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-06",
+      "dateModified": "2026-06-06",
+      "image": "https://kasunsamarasinghe.com/images/blog-seismic-design.webp",
+      "url": "https://kasunsamarasinghe.com/blog-seismic-design-eurocode-8.html",
+      "keywords": ["Eurocode 8", "EN 1998-1", "seismic design", "earthquake engineering", "response spectrum", "behavior factor", "ductility class"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">Seismic Engineering</div>
+    <h1>Earthquake & Seismic Design Fundamentals<br><em>to Eurocode 8 (EN 1998-1)</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>9 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-seismic-design.webp" alt="Multistory concrete shear wall structure undergoing seismic response simulation" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="response-spectrum">1. Elastic & Design Response Spectra (EN 1998-1)</h2>
+        <p>Eurocode 8 Part 1 (EN 1998-1) defines seismic action using elastic response spectra parameterized by peak ground acceleration <i>a</i><sub>g</sub>, soil factor <i>S</i>, and corner periods (<i>T</i><sub>B</sub>, <i>T</i><sub>C</sub>, <i>T</i><sub>D</sub>). For ground types A through E, the horizontal elastic spectrum <i>S</i><sub>e</sub>(<i>T</i>) is evaluated across structural period range <i>T</i>.</p>
+
+        <p>To reduce linear elastic forces by allowing energy dissipation through plastic hysteresis, the design spectrum <i>S</i><sub>d</sub>(<i>T</i>) is obtained using behavior factor <i>q</i>:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>S</i><sub>d</sub>(<i>T</i>) = <i>a</i><sub>g</sub> &middot; <i>S</i> &middot; [2.5 / <i>q</i>] &middot; [<i>T</i><sub>C</sub> / <i>T</i>]&nbsp;&nbsp;&nbsp;for <i>T</i><sub>C</sub> &le; <i>T</i> &le; <i>T</i><sub>D</sub>
+        </div>
+
+        <h2 id="behavior-factor">2. Behavior Factor (<i>q</i>) & Ductility Classes</h2>
+        <p>Eurocode 8 classifies buildings into three Ductility Classes depending on structural dissipation capacity:</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Ductility Class</th><th>Description</th><th>Typical Behavior Factor (q)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>DCL (Low)</td><td>Low dissipative behavior, elastic analysis (non-seismic detailing)</td><td>1.5 to 2.0</td></tr>
+                <tr><td>DCM (Medium)</td><td>Moderate dissipation; controlled plastic hinge formation</td><td>3.0 to 4.0</td></tr>
+                <tr><td>DCH (High)</td><td>High dissipation; stringent capacity design & detailing</td><td>&gt; 4.5</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="lateral-force">3. Lateral Force Method of Analysis</h2>
+        <p>For regular structures meeting fundamental period criterion <i>T</i><sub>1</sub> &le; min(4<i>T</i><sub>C</sub>, 2.0 s), the total base shear <i>F</i><sub>b</sub> is computed as:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>F</i><sub>b</sub> = <i>S</i><sub>d</sub>(<i>T</i><sub>1</sub>) &middot; <i>m</i> &middot; &lambda;
+        </div>
+
+        <p>Where total mass <i>m</i> = &sum; [<i>G</i><sub>k,j</sub> + &psi;<sub>2,i</sub> &middot; <i>Q</i><sub>k,i</sub>] and mass correction factor &lambda; = 0.85 (for <i>T</i><sub>1</sub> &le; <i>T</i><sub>C</sub> with &gt; 2 storeys) or 1.0.</p>
+
+        <p>The base shear is distributed along the height proportional to floor mass <i>m</i><sub>i</sub> and elevation <i>z</i><sub>i</sub>:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>F</i><sub>i</sub> = <i>F</i><sub>b</sub> &middot; (<i>z</i><sub>i</sub> &middot; <i>m</i><sub>i</sub>) / &sum; (<i>z</i><sub>j</sub> &middot; <i>m</i><sub>j</sub>)
+        </div>
+
+        <h2 id="capacity-design">4. Capacity Design & Drift Limits</h2>
+        <p>To prevent brittle shear failure in columns before plastic hinges form in beams, capacity design criteria govern column design resistance <i>M</i><sub>Rc</sub>:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            &sum; <i>M</i><sub>Rc</sub> &ge; 1.3 &middot; &sum; <i>M</i><sub>Rb</sub>
+        </div>
+
+        <p>Interstorey drift <i>d</i><sub>r</sub> under damage limitation requirement must satisfy <i>d</i><sub>r</sub> &middot; &nu; &le; 0.005 <i>h</i> for buildings with non-structural elements fixed in a way as not to interfere with structural deformations.</p>
+
+        <h2 id="summary">Seismic Design Rules</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Regularity Check</h4><p>Ensure structural plan and elevation regularity to minimize torsional amplification.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Ductile Detailing</h4><p>Provide closely spaced confinement links (&le; 100 mm spacing) in critical primary plastic hinge zones.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Second-Order (P-&Delta;) Effects</h4><p>Verify interstorey drift sensitivity coefficient &theta; = (<i>P</i><sub>tot</sub> &middot; <i>d</i><sub>r</sub>) / (<i>V</i><sub>tot</sub> &middot; <i>h</i>) &le; 0.10.</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#response-spectrum">Response Spectra</a></li>
+                <li><a href="#behavior-factor">Behavior Factor (q)</a></li>
+                <li><a href="#lateral-force">Lateral Force Method</a></li>
+                <li><a href="#capacity-design">Capacity Design & Drift</a></li>
+                <li><a href="#summary">Seismic Rules</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">📈</div>
+            <h4>Need Seismic Analysis?</h4>
+            <p>ETABS dynamic response spectrum models and EC8 compliant capacity design reports.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer specializing in seismic dynamic analysis, ETABS frame modeling, and Eurocode 8 compliance.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Seismic Structural Calculations?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I prepare complete ETABS dynamic response spectrum models and EC8 compliant capacity design reports.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

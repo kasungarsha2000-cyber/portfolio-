@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wind Load Calculation Guide to Eurocode 1 (EN 1991-1-4) | Kasun Samarasinghe</title>
+    <meta name="description" content="Step-by-step Eurocode 1 (EN 1991-1-4) wind load calculation guide: fundamental wind speed (vb,0), terrain categories, velocity pressure (qp(z)), pressure coefficients (Cpe, Cpi), and net pressure on building envelopes.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-wind-load-calculation-eurocode-1.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-wind-load-calculation-eurocode-1.html">
+    <meta property="og:title" content="Wind Load Calculation Guide to Eurocode 1 (EN 1991-1-4)">
+    <meta property="og:description" content="Comprehensive engineering guide to EN 1991-1-4 wind action calculations: peak velocity pressure, external/internal pressure coefficients, structural factor cscd, and canopy loads.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-wind-load-calculation.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Wind Load Calculation Guide to EC1">
+    <meta name="twitter:description" content="Master Eurocode 1 wind loading: terrain roughness, peak velocity pressure qp(z), and building wall/roof Cpe values.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-wind-load-calculation.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Wind Load Calculation Guide to Eurocode 1 (EN 1991-1-4)",
+      "description": "Comprehensive guide for evaluating wind actions on building structures per Eurocode 1.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-05",
+      "dateModified": "2026-06-05",
+      "image": "https://kasunsamarasinghe.com/images/blog-wind-load-calculation.webp",
+      "url": "https://kasunsamarasinghe.com/blog-wind-load-calculation-eurocode-1.html",
+      "keywords": ["Eurocode 1", "EN 1991-1-4", "wind load calculation", "velocity pressure", "pressure coefficients", "wind engineering", "building envelope"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">Structural Loads</div>
+    <h1>Wind Load Calculation Guide<br><em>to Eurocode 1 (EN 1991-1-4)</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>10 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-wind-load-calculation.webp" alt="High-rise building structural frame subjected to wind pressure analysis" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="basic-velocity">1. Basic Wind Velocity (<i>v</i><sub>b</sub>)</h2>
+        <p>Eurocode 1 Part 1-4 (EN 1991-1-4) determines wind forces based on site location, elevation, and terrain roughness. Fundamental basic wind velocity <i>v</i><sub>b,0</sub> is taken from National Annex maps (10-minute mean wind speed at 10 m height in open countryside, 50-year return period).</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>v</i><sub>b</sub> = <i>c</i><sub>dir</sub> &middot; <i>c</i><sub>season</sub> &middot; <i>v</i><sub>b,0</sub>
+        </div>
+
+        <p>Where <i>c</i><sub>dir</sub> is direction factor (typically 1.0) and <i>c</i><sub>season</sub> is season factor (1.0 for permanent structures).</p>
+
+        <h2 id="peak-pressure">2. Peak Velocity Pressure <i>q</i><sub>p</sub>(<i>z</i>)</h2>
+        <p>Mean wind velocity <i>v</i><sub>m</sub>(<i>z</i>) varies with height <i>z</i> due to terrain roughness <i>c</i><sub>r</sub>(<i>z</i>) and topography <i>c</i><sub>o</sub>(<i>z</i>):</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>v</i><sub>m</sub>(<i>z</i>) = <i>c</i><sub>r</sub>(<i>z</i>) &middot; <i>c</i><sub>o</sub>(<i>z</i>) &middot; <i>v</i><sub>b</sub>
+        </div>
+
+        <p>Accounting for turbulence intensity <i>I</i><sub>v</sub>(<i>z</i>) = <i>k</i><sub>I</sub> / [<i>c</i><sub>o</sub>(<i>z</i>) &middot; ln(<i>z</i>/<i>z</i><sub>0</sub>)], the peak velocity pressure <i>q</i><sub>p</sub>(<i>z</i>) is calculated as:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>q</i><sub>p</sub>(<i>z</i>) = [1 + 7 &middot; <i>I</i><sub>v</sub>(<i>z</i>)] &middot; 0.5 &middot; &rho; &middot; [<i>v</i><sub>m</sub>(<i>z</i>)]<sup>2</sup>
+        </div>
+
+        <p>Where air density &rho; = 1.25 kg/m<sup>3</sup>.</p>
+
+        <h2 id="pressure-coefficients">3. External & Internal Pressure Coefficients</h2>
+        <p>Wind pressures acting on external surfaces (<i>w</i><sub>e</sub>) and internal surfaces (<i>w</i><sub>i</sub>) are evaluated separately:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>w</i><sub>e</sub> = <i>q</i><sub>p</sub>(<i>z</i><sub>e</sub>) &middot; <i>c</i><sub>pe</sub>&nbsp;&nbsp;&nbsp;&amp;&nbsp;&nbsp;&nbsp;<i>w</i><sub>i</sub> = <i>q</i><sub>p</sub>(<i>z</i><sub>i</sub>) &middot; <i>c</i><sub>pi</sub>
+        </div>
+
+        <p>Net pressure on wall or cladding element is <i>w</i><sub>net</sub> = <i>w</i><sub>e</sub> - <i>w</i><sub>i</sub>.</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Building Zone</th><th>Description</th><th>Typical <i>c</i><sub>pe,10</sub> Value</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Zone A</td><td>Windward edge of wall / roof (high suction)</td><td>-1.2 to -1.4</td></tr>
+                <tr><td>Zone B / C</td><td>Intermediate suction zones on side walls</td><td>-0.8 to -1.0</td></tr>
+                <tr><td>Zone D</td><td>Windward front vertical wall (positive pressure)</td><td>+0.8</td></tr>
+                <tr><td>Zone E</td><td>Leeward rear vertical wall (suction)</td><td>-0.5 to -0.7</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="wind-forces">4. Total Wind Force on Global Structure</h2>
+        <p>The total overall wind force <i>F</i><sub>w</sub> on a building structure or structural frame considering dynamic response is:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>F</i><sub>w</sub> = <i>c</i><sub>s</sub><i>c</i><sub>d</sub> &middot; &sum; [<i>w</i><sub>e</sub> &middot; <i>A</i><sub>ref</sub>] + <i>F</i><sub>fr</sub>
+        </div>
+
+        <p>Where <i>c</i><sub>s</sub><i>c</i><sub>d</sub> is the structural factor combining size effect (<i>c</i><sub>s</sub>) and dynamic resonance effect (<i>c</i><sub>d</sub>). For buildings under 15 m height, <i>c</i><sub>s</sub><i>c</i><sub>d</sub> = 1.0 is generally conservative.</p>
+
+        <h2 id="summary">Calculation Checklist</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Determine Site Factors</h4><p>Establish <i>v</i><sub>b,0</sub>, select Terrain Category (0 to IV), and calculate <i>c</i><sub>r</sub>(<i>z</i>).</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Calculate Peak Velocity Pressure</h4><p>Compute <i>q</i><sub>p</sub>(<i>z</i>) across building height sections.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Map Zoning & Pressure Coefficients</h4><p>Divide walls/roof into EN 1991-1-4 zones (A through I) and select <i>c</i><sub>pe,10</sub> and <i>c</i><sub>pi</sub>.</p></div></li>
+            <li><span class="step-n">4</span><div><h4>Apply Structural Factor & Combinations</h4><p>Combine wind loads with ULS combinations per EC0 (1.35<i>G</i><sub>k</sub> + 1.5<i>Q</i><sub>k,wind</sub>).</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#basic-velocity">Basic Wind Velocity</a></li>
+                <li><a href="#peak-pressure">Peak Velocity Pressure</a></li>
+                <li><a href="#pressure-coefficients">Pressure Coefficients</a></li>
+                <li><a href="#wind-forces">Total Wind Forces</a></li>
+                <li><a href="#summary">Calculation Checklist</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">💨</div>
+            <h4>Need Wind Load Analysis?</h4>
+            <p>Site-specific wind pressure reports and structural frame stability packages compliant with EN 1991-1-4.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer specializing in wind engineering, high-rise dynamic analysis, and Eurocode load calculations.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Eurocode Wind Load Analysis?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I provide site-specific wind pressure reports and structural frame stability packages compliant with EN 1991-1-4.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan-to-BIM & Point Cloud Processing Guide | Kasun Samarasinghe</title>
+    <meta name="description" content="A complete guide to Scan-to-BIM workflows: 3D laser scanning registration (Leica RTC360), CloudCompare mesh processing, E57 indexing, and Revit as-built modeling.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-scan-to-bim-point-cloud.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-scan-to-bim-point-cloud.html">
+    <meta property="og:title" content="Scan-to-BIM & Point Cloud Processing Guide">
+    <meta property="og:description" content="Master 3D point cloud to BIM workflows: laser scanner registration, point cloud cleaning, RCP/RCS indexing, and parametric as-built Revit modeling.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-scan-to-bim.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Scan-to-BIM & Point Cloud Processing">
+    <meta name="twitter:description" content="Learn point cloud to Revit as-built techniques: target registration, sub-millimeter tolerances, and deviation analysis.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-scan-to-bim.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Scan-to-BIM & Point Cloud Processing Guide",
+      "description": "Comprehensive engineering guide for converting 3D laser scan data into intelligent parametric BIM models.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-08",
+      "dateModified": "2026-06-08",
+      "image": "https://kasunsamarasinghe.com/images/blog-scan-to-bim.webp",
+      "url": "https://kasunsamarasinghe.com/blog-scan-to-bim-point-cloud.html",
+      "keywords": ["Scan-to-BIM", "point cloud", "laser scanning", "Revit as-built", "CloudCompare", "Leica Cyclone", "RCP RCS files"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">BIM Technology</div>
+    <h1>Scan-to-BIM & Point Cloud Processing:<br><em>As-Built Modeling Workflows</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>9 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer & BIM Specialist</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-scan-to-bim.webp" alt="3D point cloud laser scan overlay with parametric Revit BIM structural frame" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="laser-scanning">1. 3D Laser Scanning & Data Acquisition</h2>
+        <p><strong>Scan-to-BIM</strong> transforms raw terrestrial laser scanner data (e.g., Leica RTC360, Faro Focus) into parametric, intelligent Autodesk Revit models. High-definition LiDAR captures millions of georeferenced spatial points per second with sub-millimeter accuracy.</p>
+        <p>Key field acquisition practices include placing spherical targets or checkerboard targets in overlapping scan stations to guarantee global registration precision under 3 mm error.</p>
+
+        <h2 id="point-cloud-processing">2. Registration & CloudCompare Optimization</h2>
+        <p>Raw scan data exported as raw formats (.e57, .fls) undergoes registration and noise filtering in Leica Cyclone REGISTER 360 or open-source CloudCompare.</p>
+
+        <p>The processing pipeline includes:</p>
+        <ul>
+            <li><strong>Target-to-Target &amp; Cloud-to-Cloud Alignment:</strong> Iterative Closest Point (ICP) algorithms align overlapping point clouds.</li>
+            <li><strong>Noise Suppression &amp; Subsamping:</strong> Remove moving objects (people, vehicles) and apply spatial distance subsampling (e.g., 2 mm point spacing).</li>
+            <li><strong>Autodesk Indexing:</strong> Convert cleaned E57 point clouds into Autodesk ReCap (.RCP / .RCS) unified project formats.</li>
+        </ul>
+
+        <h2 id="revit-asbuilt">3. Modeling As-Built Conditions in Revit</h2>
+        <p>Link the indexed .RCP file into Revit using Origin-to-Origin shared coordinates. Cut section boxes across levels and grid axes to extract accurate building geometry.</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Structural Element</th><th>Modeling Technique</th><th>Tolerance Target</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Concrete Columns / Beams</td><td>Fit section to slice; capture out-of-plumb verticality</td><td>&plusmn; 5 mm</td></tr>
+                <tr><td>Floor Slabs &amp; Decks</td><td>Model slab shape editor / surface topography for sag/deflection</td><td>&plusmn; 3 mm</td></tr>
+                <tr><td>MEP Pipe Run / Ducting</td><td>Auto-fit pipe centerlines via Scan-to-BIM plugins</td><td>&plusmn; 10 mm</td></tr>
+                <tr><td>Masonry Walls</td><td>Model inclination and variable thickness sections</td><td>&plusmn; 5 mm</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="deviation-analysis">4. Model vs Scan Deviation Analysis</h2>
+        <p>Verify as-built BIM accuracy by performing a 3D surface deviation analysis in CloudCompare or Autodesk Navisworks. Color-coded heatmaps compare the newly generated parametric BIM elements against the original point cloud data to highlight model deviations exceeding specified LOD tolerances.</p>
+
+        <h2 id="summary">Scan-to-BIM Best Practices</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Control Points</h4><p>Tether laser scan surveys to total station survey benchmarks for precise site georeferencing.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Unified Point Cloud Files</h4><p>Export decimated .RCS files per level to prevent Revit memory lag during large-scale model navigation.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Define Level of Accuracy (LOA)</h4><p>Specify USIBD Level of Accuracy (LOA 10 to LOA 50) in contract documents prior to modeling.</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#laser-scanning">3D Laser Scanning</a></li>
+                <li><a href="#point-cloud-processing">Registration & Processing</a></li>
+                <li><a href="#revit-asbuilt">As-Built Revit Modeling</a></li>
+                <li><a href="#deviation-analysis">Deviation Analysis</a></li>
+                <li><a href="#summary">Best Practices</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">📡</div>
+            <h4>Need Scan-to-BIM Services?</h4>
+            <p>Precise Revit as-built models from laser scan point clouds for renovation and heritage projects.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer & BIM Specialist experienced in terrestrial 3D laser scanning, point cloud registration, and heritage as-built modeling.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Scan-to-BIM Services?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I convert point cloud files (.E57, .RCP) into highly detailed Revit structural and architectural as-built models.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retaining Wall Design: Overturning & Sliding to EC7 | Kasun Samarasinghe</title>
+    <meta name="description" content="Technical guide to gravity and cantilever reinforced concrete retaining wall design per Eurocode 7 (EN 1997-1): lateral earth pressures, stability checks, and stem flexure.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-retaining-wall-design-eurocode-7.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-retaining-wall-design-eurocode-7.html">
+    <meta property="og:title" content="Retaining Wall Design to Eurocode 7 (EN 1997-1)">
+    <meta property="og:description" content="Complete EC7 retaining wall design guide: Rankine and Coulomb earth pressure theories, EQU/GEO/STR limit state checks, and stem structural design.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-retaining-wall-design.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Retaining Wall Design to EC7">
+    <meta name="twitter:description" content="Master cantilever retaining wall design per EN 1997-1: active earth pressure, sliding, overturning, and stem rebar detailing.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-retaining-wall-design.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Retaining Wall Design: Overturning, Sliding & Structural Verification to EC7",
+      "description": "Step-by-step Eurocode 7 design guide for reinforced concrete cantilever retaining walls.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-04",
+      "dateModified": "2026-06-04",
+      "image": "https://kasunsamarasinghe.com/images/blog-retaining-wall-design.webp",
+      "url": "https://kasunsamarasinghe.com/blog-retaining-wall-design-eurocode-7.html",
+      "keywords": ["Eurocode 7", "EN 1997-1", "retaining wall design", "earth pressure", "overturning stability", "sliding check", "cantilever wall"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">Geotechnical Engineering</div>
+    <h1>Retaining Wall Design:<br><em>Overturning, Sliding & Stability to EC7</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>9 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-retaining-wall-design.webp" alt="Reinforced concrete cantilever retaining wall under construction on steep site" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="earth-pressures">1. Lateral Earth Pressures (Rankine vs Coulomb)</h2>
+        <p>Retaining wall stability depends primarily on the lateral earth pressure exerted by retained soil. Under active conditions where the wall yields sufficiently away from the soil backfill, the active earth pressure coefficient <i>K</i><sub>a</sub> according to Rankine theory for horizontal backfill is:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>K</i><sub>a</sub> = tan<sup>2</sup>(45&deg; - &phi;'<sub>d</sub> / 2) = (1 - sin &phi;'<sub>d</sub>) / (1 + sin &phi;'<sub>d</sub>)
+        </div>
+
+        <p>The total thrust per unit length <i>P</i><sub>a</sub> acting at a height <i>H</i>/3 from the base of the stem is:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>P</i><sub>a</sub> = 0.5 &middot; <i>K</i><sub>a</sub> &middot; &gamma; &middot; <i>H</i><sup>2</sup> + <i>K</i><sub>a</sub> &middot; <i>q</i> &middot; <i>H</i>
+        </div>
+
+        <p>Where <i>q</i> represents surface surcharge load (e.g., traffic or storage loads).</p>
+
+        <h2 id="limit-states">2. Eurocode 7 Limit State Verifications</h2>
+        <p>EN 1997-1 requires retaining walls to be checked against three primary failure conditions:</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Limit State</th><th>Failure Mechanism</th><th>Verification Criterion</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>EQU (Equilibrium)</td><td>Loss of static equilibrium by overturning about toe</td><td><i>M</i><sub>dst,d</sub> &le; <i>M</i><sub>stb,d</sub></td></tr>
+                <tr><td>GEO (Geotechnical)</td><td>Basal sliding along footing base or bearing failure</td><td><i>H</i><sub>Ed</sub> &le; <i>R</i><sub>h,d</sub> &amp; <i>V</i><sub>Ed</sub> &le; <i>R</i><sub>d</sub></td></tr>
+                <tr><td>STR (Structural)</td><td>Bending and shear failure of concrete stem or toe/heel slabs</td><td><i>M</i><sub>Ed</sub> &le; <i>M</i><sub>Rd</sub> &amp; <i>V</i><sub>Ed</sub> &le; <i>V</i><sub>Rd,c</sub></td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="overturning-sliding">3. Overturning & Sliding Resistance</h2>
+        <p>For EQU verification, destabilizing moment <i>M</i><sub>dst,d</sub> from lateral soil and surcharge pressure about the toe must be balanced by stabilizing moment <i>M</i><sub>stb,d</sub> from wall self-weight and soil weight on the heel slab:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>M</i><sub>stb,d</sub> = &sum; (<i>W</i><sub>i</sub> &middot; <i>x</i><sub>i</sub>) &nbsp;&nbsp;&ge;&nbsp;&nbsp; <i>M</i><sub>dst,d</sub> = <i>P</i><sub>a,d</sub> &middot; (<i>H</i> / 3)
+        </div>
+
+        <p>To improve sliding resistance where base friction is insufficient, a shear key below the base slab can be provided to mobilize passive earth pressure <i>K</i><sub>p</sub> ahead of the key.</p>
+
+        <h2 id="stem-design">4. Stem Bending & Drainage Detailing</h2>
+        <p>The vertical stem acts as a cantilever fixed at the top of the base slab. Maximum bending moment occurs at the base section:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>M</i><sub>Ed,stem</sub> = &gamma;<sub>F</sub> &middot; [0.167 &middot; <i>K</i><sub>a</sub> &middot; &gamma; &middot; <i>h</i><sub>stem</sub><sup>3</sup> + 0.5 &middot; <i>K</i><sub>a</sub> &middot; <i>q</i> &middot; <i>h</i><sub>stem</sub><sup>2</sup>]
+        </div>
+
+        <h2 id="summary">Key Design Recommendations</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Subsurface Drainage</h4><p>Install weep holes (100 mm @ 1.5 m spacing) and granular filter backfill to prevent hydrostatic water build-up.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Base Proportions</h4><p>Base width <i>B</i> should typically equal 0.5 to 0.7 times total wall height <i>H</i> for economic stability.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Movement Joints</h4><p>Provide vertical expansion/contraction joints at 6 to 9 m intervals to accommodate concrete shrinkage and thermal strain.</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#earth-pressures">Earth Pressures</a></li>
+                <li><a href="#limit-states">Limit State Framework</a></li>
+                <li><a href="#overturning-sliding">Overturning & Sliding</a></li>
+                <li><a href="#stem-design">Stem Design & Drainage</a></li>
+                <li><a href="#summary">Design Rules</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">🛡️</div>
+            <h4>Need Retaining Wall Calculations?</h4>
+            <p>Peer-review-ready geotechnical calculations for cantilever, gravity, and basement retaining walls.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer specializing in earth retaining structures, slope stabilization, and Eurocode 7 compliant designs.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Retaining Wall Calculations?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I provide peer-review-ready geotechnical calculations for cantilever, gravity, and basement retaining walls.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

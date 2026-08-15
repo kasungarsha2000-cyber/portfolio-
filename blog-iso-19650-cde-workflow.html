@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISO 19650 CDE Workflows for Engineering Teams | Kasun Samarasinghe</title>
+    <meta name="description" content="A comprehensive guide to ISO 19650 Common Data Environment (CDE) implementation: WIP, Shared, Published, and Archived container states, metadata naming conventions, and Information Management.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-iso-19650-cde-workflow.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-iso-19650-cde-workflow.html">
+    <meta property="og:title" content="ISO 19650 CDE Workflows for Engineering Teams">
+    <meta property="og:description" content="Step-by-step ISO 19650 CDE workflow guide: Work in Progress (WIP), Shared, Published, Archive states, standard container naming conventions, and Information Delivery Plans (MIDP/TIDP).">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-iso-19650-cde.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ISO 19650 CDE Workflows">
+    <meta name="twitter:description" content="Master ISO 19650 information management: CDE container transitions, status codes S0-S7, revision tracking, and BEP alignment.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-iso-19650-cde.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "ISO 19650 CDE Workflows for Engineering Teams",
+      "description": "Comprehensive guide for implementing ISO 19650 Common Data Environment (CDE) workflows in BIM projects.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-10",
+      "dateModified": "2026-06-10",
+      "image": "https://kasunsamarasinghe.com/images/blog-iso-19650-cde.webp",
+      "url": "https://kasunsamarasinghe.com/blog-iso-19650-cde-workflow.html",
+      "keywords": ["ISO 19650", "Common Data Environment", "CDE workflow", "BIM management", "information management", "MIDP", "status codes"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">BIM Management</div>
+    <h1>ISO 19650 CDE Workflows<br><em>for Engineering Teams</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>9 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer & BIM Specialist</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-iso-19650-cde.webp" alt="ISO 19650 Information Management Common Data Environment cloud architecture diagram" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="cde-concept">1. The ISO 19650 Common Data Environment (CDE)</h2>
+        <p><strong>ISO 19650</strong> is the international standard for managing information over the operational lifecycle of built assets using Building Information Modeling (BIM). At the core of ISO 19650 is the <strong>Common Data Environment (CDE)</strong>—a combination of technical solution and workflow processes for collecting, managing, and disseminating project information containers.</p>
+
+        <h2 id="four-states">2. The Four Information Container States</h2>
+        <p>Information within a CDE moves through four distinct states controlled by strict gateways and authorization checks:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            WIP (Work in Progress) &rarr; SHARED (Coordination) &rarr; PUBLISHED (Construction) &rarr; ARCHIVE
+        </div>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Container State</th><th>Access Control</th><th>Purpose &amp; Gateways</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Work in Progress (WIP)</strong></td><td>Internal team only</td><td>Unapproved development data produced by task team.</td></tr>
+                <tr><td><strong>Shared</strong></td><td>Visible to all project team disciplines</td><td>Checked &amp; approved for coordination/co-authoring (Status S0 to S4).</td></tr>
+                <tr><td><strong>Published</strong></td><td>Contractors, Client, Authorities</td><td>Authorized for tender, detailed design, or construction (Status A1, A2, etc.).</td></tr>
+                <tr><td><strong>Archived</strong></td><td>Read-only historical log</td><td>Permanent record of all transactional container revisions and audit trails.</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="naming-convention">3. ISO 19650 Naming Convention Standards</h2>
+        <p>To enforce automated document indexing across CDE platforms (e.g., Autodesk Construction Cloud / ACC, Bentley ProjectWise, Asite), containers must strictly follow standard metadata fields:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            [Project]-[Originator]-[Volume/System]-[Level]-[Type]-[Role]-[Number]
+        </div>
+
+        <p><em>Example:</em> <code>PRJ1-KSS-STR-01-M3-S-0001.rvt</code> identifies Project 1, Kasun Samarasinghe Consultancy, Structural System, Level 01, 3D Model, Structural Role, Drawing #0001.</p>
+
+        <h2 id="midp-tidp">4. Master Information Delivery Plan (MIDP)</h2>
+        <p>The Task Information Delivery Plan (TIDP) prepared by each lead discipline feeds into the overarching <strong>Master Information Delivery Plan (MIDP)</strong>. The MIDP details deliverables, responsible originators, CDE milestone dates, and required ISO 19650 status codes prior to container submission.</p>
+
+        <h2 id="summary">CDE Implementation Rules</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Gatekeepers</h4><p>Assign a Task Team Manager to review and approve internal WIP models before releasing them to the Shared CDE container.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Status & Revision Metadata</h4><p>Ensure every container revision carries explicit suitability status codes (e.g., S1 = Suitable for Coordination, P01 = Preliminary Revision).</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Single Source of Truth</h4><p>Strictly eliminate local desktop file storage; mandate all project communication via the cloud CDE environment.</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#cde-concept">ISO 19650 CDE Concept</a></li>
+                <li><a href="#four-states">Four Container States</a></li>
+                <li><a href="#naming-convention">Naming Conventions</a></li>
+                <li><a href="#midp-tidp">MIDP & TIDP Plans</a></li>
+                <li><a href="#summary">Implementation Rules</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">📁</div>
+            <h4>Need ISO 19650 Advice?</h4>
+            <p>Common Data Environment setup, container naming standardization, and information management advisory.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer & Certified ISO 19650 BIM Manager specializing in Information Management, ACC CDE setup, and BEP compliance.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need ISO 19650 Information Management?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I set up CDE environments (ACC / BIM 360), draft BIM Execution Plans (BEP), and manage MIDP compliance for design teams.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

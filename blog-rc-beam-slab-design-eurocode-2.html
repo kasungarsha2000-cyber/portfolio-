@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reinforced Concrete Beam & Slab Design to Eurocode 2 (EN 1992-1-1) | Kasun Samarasinghe</title>
+    <meta name="description" content="A comprehensive engineering guide to EC2 concrete design: flexural verification (MEd vs MRd), shear design (VRd,c, VRd,max), crack width control, and deflection limits per EN 1992-1-1.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/blog-rc-beam-slab-design-eurocode-2.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/blog-rc-beam-slab-design-eurocode-2.html">
+    <meta property="og:title" content="RC Beam & Slab Design to Eurocode 2 (EN 1992-1-1)">
+    <meta property="og:description" content="Step-by-step Eurocode 2 concrete design guide: ULS flexure, ULS shear, SLS cracking and deflection control with worked formulas.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-rc-beam-slab-design.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="RC Beam & Slab Design to Eurocode 2">
+    <meta name="twitter:description" content="Master EN 1992-1-1 design for beams and slabs: flexural capacity, shear reinforcement, crack width limits, and span-depth ratios.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-rc-beam-slab-design.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Reinforced Concrete Beam & Slab Design to Eurocode 2 (EN 1992-1-1)",
+      "description": "A step-by-step technical guide to reinforced concrete beam and slab design according to Eurocode 2 (EN 1992-1-1).",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-01",
+      "dateModified": "2026-06-01",
+      "image": "https://kasunsamarasinghe.com/images/blog-rc-beam-slab-design.webp",
+      "url": "https://kasunsamarasinghe.com/blog-rc-beam-slab-design-eurocode-2.html",
+      "keywords": ["Eurocode 2", "EN 1992-1-1", "RC beam design", "concrete slab design", "flexural design", "shear reinforcement", "crack control"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag">Structural Engineering</div>
+    <h1>Reinforced Concrete Beam & Slab Design<br><em>to Eurocode 2 (EN 1992-1-1)</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>June 2026</span>
+        <span class="meta-sep">·</span>
+        <span>9 min read</span>
+        <span class="meta-sep">·</span>
+        <span>Chartered Structural Engineer</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/blog-rc-beam-slab-design.webp" alt="Reinforced concrete beam and slab reinforcement layout during structural construction" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="introduction">Introduction to Eurocode 2 Concrete Design</h2>
+        <p>Eurocode 2 (EN 1992-1-1) defines the principles for the design of concrete structures across Europe and many international jurisdictions. Unlike older prescriptive codes such as BS 8110, Eurocode 2 adopts a rigorous limit state philosophy based on characteristic material properties, partial safety factors (&gamma;<sub>c</sub> = 1.5 for concrete, &gamma;<sub>s</sub> = 1.15 for steel), and stress-block models that maximize structural efficiency while ensuring robust reliability.</p>
+        <p>This guide breaks down the core ultimate limit state (ULS) and serviceability limit state (SLS) design procedures for rectangular RC beams and solid one-way slabs.</p>
+
+        <div class="highlight-box">
+            <p><strong>Design Tip:</strong> Always verify material strength parameters first: Design compressive strength <i>f</i><sub>cd</sub> = &alpha;<sub>cc</sub> &middot; <i>f</i><sub>ck</sub> / &gamma;<sub>c</sub> where &alpha;<sub>cc</sub> = 0.85 (or 1.0 depending on National Annex) and design yield strength <i>f</i><sub>yd</sub> = <i>f</i><sub>yk</sub> / &gamma;<sub>s</sub>.</p>
+        </div>
+
+        <h2 id="flexure">1. Ultimate Limit State (ULS) Flexural Design</h2>
+        <p>For a rectangular section of width <i>b</i> and effective depth <i>d</i> subjected to design bending moment <i>M</i><sub>Ed</sub>, the normalized bending moment factor <i>K</i> is evaluated:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>K</i> = <i>M</i><sub>Ed</sub> / (<i>b</i> &middot; <i>d</i><sup>2</sup> &middot; <i>f</i><sub>ck</sub>)
+        </div>
+
+        <p>The limiting value <i>K</i>' (typically 0.168 without redistribution, or adjusted for moment redistribution factor &delta;) governs whether single or double reinforcement is required:</p>
+        <ul>
+            <li><strong>If <i>K</i> &le; <i>K</i>':</strong> Singly reinforced section (tension steel only). Lever arm <i>z</i> = <i>d</i> &middot; [0.5 + &radic;(0.25 - <i>K</i> / 1.134)] &le; 0.95<i>d</i>.</li>
+            <li><strong>If <i>K</i> > <i>K</i>':</strong> Doubly reinforced section (compression steel required). Compression steel area <i>A</i><sub>s2</sub> = (<i>K</i> - <i>K</i>') &middot; <i>f</i><sub>ck</sub> &middot; <i>b</i> &middot; <i>d</i><sup>2</sup> / [<i>f</i><sub>sc,d</sub> &middot; (<i>d</i> - <i>d</i>')].</li>
+        </ul>
+
+        <p>The required tension reinforcement area <i>A</i><sub>s,req</sub> is calculated as:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>A</i><sub>s,req</sub> = <i>M</i><sub>Ed</sub> / (<i>f</i><sub>yd</sub> &middot; <i>z</i>)
+        </div>
+
+        <h2 id="shear">2. Shear Verification (EN 1992-1-1 &sect;6.2)</h2>
+        <p>Eurocode 2 utilizes the variable pitch truss model for shear design. First, check if shear reinforcement is required by comparing applied shear force <i>V</i><sub>Ed</sub> against unreinforced concrete shear resistance <i>V</i><sub>Rd,c</sub>:</p>
+
+        <div style="background:#f8fafc;border-left:4px solid var(--green,#22c55e);padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0;font-family:monospace;font-size:15px;color:#0f172a;">
+            <i>V</i><sub>Rd,c</sub> = [<i>C</i><sub>Rd,c</sub> &middot; <i>k</i> &middot; (100 &middot; &rho;<sub>l</sub> &middot; <i>f</i><sub>ck</sub>)<sup>1/3</sup> + <i>k</i><sub>1</sub> &middot; &sigma;<sub>cp</sub>] &middot; <i>b</i><sub>w</sub> &middot; <i>d</i> &ge; (<i>v</i><sub>min</sub> + <i>k</i><sub>1</sub> &middot; &sigma;<sub>cp</sub>) &middot; <i>b</i><sub>w</sub> &middot; <i>d</i>
+        </div>
+
+        <p>Where scale factor <i>k</i> = 1 + &radic;(200/<i>d</i>) &le; 2.0 and reinforcement ratio &rho;<sub>l</sub> = <i>A</i><sub>sl</sub> / (<i>b</i><sub>w</sub> &middot; <i>d</i>) &le; 0.02.</p>
+        <p>If <i>V</i><sub>Ed</sub> > <i>V</i><sub>Rd,c</sub>, shear links (stirrups) must be designed using strut angle &theta; (21.8&deg; &le; &theta; &le; 45&deg; or 1.0 &le; cot &theta; &le; 2.5). The maximum crushing capacity of concrete struts <i>V</i><sub>Rd,max</sub> must also satisfy <i>V</i><sub>Ed</sub> &le; <i>V</i><sub>Rd,max</sub>.</p>
+
+        <h2 id="sls">3. Serviceability Limit States (SLS): Deflection & Cracking</h2>
+        <p>Deflection is normally verified via the simplified span-to-effective-depth ratio (<i>l</i> / <i>d</i>) per EN 1992-1-1 &sect;7.4.2:</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr><th>Structural System</th><th>Basic Ratio (K) for &rho; = 0.5%</th><th>Basic Ratio (K) for &rho; = 1.5%</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Simply supported beam / slab</td><td>20</td><td>14</td></tr>
+                <tr><td>End span of continuous beam / slab</td><td>26</td><td>18</td></tr>
+                <tr><td>Interior span of continuous beam / slab</td><td>30</td><td>20</td></tr>
+                <tr><td>Cantilever</td><td>8</td><td>6</td></tr>
+            </tbody>
+        </table>
+
+        <p>Crack widths (&omega;<sub>max</sub>) are limited to 0.3 mm for normal exposure classes (XC2–XC4). They are controlled either by direct calculation or by limiting maximum bar spacing and diameters per EN 1992-1-1 Table 7.2N/7.3N under quasi-permanent load combinations.</p>
+
+        <h2 id="summary">Summary Checklist for Eurocode 2 Concrete Design</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Load Combination</h4><p>Calculate 1.35<i>G</i><sub>k</sub> + 1.5<i>Q</i><sub>k</sub> (or 1.25<i>G</i><sub>k</sub> + 1.5<i>Q</i><sub>k</sub> depending on NA).</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Flexural Verification</h4><p>Check <i>K</i> &le; <i>K</i>', determine <i>A</i><sub>s,req</sub> and select bar diameters.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Shear Verification</h4><p>Check <i>V</i><sub>Ed</sub> against <i>V</i><sub>Rd,c</sub> and <i>V</i><sub>Rd,max</sub>; provide link spacing <i>s</i><sub>max</sub>.</p></div></li>
+            <li><span class="step-n">4</span><div><h4>Serviceability Checks</h4><p>Confirm span-to-depth (<i>l</i>/<i>d</i>) and crack control detailing.</p></div></li>
+        </ol>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this article</h4>
+            <ol>
+                <li><a href="#introduction">Introduction to EC2</a></li>
+                <li><a href="#flexure">ULS Flexural Design</a></li>
+                <li><a href="#shear">Shear Verification</a></li>
+                <li><a href="#sls">SLS Deflection & Cracking</a></li>
+                <li><a href="#summary">Summary Checklist</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">📐</div>
+            <h4>Need Structural Calculations?</h4>
+            <p>Eurocode 2 concrete beam, slab, and column designs delivered with full engineering reports.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<div class="blog-author-bio" style="max-width:900px;margin:40px auto;padding:24px;background:#f8fafc;border-radius:12px;display:flex;gap:20px;align-items:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--green,#22c55e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:24px;flex-shrink:0;">KS</div>
+    <div>
+        <h4 style="margin:0 0 6px;font-size:18px;color:#0f172a;">Kasun Samarasinghe</h4>
+        <p style="margin:0;font-size:14px;color:#64748b;line-height:1.5;">Chartered Structural Engineer & BIM Specialist with expertise in Eurocode, Australian Standards, and advanced finite element modeling. Building compliant, high-performance structural systems.</p>
+    </div>
+</div>
+
+<section class="section" style="text-align:center;padding:40px 20px;background:#f8fafc;">
+    <h2 style="font-size:24px;margin-bottom:12px;">Need Eurocode Structural Calculations?</h2>
+    <p style="color:#64748b;max-width:540px;margin:0 auto 24px;">I prepare fully traceable, peer-review-ready calculation reports and FE models compliant with EC2, EC3, and EC7.</p>
+    <a href="index.html#contact" class="nav-cta" style="display:inline-block;padding:12px 28px;">Get in Touch →</a>
+</section>
+
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo">
+                <div class="nav-dot large"></div>
+                <span>Kasun</span>
+            </div>
+            <p class="footer-tagline">Structural Engineer & BIM Specialist.<br>Building the future, one model at a time.</p>
+        </div>
+        <div class="footer-nav">
+            <div class="fn-title">Navigation</div>
+            <a href="services.html">Services</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="tools.html">Tools</a>
+            <a href="blog.html">Blog</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Kasun Samarasinghe. All rights reserved.</span>
+        <span>Structural Engineer & BIM Specialist &middot; Sri Lanka</span>
+    </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
