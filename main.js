@@ -516,3 +516,47 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeLightbox();
 });
 
+/* ── TIMELINE INTERACTIVE HOVER BACKGROUND REVEAL ── */
+function initTimelineHoverBg() {
+  const bgReveal = document.getElementById('timeline-bg-reveal');
+  const tlCards = document.querySelectorAll('#timeline .tl-card');
+
+  if (!bgReveal || !tlCards.length) return;
+
+  tlCards.forEach(card => {
+    const bgUrl = card.getAttribute('data-bg');
+    if (bgUrl) {
+      const img = new Image();
+      img.src = bgUrl;
+    }
+
+    card.addEventListener('mouseenter', () => {
+      const currentBg = card.getAttribute('data-bg');
+      if (currentBg) {
+        bgReveal.style.backgroundImage = `url('${currentBg}')`;
+        bgReveal.classList.add('active');
+      }
+    });
+
+    card.addEventListener('mouseleave', () => {
+      bgReveal.classList.remove('active');
+    });
+
+    // Touch support for mobile viewports
+    card.addEventListener('touchstart', () => {
+      const currentBg = card.getAttribute('data-bg');
+      if (currentBg) {
+        bgReveal.style.backgroundImage = `url('${currentBg}')`;
+        bgReveal.classList.add('active');
+      }
+    }, { passive: true });
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTimelineHoverBg);
+} else {
+  initTimelineHoverBg();
+}
+
+
