@@ -663,24 +663,73 @@
 
     <!-- ═══════════════ TIMELINE ═══════════════ -->
     <section id="timeline" class="section timeline-section">
+        <!-- Interactive Reactive Background Canvas & Light Layers -->
+        <div class="tl-bg-layers">
+            <canvas id="tl-canvas"></canvas>
+            <div class="tl-glow-orb orb-blue"></div>
+            <div class="tl-glow-orb orb-green"></div>
+            <div class="tl-cursor-glow" id="tlCursorGlow"></div>
+        </div>
+
         <div class="section-label-wrap">
             <div class="section-line"></div>
-            <span class="section-label">Background</span>
+            <span class="section-label">Background &amp; Expertise</span>
             <div class="section-line"></div>
         </div>
         <h2 class="section-h2 center">My Academic &amp;<br><em>Professional Journey</em></h2>
 
-        <!-- Central Timeline Header Legend -->
-        <div class="timeline-legend reveal">
-            <div class="tl-legend-side left">
-                <span class="tl-legend-icon">🎓</span>
-                <span class="tl-legend-title">Academic &amp; Qualifications</span>
+        <!-- Reactive Status Dashboard Bar -->
+        <div class="tl-status-dashboard reveal">
+            <div class="tl-status-card academic">
+                <div class="tl-status-badge academic">
+                    <span class="pulse-blue"></span> ACTIVE ACADEMIC STATUS
+                </div>
+                <div class="tl-status-header">
+                    <div class="tl-status-icon academic">🎓</div>
+                    <div>
+                        <h3 class="tl-status-role">MPhil Candidate in Structural Engineering</h3>
+                        <div class="tl-status-institution">University of Ruhuna, Sri Lanka</div>
+                    </div>
+                </div>
+                <p class="tl-status-desc">Specializing in finite element modeling, non-linear concrete constitutive analysis, and advanced Eurocode structural verifications.</p>
+                <div class="tl-status-pills">
+                    <span class="tl-pill academic">MPhil Research</span>
+                    <span class="tl-pill academic">BSc (Hons) Engineer</span>
+                    <span class="tl-pill academic">Finite Element Analysis</span>
+                </div>
             </div>
-            <div class="tl-legend-divider"></div>
-            <div class="tl-legend-side right">
-                <span class="tl-legend-icon">💼</span>
-                <span class="tl-legend-title">Professional Experience</span>
+
+            <div class="tl-status-card career">
+                <div class="tl-status-badge career">
+                    <span class="pulse-green"></span> ACTIVE PROFESSIONAL STATUS
+                </div>
+                <div class="tl-status-header">
+                    <div class="tl-status-icon career">💼</div>
+                    <div>
+                        <h3 class="tl-status-role">Civil Engineer &amp; BIM Specialist</h3>
+                        <div class="tl-status-institution">StructAxis &amp; Global Freelance Practice</div>
+                    </div>
+                </div>
+                <p class="tl-status-desc">Executing complex Eurocode / AS 3600 structural designs, high-rise framing calculations, and LOD 350+ Revit BIM coordination.</p>
+                <div class="tl-status-pills">
+                    <span class="tl-pill career">5+ Yrs Experience</span>
+                    <span class="tl-pill career">50+ Global Projects</span>
+                    <span class="tl-pill career">BIM Level 2 / ISO 19650</span>
+                </div>
             </div>
+        </div>
+
+        <!-- Central Timeline Track Legend & Filter Switcher -->
+        <div class="tl-filter-bar reveal">
+            <button class="tl-filter-btn active" data-tl-filter="all">
+                <span class="tl-filter-icon">🌐</span> All Milestones
+            </button>
+            <button class="tl-filter-btn academic" data-tl-filter="academic">
+                <span class="tl-filter-icon">🎓</span> Academic Track
+            </button>
+            <button class="tl-filter-btn career" data-tl-filter="career">
+                <span class="tl-filter-icon">💼</span> Professional Track
+            </button>
         </div>
 
         <!-- Central Split Timeline Container -->
@@ -688,33 +737,39 @@
             <div class="timeline-central-line"></div>
 
             <!-- Timeline Item 1: MPhil (Academic - Left) -->
-            <div class="tl-row tl-left reveal">
+            <div class="tl-row tl-left reveal" data-track="academic">
                 <div class="tl-content">
                     <div class="tl-card academic">
                         <div class="tl-card-top">
                             <span class="tl-badge academic">🎓 Academic</span>
-                            <span class="tl-period active"><span class="pulse-green"></span> 2024 – Present</span>
+                            <span class="tl-period active"><span class="pulse-blue"></span> 2024 – Present</span>
                         </div>
                         <h3 class="tl-role">MPhil in Structural Engineering</h3>
                         <div class="tl-place">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
                             University of Ruhuna, Sri Lanka
                         </div>
+                        <p class="tl-desc">Master of Philosophy research focused on advanced non-linear structural behavior, concrete element optimization, and Eurocode (EN 1992-1-1) compliance modeling.</p>
+                        <div class="tl-tags">
+                            <span>Structural Dynamics</span>
+                            <span>FEA Modeling</span>
+                            <span>Eurocodes</span>
+                        </div>
                     </div>
                 </div>
-                <div class="tl-node active">
-                    <div class="tl-node-dot"></div>
-                    <div class="tl-node-pulse"></div>
+                <div class="tl-node active academic">
+                    <div class="tl-node-dot academic"></div>
+                    <div class="tl-node-pulse academic"></div>
                 </div>
                 <div class="tl-empty"></div>
             </div>
 
             <!-- Timeline Item 2: Civil Engineer & BIM Modeler (Career - Right) -->
-            <div class="tl-row tl-right reveal">
+            <div class="tl-row tl-right reveal" data-track="career">
                 <div class="tl-empty"></div>
-                <div class="tl-node active">
-                    <div class="tl-node-dot"></div>
-                    <div class="tl-node-pulse"></div>
+                <div class="tl-node active career">
+                    <div class="tl-node-dot career"></div>
+                    <div class="tl-node-pulse career"></div>
                 </div>
                 <div class="tl-content">
                     <div class="tl-card career">
@@ -727,15 +782,21 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
                             StructAxis Engineering Consultants
                         </div>
+                        <p class="tl-desc">Leading structural design calculations, multi-story concrete/steel modeling, and Navisworks clash coordination across commercial &amp; residential developments.</p>
+                        <div class="tl-tags">
+                            <span>Revit BIM</span>
+                            <span>SAP2000</span>
+                            <span>Navisworks</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Timeline Item 3: Civil & Environmental Engineer (Career - Right) -->
-            <div class="tl-row tl-right reveal">
+            <div class="tl-row tl-right reveal" data-track="career">
                 <div class="tl-empty"></div>
-                <div class="tl-node">
-                    <div class="tl-node-dot"></div>
+                <div class="tl-node career">
+                    <div class="tl-node-dot career"></div>
                 </div>
                 <div class="tl-content">
                     <div class="tl-card career">
@@ -748,12 +809,18 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
                             Structural &amp; Design Practice
                         </div>
+                        <p class="tl-desc">Executed structural foundation designs, retaining wall verifications under Eurocode 7, and detailed environmental impact assessments for municipal structures.</p>
+                        <div class="tl-tags">
+                            <span>Foundation Design</span>
+                            <span>EC7 Geotechnical</span>
+                            <span>Structural Steel</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Timeline Item 4: BSc (Hons) (Academic - Left) -->
-            <div class="tl-row tl-left reveal">
+            <div class="tl-row tl-left reveal" data-track="academic">
                 <div class="tl-content">
                     <div class="tl-card academic">
                         <div class="tl-card-top">
@@ -765,19 +832,25 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
                             University of Ruhuna, Sri Lanka
                         </div>
+                        <p class="tl-desc">Graduated with specialization in Structural Analysis, Concrete Technology, and Geotechnical Engineering. Comprehensive final year structural design dissertation.</p>
+                        <div class="tl-tags">
+                            <span>Structural Specialization</span>
+                            <span>Concrete Tech</span>
+                            <span>Steel Design</span>
+                        </div>
                     </div>
                 </div>
-                <div class="tl-node">
-                    <div class="tl-node-dot"></div>
+                <div class="tl-node academic">
+                    <div class="tl-node-dot academic"></div>
                 </div>
                 <div class="tl-empty"></div>
             </div>
 
             <!-- Timeline Item 5: Design Engineer (Career - Right) -->
-            <div class="tl-row tl-right reveal">
+            <div class="tl-row tl-right reveal" data-track="career">
                 <div class="tl-empty"></div>
-                <div class="tl-node">
-                    <div class="tl-node-dot"></div>
+                <div class="tl-node career">
+                    <div class="tl-node-dot career"></div>
                 </div>
                 <div class="tl-content">
                     <div class="tl-card career">
@@ -790,15 +863,22 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
                             Engineering Consultancy Practice
                         </div>
+                        <p class="tl-desc">Performed structural calculations for reinforced concrete frames, beam-column connection detailing, and structural drawing preparation using AutoCAD.</p>
+                        <div class="tl-tags">
+                            <span>SpaceGass</span>
+                            <span>AutoCAD</span>
+                            <span>RC Detailing</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Timeline Item 6: Freelance BIM Specialist (Career - Right) -->
-            <div class="tl-row tl-right reveal">
+            <div class="tl-row tl-right reveal" data-track="career">
                 <div class="tl-empty"></div>
-                <div class="tl-node">
-                    <div class="tl-node-dot"></div>
+                <div class="tl-node career active">
+                    <div class="tl-node-dot career"></div>
+                    <div class="tl-node-pulse career"></div>
                 </div>
                 <div class="tl-content">
                     <div class="tl-card career">
@@ -809,14 +889,20 @@
                         <h3 class="tl-role">Freelance BIM Specialist &amp; Structural Engineer</h3>
                         <div class="tl-place">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
-                            Independent / Global Clients
+                            Independent / Global Clients (UK, Australia, US)
+                        </div>
+                        <p class="tl-desc">Delivering remote structural analysis, BIM 360 coordination, clash audit reports, and standard-compliant calculation sheets to international engineering firms.</p>
+                        <div class="tl-tags">
+                            <span>Global Remote</span>
+                            <span>BIM 360</span>
+                            <span>AS 3600 &amp; Eurocodes</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Timeline Item 7: G.C.E. A/L (Academic - Left) -->
-            <div class="tl-row tl-left reveal">
+            <div class="tl-row tl-left reveal" data-track="academic">
                 <div class="tl-content">
                     <div class="tl-card academic">
                         <div class="tl-card-top">
@@ -828,10 +914,16 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
                             Balangoda Ananda Maithreya Central College
                         </div>
+                        <p class="tl-desc">Completed Physical Science stream with high distinction marks in Combined Mathematics, Physics, and Chemistry, qualifying for University Engineering entry.</p>
+                        <div class="tl-tags">
+                            <span>Combined Maths</span>
+                            <span>Physics</span>
+                            <span>High Distinction</span>
+                        </div>
                     </div>
                 </div>
-                <div class="tl-node">
-                    <div class="tl-node-dot"></div>
+                <div class="tl-node academic">
+                    <div class="tl-node-dot academic"></div>
                 </div>
                 <div class="tl-empty"></div>
             </div>
