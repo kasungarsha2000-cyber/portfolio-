@@ -25,7 +25,7 @@
     <!-- KaTeX Mathematical Formatting -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="initKaTeX()"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
 
     <style>
         :root {
@@ -2476,13 +2476,14 @@
             }
         }
 
-        // Initialize calculators on page load
+        // Initialize calculators & KaTeX on page load
         window.addEventListener('DOMContentLoaded', () => {
             calcBeam();
             calcColumn();
             calcSlab();
             calcFooting();
             calcWall();
+            initKaTeX();
         });
     </script>
 </body>
