@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpaceGass: 3D Structural Frame Analysis, AS4100 Steel & Buckling Manual | Kasun Samarasinghe</title>
+    <meta name="description" content="Technical engineering manual for SpaceGass 3D structural frame solver: AS4100/EN 1993 steel design verification, non-linear P-Delta sway, eigenvalue buckling analysis, and portal frame automation by Kasun Samarasinghe.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/software-spacegass.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/software-spacegass.html">
+    <meta property="og:title" content="SpaceGass: 3D Structural Frame & AS4100 Steel Design Technical Manual">
+    <meta property="og:description" content="Master SpaceGass: 3D space frame FEA, AS4100/EN 1993 steel section & member capacity optimization, eigenvalue buckling, and non-linear P-Delta stability.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/software-spacegass.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SpaceGass Structural FEA & AS4100 Steel Workflows">
+    <meta name="twitter:description" content="Comprehensive technical guide to SpaceGass 3D frame modeling, AS4100 flexural buckling capacity Mb, and non-linear solver optimization.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/software-spacegass.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "SpaceGass: 3D Structural Frame Analysis, AS4100 Steel & Buckling Manual",
+      "description": "Exhaustive engineering manual for SpaceGass structural frame analysis, AS4100/NZS 3404 steel design, P-Delta non-linear stability, and eigenvalue buckling.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-12",
+      "dateModified": "2026-08-15",
+      "image": "https://kasunsamarasinghe.com/images/software-spacegass.webp",
+      "url": "https://kasunsamarasinghe.com/software-spacegass.html",
+      "keywords": ["SpaceGass", "AS4100 Steel Design", "Frame Analysis", "Eigenvalue Buckling", "Portal Frame", "P-Delta", "NZS 3404", "Structural Engineering"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+    </div>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag" style="display:inline-flex;align-items:center;gap:8px;">
+        <img src="images/logos/spacegass.svg" width="22" height="22" alt="SpaceGass Logo">
+        <span>Structural Frame &amp; Steel Analysis Manual</span>
+    </div>
+    <h1>SpaceGass<br><em>3D Frame Analysis &amp; AS4100 Steel Optimization Engine</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>Structural Engineer &amp; Steel Design Specialist</span>
+        <span class="meta-sep">·</span>
+        <span>Updated August 2026</span>
+        <span class="meta-sep">·</span>
+        <span>11 min technical read</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/software-spacegass.webp" alt="SpaceGass 3D Space Frame and Truss Structural Analysis Workstation" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="overview">1. Software Overview & Engineering Engine Architecture</h2>
+        <p><strong>SpaceGass</strong> is an industry-leading 3D structural frame analysis, finite element, and steel/concrete design software package widely deployed across Australia, New Zealand, the UK, and international engineering consultancies. Recognized for its high-speed numerical stiffness matrix solver and unmatched graphical interface for 3D space frames, SpaceGass is the industry standard for industrial portal frame buildings, complex space trusses, pipe racks, bridge superstructures, and high-rise structural steelwork.</p>
+
+        <p>In professional structural engineering practice, SpaceGass provides complete integration between 3D frame static/dynamic FEA, non-linear geometric P-Delta sway analysis, linear eigenvalue buckling mode extraction, and structural steel verification according to <strong>AS4100:2020</strong> (Australian Steel Standard), <strong>NZS 3404:1997</strong> (New Zealand Steel Standard), and <strong>Eurocode 3 (EN 1993-1-1)</strong>.</p>
+
+        <div class="highlight-box">
+            <p><strong>Structural Performance:</strong> SpaceGass solves multi-degree-of-freedom space frames with member-level compression buckling verification ($\phi N_{cx}, \phi N_{cy}$) and lateral-torsional buckling moment capacity ($\phi M_b$) in real-time with automated section optimization loops.</p>
+        </div>
+
+        <h2 id="solver-formulations">2. 3D Space Frame Solver & FEA Matrix Formulations</h2>
+        <p>SpaceGass models 3D space frame structures using 6-degree-of-freedom per node Timoshenko frame elements that account for axial, torsional, bi-axial bending, and shear deformations:</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr>
+                    <th>Solver Module</th>
+                    <th>Numerical Method / Matrix Formulation</th>
+                    <th>Engineering Application</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Linear Static Solver</strong></td>
+                    <td>Direct sparse Matrix Decomposition $[K] \{u\} = \{F\}$ resolving 6 DOFs per node ($u_x, u_y, u_z, \theta_x, \theta_y, \theta_z$).</td>
+                    <td>Primary gravity Dead, Live, and Wind force distribution.</td>
+                </tr>
+                <tr>
+                    <td><strong>Non-Linear P-Delta Engine</strong></td>
+                    <td>Iterative Newton-Raphson update of geometric stiffness $[K_g(P)]$ under axial force vector $P$.</td>
+                    <td>Sway displacement amplification in slender portal frames and tall building columns.</td>
+                </tr>
+                <tr>
+                    <td><strong>Eigenvalue Buckling</strong></td>
+                    <td>Generalized eigenvalue solution: $( [K] - \lambda_i [K_g] ) \{\psi_i\} = 0$.</td>
+                    <td>Critical global frame buckling multiplier $\lambda_{cr}$ and mode shape extraction.</td>
+                </tr>
+                <tr>
+                    <td><strong>Dynamic Frequency</strong></td>
+                    <td>Subspace iteration mode extraction $[K] \{\phi_i\} = \omega_i^2 [M] \{\phi_i\}$.</td>
+                    <td>Natural frequency (Hz) check for floor vibration and dynamic wind response.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2 id="as4100-steel">3. AS4100:2020 Steel Member Capacity Verification Equations</h2>
+        <p>SpaceGass automates AS4100 structural steel design checks across all load combinations. The fundamental member capacity equations evaluated by the solver include:</p>
+
+        <h3 style="color:#0f172a;margin-top:20px;">A. Section Flexural Capacity ($M_s$) & Member Buckling ($M_b$)</h3>
+        <p>For I-sections (UB, UC, PFC) bending about the major axis:</p>
+
+        <div class="formula-box">
+            <code>Section Capacity: M_s = f_y * Z_e<br>
+            // Where Z_e is the effective section modulus accounting for plate compactness (Class 1-3).<br><br>
+            Member Buckling Capacity: M_b = α_m * α_s * M_s ≤ M_s<br>
+            // α_m is the moment distribution modifier along segment length L_e.<br>
+            // α_s is the slenderness reduction factor: α_s = 0.6 * [ sqrt( (M_s / M_oa)^2 + 3 ) - (M_s / M_oa) ]</code>
+        </div>
+
+        <h3 style="color:#0f172a;margin-top:20px;">B. Combined Axial Compression & Bi-Axial Bending Interaction</h3>
+        <p>Members subjected to simultaneous axial compression load $N_{Ed}$ and bending moments $M_{x,Ed}, M_{y,Ed}$ must satisfy the AS4100 Section and Member interaction checks:</p>
+
+        <div class="formula-box">
+            <code>In-Plane Section Utility: ( N_Ed / (ϕ N_s) ) + ( M_xEd / (ϕ M_sx) ) + ( M_yEd / (ϕ M_sy) ) ≤ 1.0<br><br>
+            Out-of-Plane Member Buckling Utility:<br>
+            ( N_Ed / (ϕ N_c) )^γ + [ ( M_xEd / (ϕ M_bx) ) * ( 1 / (1 - N_Ed / N_omx) ) ]^0.6 + [ ( M_yEd / (ϕ M_sy) ) ]^0.6 ≤ 1.0</code>
+        </div>
+
+        <h2 id="portal-frame-workflow">4. Industrial Portal Frame Design & Restraint Configuration</h2>
+        <p>Portal frames require precise definition of flange restraint types to avoid over-conservative effective length defaults in automated design runs:</p>
+
+        <div class="highlight-box" style="background:#0d1117;color:#58a6ff;padding:16px;border-radius:6px;">
+            <code style="color:#58a6ff;font-family:Consolas, monospace;">
+            [Geometry Setup] → [Restraint Codes (FF, FL, FU)] → [P-Delta Run] → [Eigen Buckling] → [AS4100 Auto-Select]
+            </code>
+        </div>
+
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>Fly-Bracing & Restraint Setup</h4><p>Define top/bottom flange lateral and torsional restraint codes at purlin/girt locations (e.g. <code>F</code> = Fully Restrained, <code>L</code> = Laterally Restrained, <code>U</code> = Unrestrained) to reflect actual structural steel detailing.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Haunch & Tapered Section Modeling</h4><p>Model rafter knee haunches and apex connections using non-prismatic tapered frame elements with dynamic web depth updates along member axis $x$.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>Non-Linear Second-Order Sway Check</h4><p>Execute non-linear P-Delta analysis under governing load combination ($1.2G + 1.5Q + 1.0W$) to verify roof apex sway limits ($\delta_{sway} \le H / 150$).</p></div></li>
+            <li><span class="step-n">4</span><div><h4>Section Auto-Optimization</h4><p>Run the SpaceGass steel section optimizer to evaluate universal beams (UB), channels (PFC), and hollow sections (RHS/SHS), outputting the minimum weight profile with governing utility ratio $\le 0.95$.</p></div></li>
+        </ol>
+
+        <h2 id="scripting-interface">5. SpaceGass Batch Input & API Interface</h2>
+        <p>SpaceGass supports headless batch file input (`.txt` / `.xml` script files) for automated structural parametric generation. Below is a structured SpaceGass text script defining nodes, materials, members, and running an AS4100 design check:</p>
+
+        <div class="formula-box" style="background:#0d1117;color:#58a6ff;padding:20px;border-radius:8px;">
+<pre style="margin:0;font-family:Consolas, monospace;font-size:13.5px;line-height:1.5;">
+<span style="color:#8b949e;">! SpaceGass Batch Input Script: 3D Steel Truss Node & Member Definition</span>
+NODE_DATA
+  1,   0.000,   0.000,   0.000, FIX=FIXED
+  2,  3000.0,   0.000,   0.000, FIX=FREE
+  3,  6000.0,   0.000,   0.000, FIX=PINNED
+  4,  1500.0, 2500.0,   0.000, FIX=FREE
+  5,  4500.0, 2500.0,   0.000, FIX=FREE
+END_NODE_DATA
+
+MATERIAL_DATA
+  1, NAME="Grade 300 Steel", E=200000.0, G=80000.0, DENSITY=7.85e-9, FY=300.0
+END_MATERIAL_DATA
+
+SECTION_DATA
+  1, NAME="460UB74.6", TYPE=UB, B=190.0, D=457.0, TF=14.5, TW=9.1, AREA=9500.0, IX=297e6, IY=16.7e6
+  2, NAME="150x150x6.0SHS", TYPE=SHS, B=150.0, D=150.0, T=6.0, AREA=3410.0, IX=12.1e6, IY=12.1e6
+END_SECTION_DATA
+
+MEMBER_DATA
+  1, N1=1, N2=4, SEC=1, MAT=1, RELEASE=RIGID
+  2, N1=4, N2=5, SEC=1, MAT=1, RELEASE=RIGID
+  3, N1=5, N2=3, SEC=1, MAT=1, RELEASE=RIGID
+  4, N1=1, N2=2, SEC=2, MAT=1, RELEASE=PIN_PIN
+END_MEMBER_DATA
+
+DESIGN_CODE
+  CODE=AS4100-2020, METHOD=LIMIT_STATE, PHI_F=0.90, PHI_C=0.90, MAX_UTIL=0.95
+END_DESIGN_CODE
+</pre>
+        </div>
+
+        <h2 id="specs-summary">6. Technical Specifications & Features Matrix</h2>
+        <table class="blog-table">
+            <thead>
+                <tr>
+                    <th>Feature Domain</th>
+                    <th>Technical Capability / Standard</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Structural Solvers</strong></td>
+                    <td>Linear Static, Non-Linear P-Delta, Linear Eigenvalue Buckling, Dynamic Natural Frequency, Transient Time-History</td>
+                </tr>
+                <tr>
+                    <td><strong>Design Code Engines</strong></td>
+                    <td>AS4100:2020 (Steel), AS3600:2018 (Concrete), NZS 3404:1997, Eurocode 3 (EN 1993-1-1), BS 5950, AISC 360-16</td>
+                </tr>
+                <tr>
+                    <td><strong>Member Libraries</strong></td>
+                    <td>BHP/OneSteel Standard Sections, Lysaght Cold-Formed Purlins, European HD/HEB/IPE, US Wide Flange (W-shapes)</td>
+                </tr>
+                <tr>
+                    <td><strong>BIM & CAD Interfaces</strong></td>
+                    <td>Revit Structure 2D/3D Link, IFC4 Export, AutoCAD DXF Structural Wireframe, MS Excel CSV Batch Interface</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this Manual</h4>
+            <ol>
+                <li><a href="#overview">Overview & Role</a></li>
+                <li><a href="#solver-formulations">Solver Formulations</a></li>
+                <li><a href="#as4100-steel">AS4100 Steel Capacity</a></li>
+                <li><a href="#portal-frame-workflow">Portal Frame Workflow</a></li>
+                <li><a href="#scripting-interface">Batch Scripting API</a></li>
+                <li><a href="#specs-summary">Technical Specifications</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">📐</div>
+            <h4>Need SpaceGass Analysis?</h4>
+            <p>3D frame analysis, AS4100 steel optimization, buckling analysis, and portal frame design.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<section class="blog-related">
+    <h3>Related Articles</h3>
+    <div class="related-grid">
+        <a href="blog-clash-detection.html" class="related-card">
+            <span class="rel-cat">Clash Detection</span>
+            <span class="rel-title">How Navisworks Clash Detection Saves Thousands Before Construction Begins</span>
+            <span class="rel-link">Read Article →</span>
+        </a>
+        <a href="blog-eurocode-vs-australian-standards.html" class="related-card">
+            <span class="rel-cat">Structural Design</span>
+            <span class="rel-title">Eurocode vs Australian Standards: Which Design Code Does Your Project Need?</span>
+            <span class="rel-link">Read Article →</span>
+        </a>
+    </div>
+</section>
+
+<section class="blog-bottom-cta">
+    <h2>Ready to Bring Your Project<br><em>Into the BIM Era?</em></h2>
+    <p>With 5+ years of BIM experience and 50+ projects delivered across residential, commercial, and industrial sectors, I deliver precision models on time — worldwide.</p>
+    <div class="blog-cta-btns">
+        <a href="index.html#contact" class="btn-cta-green">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.975 0C5.375 0 0 5.373 0 11.975c0 2.11.548 4.09 1.503 5.82L0 24l6.335-1.493A11.932 11.932 0 0011.975 24c6.6 0 11.975-5.373 11.975-11.975C23.95 5.373 18.575 0 11.975 0zm0 21.818a9.84 9.84 0 01-5.022-1.379l-.36-.213-3.761.886.9-3.666-.233-.376A9.832 9.832 0 012.182 11.975c0-5.406 4.398-9.793 9.793-9.793 5.394 0 9.793 4.387 9.793 9.793 0 5.405-4.399 9.843-9.793 9.843z"/></svg>
+            WhatsApp Quote
+        </a>
+        <a href="index.html#services" class="btn-cta-outline">View All Services →</a>
+    </div>
+</section>
+
+<footer class="blog-footer">
+    <span>© 2026 Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist</span>
+    <a href="index.html">← Back to Portfolio</a>
+</footer>
+
+</body>
+</html>

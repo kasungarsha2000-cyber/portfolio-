@@ -3,35 +3,43 @@ import urllib.request
 from PIL import Image
 
 IMAGE_MAP = {
-    # Services (Distinct high-quality photos matching each service)
-    "service-structural-design": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80",  # Blueprint drawings & hardhat
-    "service-eurocode-design": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1000&q=80",     # European construction site crane & structure
-    "service-australian-standards": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80",# Modern high-rise tower framing
-    "service-bim-structural": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80",      # Structural steel frame erection
-    "service-bim-architectural": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",   # Architectural building model facade
-    "service-bim-mep": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80",           # HVAC industrial ductwork & pipes
-    "service-clash-detection": "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1000&q=80",   # Technical inspection computer display
-    "service-bim-coordination": "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1000&q=80",  # Engineering team reviewing digital plans
-    "service-custom-inquiry": "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1000&q=80",     # Engineer at office workspace
+    # Services (Distinct realistic photos clearly matching each specific engineering service)
+    "service-bim-architectural": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=85", # 3D CAD / Revit Architectural BIM modeling workstation screen
+    "service-bim-structural": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=85",    # Structural engineering drawings & 3D frame CAD modeling
+    "service-bim-mep": "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1200&q=85",           # Industrial MEP ceiling HVAC ducts, pipes & conduits
+    "service-clash-detection": "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1200&q=85",   # Navisworks clash matrix CAD workstation screen
+    "service-bim-coordination": "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=85",  # Digital BIM coordination team meeting & CDE workflow
+    "service-structural-design": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85", # SAP2000 / FEA structural frame calculations & steel connections
+    "service-eurocode-design": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1200&q=85",   # Eurocode 2/3 reinforced concrete rebar & crane frame
+    "service-australian-standards": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=85",# Australian Standards AS4100 modern steel tower superstructure
+    "service-custom-inquiry": "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=85",   # Structural engineer consulting workspace with CAD models
 
-    # Blog Posts (Distinct high-quality photos matching each specific blog topic)
-    "blog-rc-beam-slab-design": "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=1000&q=80",   # RC slab rebar placement
-    "blog-steel-connection-design": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80",# Heavy structural steel connection
-    "blog-shallow-foundation-design": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=80",# Foundation trench excavation & rebar
-    "blog-retaining-wall-design": "https://images.unsplash.com/photo-1584467735815-f778f274e296?auto=format&fit=crop&w=1000&q=80",   # Massive concrete earth retaining wall
-    "blog-wind-load-calculation": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80",   # High-rise skyscraper in wind & sky
-    "blog-seismic-design": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=80",          # Seismic steel X-bracing facade frame
-    "blog-mep-coordination": "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1000&q=80",      # MEP ceiling void HVAC ducts & pipes
-    "blog-scan-to-bim": "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1000&q=80",           # Laser scanning & survey technology
-    "blog-lod-levels": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1000&q=80",              # Detailed 3D CAD element design model
-    "blog-iso-19650-cde": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80",           # CDE cloud data network architecture
-    "blog-bim-overview": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",          # BIM architectural 3D overview
-    "blog-clash-detection": "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1000&q=80",       # Navisworks clash screen / technical workstation
-    "blog-structural-design": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80",        # Structural engineering drawings & codes
+    # Blog Posts
+    "blog-rc-beam-slab-design": "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=1200&q=85",   # RC slab rebar placement
+    "blog-steel-connection-design": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85",# Structural steel moment connection
+    "blog-shallow-foundation-design": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=85",# Foundation pad trench excavation
+    "blog-retaining-wall-design": "https://images.unsplash.com/photo-1584467735815-f778f274e296?auto=format&fit=crop&w=1200&q=85",   # Mass concrete retaining wall stem
+    "blog-wind-load-calculation": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85",   # Wind load high-rise skyscraper tower
+    "blog-seismic-design": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85",          # Seismic steel X-braced frame facade
+    "blog-mep-coordination": "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1200&q=85",      # MEP ceiling void HVAC ducts & pipes
+    "blog-scan-to-bim": "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1200&q=85",           # Point cloud laser scanner survey workstation
+    "blog-lod-levels": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=85",              # LOD 400 3D CAD element design model
+    "blog-iso-19650-cde": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=85",           # CDE cloud data network architecture
+    "blog-bim-overview": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85",          # BIM architectural 3D overview
+    "blog-clash-detection": "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=85",       # Navisworks clash screen workstation
+    "blog-structural-design": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=85",        # Structural engineering drawings & codes
+
+    # Software Dedicated Showcase Pages
+    "software-revit": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85",
+    "software-autocad": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=85",
+    "software-navisworks": "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=85",
+    "software-sap2000": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85",
+    "software-spacegass": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85",
+    "software-bim360": "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=85",
 }
 
 def process_images():
-    output_dir = "Images"
+    output_dir = "images"
     os.makedirs(output_dir, exist_ok=True)
 
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
@@ -61,11 +69,11 @@ def process_images():
                     top = (height - new_height) // 2
                     img = img.crop((0, top, width, top + new_height))
 
-                # Resize to 960x600 for sharp 16:10 ratio and compact file size
+                # Resize to 960x600 for sharp 16:10 ratio and compact file size (<80KB)
                 img = img.resize((960, 600), Image.Resampling.LANCZOS)
 
-                img.save(webp_path, "WEBP", quality=68, optimize=True)
-                img.save(jpg_path, "JPEG", quality=68, optimize=True)
+                img.save(webp_path, "WEBP", quality=72, optimize=True)
+                img.save(jpg_path, "JPEG", quality=72, optimize=True)
 
                 size_webp = os.path.getsize(webp_path) / 1024
                 print(f"Processed {key}: WebP size = {size_webp:.1f} KB")

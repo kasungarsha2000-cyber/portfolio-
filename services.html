@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BIM &amp; Structural Engineering Services | Kasun Samarasinghe</title>
-    <meta name="description" content="Professional BIM modeling (Revit, Navisworks), clash detection, and structural design (Eurocodes &amp; Australian Standards) by Kasun Samarasinghe, Chartered Structural Engineer.">
+    <meta name="description" content="Professional BIM modeling (Revit, Navisworks), clash detection, and structural design (Eurocodes &amp; Australian Standards) by Kasun Samarasinghe, Structural Engineer &amp; BIM Specialist.">
     <meta name="keywords" content="BIM modeling services, structural engineering services, Revit modeling, Navisworks clash detection, Eurocode design, Australian standards structural design">
     <link rel="canonical" href="https://kasunsamarasinghe.com/services.html">
     <meta name="author" content="Kasun Samarasinghe">
@@ -129,6 +129,43 @@
             transform: scale(1.08);
             filter: brightness(1.03);
         }
+        .svc-deliverable-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            transition: background 0.3s, color 0.3s, transform 0.3s;
+        }
+        .svc-card-v2:hover .svc-deliverable-badge {
+            background: rgba(34, 197, 94, 0.95);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .badge-live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+        }
+        .svc-card-v2:hover .badge-live-dot {
+            background: #ffffff;
+            box-shadow: 0 0 6px #ffffff;
+        }
         .svc-card-v2 .svc-title {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 18px; font-weight: 800; color: var(--black);
@@ -201,123 +238,132 @@
 
             <a class="svc-card-v2" href="service-bim-architectural.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-bim-architectural.webp" alt="BIM Architectural Modeling" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>Revit Architectural BIM</div>
+                    <img src="images/service-bim-architectural.webp" alt="BIM Architectural Modeling Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">BIM Architectural Modeling</h3>
-                <p class="svc-desc">Full architectural BIM models to LOD 300–400 in Revit — coordination-ready with all families, materials and area schedules.</p>
+                <p class="svc-desc">I deliver full 3D architectural BIM models to LOD 300–400 in Revit — coordination-ready with custom parametric families, material schedules, and construction sheets.</p>
                 <div class="svc-tags"><span>Revit</span><span>BIM 360</span><span>LOD 350</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('BIM Architectural Modeling');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="service-bim-structural.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-bim-structural.webp" alt="BIM Structural Modeling" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>Structural Steel &amp; Rebar BIM</div>
+                    <img src="images/service-bim-structural.webp" alt="BIM Structural Modeling Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">BIM Structural Modeling</h3>
-                <p class="svc-desc">Structural Revit models with beams, columns, slabs, foundations, connections — LOD 300–400 with optional rebar detailing.</p>
+                <p class="svc-desc">I develop structural Revit models for concrete and steel structures — featuring columns, beams, slabs, foundations, and LOD 400 rebar detailing.</p>
                 <div class="svc-tags"><span>Revit Structure</span><span>LOD 400</span><span>Rebar</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('BIM Structural Modeling');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="service-bim-mep.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-bim-mep.webp" alt="BIM MEP Modeling" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>MEP HVAC, Piping &amp; Electrical</div>
+                    <img src="images/service-bim-mep.webp" alt="BIM MEP Modeling Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">BIM MEP Modeling</h3>
-                <p class="svc-desc">HVAC, electrical and hydraulic BIM systems modelled as installable systems — coordination-ready and IFC-clean.</p>
+                <p class="svc-desc">I model complete HVAC ducting, plumbing, fire protection, and electrical cable trays as installable 3D systems — fully clash-free and IFC compliant.</p>
                 <div class="svc-tags"><span>MEP</span><span>Revit MEP</span><span>LOD 300</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('BIM MEP Modeling');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="service-clash-detection.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-clash-detection.webp" alt="Clash Detection &amp; Resolution" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>Navisworks Clash Matrix &amp; BCF</div>
+                    <img src="images/service-clash-detection.webp" alt="Clash Detection &amp; Resolution Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">Clash Detection &amp; Resolution</h3>
-                <p class="svc-desc">Structured Navisworks clash detection with a proper clash matrix, filtered reports, and tracked BCF resolution rounds.</p>
+                <p class="svc-desc">I run structured Navisworks clash detection audits, produce prioritized clash matrices, and lead BCF issue resolution rounds with project teams.</p>
                 <div class="svc-tags"><span>Navisworks</span><span>BCF</span><span>BIM 360</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('Navisworks Clash Detection &amp; Resolution');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="service-bim-coordination.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-bim-coordination.webp" alt="BIM Coordination" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>ISO 19650 BEP &amp; CDE Management</div>
+                    <img src="images/service-bim-coordination.webp" alt="BIM Coordination Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">BIM Coordination</h3>
-                <p class="svc-desc">End-to-end BIM management — BEP, standards, BIM 360 / ACC setup, weekly coordination meetings, tracked issue resolution.</p>
+                <p class="svc-desc">I provide end-to-end BIM Management &amp; Coordination — drafting project BEPs, managing BIM 360/ACC cloud environments, and leading design coordination.</p>
                 <div class="svc-tags"><span>ISO 19650</span><span>BEP</span><span>BIM Manager</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('BIM Coordination');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="service-structural-design.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-structural-design.webp" alt="Structural Design" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>SAP2000 &amp; SpaceGass FEA</div>
+                    <img src="images/service-structural-design.webp" alt="Structural Design Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">Structural Design</h3>
-                <p class="svc-desc">Full structural analysis (SAP2000 / SpaceGass) + element design — beams, columns, slabs, walls, foundations with sealed calc package.</p>
+                <p class="svc-desc">I execute 3D finite element analysis and structural design using SAP2000 and SpaceGass — producing verified calculation packages for beams, columns, and frames.</p>
                 <div class="svc-tags"><span>SAP2000</span><span>SpaceGass</span><span>ULS + SLS</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('Structural Design using SAP2000 &amp; SpaceGass');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="service-eurocode-design.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-eurocode-design.webp" alt="Eurocode Design" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>EN 1990–1998 Eurocode Calcs</div>
+                    <img src="images/service-eurocode-design.webp" alt="Eurocode Design Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">Eurocode Design</h3>
-                <p class="svc-desc">Full Eurocode-compliant design — EN 1990 / 1991 / 1992 / 1993 / 1997 with the correct National Annex overlay and clause-annotated calcs.</p>
+                <p class="svc-desc">I perform complete Eurocode structural design (EN 1990/1991/1992/1993/1997) with exact National Annex parameters and clause-by-clause calculation reports.</p>
                 <div class="svc-tags"><span>EC2</span><span>EC3</span><span>EC7</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('Eurocode Structural Design');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="service-australian-standards.html">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-australian-standards.webp" alt="Australian Standards Design" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>AS4100 / AS3600 Structural Design</div>
+                    <img src="images/service-australian-standards.webp" alt="Australian Standards Design Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">Australian Standards</h3>
-                <p class="svc-desc">Design to AS/NZS 1170, AS3600, AS4100, AS2870 — including wind and earthquake loading with NCC 2022 cross-checks.</p>
+                <p class="svc-desc">I provide structural design compliant with Australian Standards (AS/NZS 1170 wind/seismic, AS3600 concrete, AS4100 steel) and NCC 2022 building codes.</p>
                 <div class="svc-tags"><span>AS3600</span><span>AS4100</span><span>AS/NZS 1170</span></div>
                 <div class="svc-actions">
-                    <span class="svc-btn read">Read More →</span>
+                    <span class="svc-btn read">View Details →</span>
                     <span class="svc-btn quote" onclick="event.preventDefault(); event.stopPropagation(); openQuotePopup('Australian Standards Design');">Get a Quote</span>
                 </div>
             </a>
 
             <a class="svc-card-v2" href="#" onclick="openQuotePopup(); return false;">
                 <div class="svc-card-img-wrap">
-                    <img src="images/service-custom-inquiry.webp" alt="Custom Engineering Inquiry" loading="lazy">
+                    <div class="svc-deliverable-badge"><span class="badge-live-dot"></span>Specialized Consulting</div>
+                    <img src="images/service-custom-inquiry.webp" alt="Custom Engineering Inquiry Service" loading="lazy">
                 </div>
                 <div class="arrow-corner">→</div>
                 <h3 class="svc-title">Custom Inquiry</h3>
-                <p class="svc-desc">Have a unique requirement not listed above? Describe your needs and I'll tailor a solution specifically for your project.</p>
+                <p class="svc-desc">Have a complex or specialized engineering requirement? Contact me directly for custom FEA modeling, structural audits, or bespoke BIM workflows.</p>
                 <div class="svc-tags"><span>Custom</span><span>Flexible Scope</span></div>
                 <div class="svc-actions" style="grid-template-columns: 1fr;">
                     <span class="svc-btn quote">Talk to Me →</span>

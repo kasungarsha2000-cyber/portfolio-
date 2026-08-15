@@ -52,7 +52,13 @@ body {
     flex-shrink: 0;
 }
 
-.blog-nav-links { display: flex; gap: 28px; }
+.blog-nav-links {
+    display: flex;
+    gap: 28px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
 
 .blog-nav-links a {
     color: rgba(255,255,255,.55);

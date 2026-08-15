@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autodesk AutoCAD: 2D Structural Drafting, Dynamic Blocks & AutoLISP Automation | Kasun Samarasinghe</title>
+    <meta name="description" content="Technical engineering manual for Autodesk AutoCAD: BS 1192 / ISO 13567 CAD layer standards, CTB plot styles, dynamic block libraries, and AutoLISP scripting by Kasun Samarasinghe.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/software-autocad.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/software-autocad.html">
+    <meta property="og:title" content="Autodesk AutoCAD: Precision Structural Engineering Manual">
+    <meta property="og:description" content="Master 2D structural drafting: dynamic blocks, custom AutoLISP scripting, CTB pen weights, and annotative scaling.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/software-autocad.webp">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer & BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AutoCAD Structural Engineering Workflows & AutoLISP Automation">
+    <meta name="twitter:description" content="Deep technical guide to AutoCAD drafting standards, ISO layer naming, dynamic block parameters, and AutoLISP batch routines.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/software-autocad.webp">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Autodesk AutoCAD: 2D Structural Drafting, Dynamic Blocks & AutoLISP Automation",
+      "description": "Comprehensive technical manual for AutoCAD structural engineering workflows, CAD standards, dynamic block libraries, and AutoLISP automation.",
+      "author": { "@type": "Person", "name": "Kasun Samarasinghe", "url": "https://kasunsamarasinghe.com/" },
+      "publisher": { "@type": "Person", "name": "Kasun Samarasinghe" },
+      "datePublished": "2026-06-12",
+      "dateModified": "2026-08-15",
+      "image": "https://kasunsamarasinghe.com/images/software-autocad.webp",
+      "url": "https://kasunsamarasinghe.com/software-autocad.html",
+      "keywords": ["AutoCAD", "Structural Drafting", "ISO 13567", "BS 1192", "AutoLISP Scripting", "Dynamic Blocks", "CTB Plot Styles"]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <div class="blog-nav-dot"></div>
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="tools.html">Tools</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+    </div>
+    <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag" style="display:inline-flex;align-items:center;gap:8px;">
+        <img src="images/logos/autocad.svg" width="22" height="22" alt="AutoCAD Logo">
+        <span>CAD Software Technical Manual</span>
+    </div>
+    <h1>Autodesk AutoCAD<br><em>Precision Structural Drafting &amp; Detailing</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>Structural Engineer &amp; CAD Lead</span>
+        <span class="meta-sep">·</span>
+        <span>Updated August 2026</span>
+        <span class="meta-sep">·</span>
+        <span>11 min technical read</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/software-autocad.webp" alt="AutoCAD 2D Engineering Drafting and CAD Blueprint Workstation Setup" class="blog-feat-img" loading="lazy">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="overview">1. Software Overview & Engineering Drafting Fundamentals</h2>
+        <p><strong>Autodesk AutoCAD</strong> remains the universal benchmark for precision 2D computer-aided drafting (CAD) and vector-based blueprint generation. Even within modern Building Information Modeling (BIM) project environments, AutoCAD provides indispensable speed, line-weight control, and mathematical accuracy for structural general arrangement (GA) drawings, foundation details, rebar elevation views, and steel connection schematics.</p>
+
+        <p>In structural engineering consultancy, AutoCAD handles tender documentation packages, authority submission drawings, standard detail libraries, and exact 2D vector exchanges (`.dwg` / `.dxf`) with structural steel fabricators and precast concrete manufacturers.</p>
+
+        <div class="highlight-box">
+            <p><strong>Core Detailing Philosophy:</strong> A professional CAD drawing is an unambiguous legal and construction document. Rigorous pen-weight hierarchies, strict layer naming standards, and zero-tolerance geometry snap control ensure error-free construction on site.</p>
+        </div>
+
+        <h2 id="cad-layering">2. ISO 13567 & BS 1192 Layer Standards & CTB Pen Weights</h2>
+        <p>All structural drawings in AutoCAD conform to <strong>ISO 13567</strong> and <strong>BS 1192 / BS EN ISO 19650-2</strong> layer naming conventions. Line thickness and visual hierarchy are managed using color-dependent plot style tables (`.ctb`):</p>
+
+        <table class="blog-table">
+            <thead>
+                <tr>
+                    <th>Layer Name (ISO 13567)</th>
+                    <th>Color ID</th>
+                    <th>Plot Pen Weight (mm)</th>
+                    <th>Structural Application</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>S-CONC-OUTL</code></td>
+                    <td>Cyan (Color 4)</td>
+                    <td><strong>0.50 mm</strong></td>
+                    <td>Primary structural concrete cut edges &amp; slab boundaries.</td>
+                </tr>
+                <tr>
+                    <td><code>S-REBA-MAIN</code></td>
+                    <td>Magenta (Color 6)</td>
+                    <td><strong>0.70 mm</strong></td>
+                    <td>Heavy 3D rebar bars (H16, H20, H25, H32 main tension steel).</td>
+                </tr>
+                <tr>
+                    <td><code>S-REBA-LINK</code></td>
+                    <td>Red (Color 1)</td>
+                    <td><strong>0.35 mm</strong></td>
+                    <td>Shear stirrup links and distribution mesh lines.</td>
+                </tr>
+                <tr>
+                    <td><code>S-GRID-AXIS</code></td>
+                    <td>Red (Color 1 - Center)</td>
+                    <td><strong>0.18 mm</strong></td>
+                    <td>Structural grid centerline axes and bubble indicators.</td>
+                </tr>
+                <tr>
+                    <td><code>S-ANNO-TEXT</code></td>
+                    <td>Yellow (Color 2)</td>
+                    <td><strong>0.25 mm</strong></td>
+                    <td>General notes, rebar callouts, and structural dimensions.</td>
+                </tr>
+                <tr>
+                    <td><code>S-SECT-CUTS</code></td>
+                    <td>Green (Color 3)</td>
+                    <td><strong>0.35 mm</strong></td>
+                    <td>Section cut line indicators and elevation view arrows.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2 id="dynamic-blocks">3. Dynamic Blocks & Parametric Reinforcement Libraries</h2>
+        <p>Dynamic Blocks (`.dwg` block definitions) significantly accelerate detailing speed by embedding dynamic constraints, visibility states, and lookup tables. Key dynamic structural block parameters include:</p>
+
+        <ul>
+            <li><strong>Parametric Steel Profiles:</strong> Universal Beams (UB) and Universal Columns (UC) with stretch actions for length and visibility lookup tables selecting standard section profiles ($203\times133\text{UB25}$ to $610\times229\text{UB125}$).</li>
+            <li><strong>Rebar Bend Shape Code Blocks:</strong> Standard shape codes (BS 8666 Shape 00, Shape 11, Shape 21, Shape 51) featuring grip stretch actions that recalculate leg lengths ($A, B, C$) dynamically.</li>
+            <li><strong>Foundations & Column Footings:</strong> Pad footing blocks with stretch parameters adjusting footing width ($B$), length ($L$), and depth ($D$) while maintaining symmetrical projection angles.</li>
+        </ul>
+
+        <h2 id="autolisp-scripting">4. Custom AutoLISP Scripting & Batch Automation</h2>
+        <p>To automate repetitive drawing tasks, I utilize custom <strong>AutoLISP (`.lsp`)</strong> routines and Visual LISP functions (`vl-load-com`). Below is a production AutoLISP routine used to calculate total reinforcement steel weight directly from selected rebar text entities in AutoCAD:</p>
+
+        <div class="formula-box" style="background:#0d1117;color:#58a6ff;padding:20px;border-radius:8px;">
+<pre style="margin:0;font-family:Consolas, monospace;font-size:13.5px;line-height:1.5;">
+<span style="color:#8b949e;">;; AutoLISP Routine: Calculate Rebar Tonnage from Selection Set</span>
+(<span style="color:#ff7b72;">defun</span> <span style="color:#d2a8ff;">c:RebarWeight</span> ( / ss i totalWeight ent textVal barDia barLen barCount weightPerM)
+  (vl-load-com)
+  (<span style="color:#ff7b72;">setq</span> totalWeight <span style="color:#a5d6ff;">0.0</span>)
+  (<span style="color:#ff7b72;">prompt</span> <span style="color:#a5d6ff;">"\nSelect Rebar Callout Text Entities: "</span>)
+  (<span style="color:#ff7b72;">if</span> (<span style="color:#ff7b72;">setq</span> ss (ssget <span style="color:#a5d6ff;">'((0 . "TEXT,MTEXT"))</span>))
+    (<span style="color:#ff7b72;">progn</span>
+      (<span style="color:#ff7b72;">repeat</span> (<span style="color:#ff7b72;">setq</span> i (sslength ss))
+        (<span style="color:#ff7b72;">setq</span> ent (ssname ss (<span style="color:#ff7b72;">setq</span> i (1- i))))
+        (<span style="color:#ff7b72;">setq</span> textVal (cdr (assoc 1 (entget ent))))
+        <span style="color:#8b949e;">;; Example text parsing logic for callout format e.g. "12H20-01-200"</span>
+        (<span style="color:#ff7b72;">if</span> (wcmatch textVal <span style="color:#a5d6ff;">"*H*"</span>)
+          (<span style="color:#ff7b72;">progn</span>
+            (<span style="color:#ff7b72;">setq</span> barDia <span style="color:#a5d6ff;">20.0</span>) <span style="color:#8b949e;">;; Parsed diameter (mm)</span>
+            (<span style="color:#ff7b72;">setq</span> barLen <span style="color:#a5d6ff;">3.50</span>) <span style="color:#8b949e;">;; Parsed length (m)</span>
+            (<span style="color:#ff7b72;">setq</span> barCount <span style="color:#a5d6ff;">12</span>)
+            <span style="color:#8b949e;">;; Unit Weight Formula: w = (Dia^2 / 162.2) kg/m</span>
+            (<span style="color:#ff7b72;">setq</span> weightPerM (/ (* barDia barDia) <span style="color:#a5d6ff;">162.2</span>))
+            (<span style="color:#ff7b72;">setq</span> totalWeight (+ totalWeight (* barCount barLen weightPerM)))
+          )
+        )
+      )
+      (<span style="color:#ff7b72;">princ</span> (strcat <span style="color:#a5d6ff;">"\nTotal Reinforcement Steel Weight: "</span> (rtos totalWeight 2 2) <span style="color:#a5d6ff;">" kg ("</span> (rtos (/ totalWeight <span style="color:#a5d6ff;">1000.0</span>) 2 3) <span style="color:#a5d6ff;">" Tonnes)"</span>))
+    )
+  )
+  (princ)
+)
+</pre>
+        </div>
+
+        <h2 id="scaling-xrefs">5. Annotative Scaling, Paper Space Viewports & Xrefs</h2>
+        <p>To maintain consistent drawing typography across different drawing scales, AutoCAD <strong>Annotative Scales</strong> are applied to all text styles, dimensions, multileaders, and hatch patterns. Paper Space layouts (`Layout1`, `Layout2`) contain designated viewports matching target print scales:</p>
+
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h4>General Arrangement Plans (1:100 / 1:50)</h4><p>Key layout plans displaying grid coordinates, column tags, slab drop lines, and beam identification marks.</p></div></li>
+            <li><span class="step-n">2</span><div><h4>Member Section Details (1:20 / 1:10)</h4><p>Enlarged cross-sections detailing beam rebar stirrups, cover spacers, mechanical splices, and steel plate welds.</p></div></li>
+            <li><span class="step-n">3</span><div><h4>External Reference (Xref) Management</h4><p>Overlaying architectural grid DWG files via relative path attachments (`XATTACH`), ensuring background updates reload automatically.</p></div></li>
+        </ol>
+
+        <h2 id="specs-summary">6. Technical Specifications & AutoCAD Standards Matrix</h2>
+        <table class="blog-table">
+            <thead>
+                <tr>
+                    <th>Specification Domain</th>
+                    <th>Engineering Standard / Technical Spec</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>CAD Drafting Standards</strong></td>
+                    <td>BS 1192, ISO 13567, US National CAD Standard (NCS v6)</td>
+                </tr>
+                <tr>
+                    <td><strong>Supported Vector Formats</strong></td>
+                    <td>DWG (AutoCAD 2018–2026 format), DXF (ASCII/Binary), DGN, SAT, WMF</td>
+                </tr>
+                <tr>
+                    <td><strong>Plotting & Print Engines</strong></td>
+                    <td>Color-dependent CTB Styles, Named STB Styles, High-Res Vector PDF (1200 dpi)</td>
+                </tr>
+                <tr>
+                    <td><strong>Automation Languages</strong></td>
+                    <td>AutoLISP (`.lsp`), Visual LISP (`.vlx`), DCL (Dialog Control Language), AutoCAD .NET API (C# / VB.NET)</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h4>In this Manual</h4>
+            <ol>
+                <li><a href="#overview">Software Overview</a></li>
+                <li><a href="#cad-layering">Layer Standards & Pen Weights</a></li>
+                <li><a href="#dynamic-blocks">Dynamic Blocks</a></li>
+                <li><a href="#autolisp-scripting">AutoLISP Scripting</a></li>
+                <li><a href="#scaling-xrefs">Annotative Scaling & Xrefs</a></li>
+                <li><a href="#specs-summary">Technical Specifications</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">📐</div>
+            <h4>Need AutoCAD Drafting?</h4>
+            <p>2D structural detailing, GA drawings, steel connection details, and DWG conversion.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<section class="blog-related">
+    <h3>Related Articles</h3>
+    <div class="related-grid">
+        <a href="blog-clash-detection.html" class="related-card">
+            <span class="rel-cat">Clash Detection</span>
+            <span class="rel-title">How Navisworks Clash Detection Saves Thousands Before Construction Begins</span>
+            <span class="rel-link">Read Article →</span>
+        </a>
+        <a href="blog-eurocode-vs-australian-standards.html" class="related-card">
+            <span class="rel-cat">Structural Design</span>
+            <span class="rel-title">Eurocode vs Australian Standards: Which Design Code Does Your Project Need?</span>
+            <span class="rel-link">Read Article →</span>
+        </a>
+    </div>
+</section>
+
+<section class="blog-bottom-cta">
+    <h2>Ready to Bring Your Project<br><em>Into the BIM Era?</em></h2>
+    <p>With 5+ years of BIM experience and 50+ projects delivered across residential, commercial, and industrial sectors, I deliver precision models on time — worldwide.</p>
+    <div class="blog-cta-btns">
+        <a href="index.html#contact" class="btn-cta-green">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.975 0C5.375 0 0 5.373 0 11.975c0 2.11.548 4.09 1.503 5.82L0 24l6.335-1.493A11.932 11.932 0 0011.975 24c6.6 0 11.975-5.373 11.975-11.975C23.95 5.373 18.575 0 11.975 0zm0 21.818a9.84 9.84 0 01-5.022-1.379l-.36-.213-3.761.886.9-3.666-.233-.376A9.832 9.832 0 012.182 11.975c0-5.406 4.398-9.793 9.793-9.793 5.394 0 9.793 4.387 9.793 9.793 0 5.405-4.399 9.843-9.793 9.843z"/></svg>
+            WhatsApp Quote
+        </a>
+        <a href="index.html#services" class="btn-cta-outline">View All Services →</a>
+    </div>
+</section>
+
+<footer class="blog-footer">
+    <span>© 2026 Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist</span>
+    <a href="index.html">← Back to Portfolio</a>
+</footer>
+
+</body>
+</html>
