@@ -1,10 +1,10 @@
 // NA to SLS EN 1992-1-1:2013 + AMD 522:2019 (../standards/NA-SLS-EN1992-1-1-2013.md, Table NA.1–NA.3).
 // Sri Lanka has no NA to EN 1990, so the EN 1990 values stay at the recommended ones.
-import type { Ref } from '../report/types';
 import { RECOMMENDED } from './recommended';
-import type { NdpProfile } from './types';
+import type { NdpProfile, NdpSource } from './types';
 
-const na = (clause: string, table = 'NA.1'): Ref => ({ doc: 'NA-SL-EN1992-1-1', clause, table });
+// every value below was checked against the NA page images (VERIFIED-EQUATIONS.md, NDP-* entries)
+const na = (clause: string, table = 'NA.1'): NdpSource => ({ doc: 'NA-SL-EN1992-1-1', clause, table, verified: true });
 
 export const SRI_LANKA: NdpProfile = {
   ...RECOMMENDED,

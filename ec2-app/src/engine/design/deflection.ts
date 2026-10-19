@@ -42,8 +42,11 @@ export function spanDepthCheck(
     ? K * (11 + (1.5 * sf * rho0) / rho + 3.2 * sf * (rho0 / rho - 1) ** 1.5)
     : K * (11 + (1.5 * sf * rho0) / (rho - rhoC) + (sf / 12) * Math.sqrt(rhoC / rho0));
   const ratio = a.AsReq > 0 ? a.AsProv / a.AsReq : 1;
+  // Sri Lanka Table NA.3 note 5 limits A_s,prov/A_s,req (not 310/σ_s) to 1.5
+  const ratioUsed = p.asProvRatioCap !== null ? Math.min(ratio, p.asProvRatioCap) : ratio;
   const f310raw = (500 / a.fyk) * ratio;
-  const f310 = p.asProvRatioCap !== null ? Math.min(f310raw, p.asProvRatioCap) : f310raw;
+  const f310 = (500 / a.fyk) * ratioUsed;
+  const tableLight = p.spanDepth[a.system].light;
   const leffM = a.leff / 1000;
   const fSpan =
     a.system === 'flat-slab'
@@ -77,14 +80,21 @@ export function spanDepthCheck(
         ? `\\dfrac{l}{d} = ${K}\\left[11 + 1.5\\sqrt{${a.fck}}\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)}} + 3.2\\sqrt{${a.fck}}\\left(\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)}} - 1\\right)^{3/2}\\right]`
         : `\\dfrac{l}{d} = ${K}\\left[11 + 1.5\\sqrt{${a.fck}}\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)} - ${texNum(rhoC, 5)}} + \\dfrac{1}{12}\\sqrt{${a.fck}}\\sqrt{\\dfrac{${texNum(rhoC, 5)}}{${texNum(rho0, 5)}}}\\right]`,
       result: { symbol: '(l/d)_{basic}', value: basic, unit: '', digits: 2 },
+      note: basic > 2 * tableLight
+        ? `ρ = ${(rho * 100).toFixed(3)} % is far below the ρ = 0.5 % of the "lightly stressed" column of Table 7.4N (l/d = ${tableLight}), and Expression (7.16a) rises steeply as ρ falls, so this limit is large. It follows the standard; for long or thin slabs a calculated check (7.4.3) is more reliable.`
+        : undefined,
     }),
     step({
       id: 'f310', title: 'Steel stress modification', refs: [ref('7.17')],
-      latexSymbolic: '\\dfrac{310}{\\sigma_s} = \\dfrac{500}{f_{yk}\\,A_{s,req}/A_{s,prov}}',
-      latexSubstituted: `\\dfrac{310}{\\sigma_s} = \\dfrac{500}{${a.fyk} \\times ${texNum(a.AsReq, 1)}/${texNum(a.AsProv, 1)}} = ${texNum(f310raw, 3)}`,
+      latexSymbolic: '\\dfrac{310}{\\sigma_s} = \\dfrac{500}{f_{yk}}\\,\\dfrac{A_{s,prov}}{A_{s,req}}',
+      latexSubstituted: `\\dfrac{310}{\\sigma_s} = \\dfrac{500}{${a.fyk}} \\times ${ratioUsed < ratio ? texNum(ratioUsed, 2) : `\\dfrac{${texNum(a.AsProv, 1)}}{${texNum(a.AsReq, 1)}}`} = ${texNum(f310, 3)}`,
       result: { symbol: '310/\\sigma_s', value: f310, unit: '', digits: 3 },
       ndp: p.asProvRatioCap !== null ? ndpBadge(p, 'asProvRatioCap', 'A_{s,prov}/A_{s,req}', `≤ ${p.asProvRatioCap}`) : undefined,
-      note: f310 < f310raw ? `Limited to ${p.asProvRatioCap} by the National Annex.` : undefined,
+      note: ratioUsed < ratio
+        ? `A_s,prov/A_s,req = ${ratio.toFixed(2)} is limited to ${p.asProvRatioCap} by the National Annex (without the limit the factor would be ${f310raw.toFixed(3)}).`
+        : p.asProvRatioCap === null && f310 > 1.5
+          ? 'EN 1992-1-1 itself sets no upper limit on this factor; a National Annex may (Sri Lanka limits A_s,prov/A_s,req to 1.5).'
+          : undefined,
     }),
     step({
       id: 'fspan', title: 'Long-span factor', refs: [ref()],

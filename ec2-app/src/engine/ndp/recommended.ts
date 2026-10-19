@@ -1,16 +1,17 @@
 // CEN recommended values. VE: NDP-EC2-*, NDP-EN1990-* in ../standards/VERIFIED-EQUATIONS.md
 import type { Ref } from '../report/types';
-import type { NdpProfile } from './types';
+import type { NdpProfile, NdpSource } from './types';
 
-const ec2 = (clause: string, extra: Partial<Ref> = {}): Ref => ({ doc: 'EN1992-1-1', clause, ...extra });
+// every value below was checked against the EN 1990 / EN 1992-1-1 page images (VERIFIED-EQUATIONS.md, NDP-* entries)
+const ec2 = (clause: string, extra: Partial<Ref> = {}): NdpSource => ({ doc: 'EN1992-1-1', clause, ...extra, verified: true });
 
-export const EN1990_SOURCES: Record<string, Ref> = {
-  gammaGsup: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)' },
-  gammaGinf: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)' },
-  gammaQ: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)' },
-  xi: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)' },
-  psi: { doc: 'EN1990', clause: 'A1.2.2', table: 'A1.1' },
-  defaultExpression: { doc: 'EN1990', clause: '6.4.3.2(3)', table: 'A1.2(B)' },
+export const EN1990_SOURCES: Record<string, NdpSource> = {
+  gammaGsup: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)', verified: true },
+  gammaGinf: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)', verified: true },
+  gammaQ: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)', verified: true },
+  xi: { doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)', verified: true },
+  psi: { doc: 'EN1990', clause: 'A1.2.2', table: 'A1.1', verified: true },
+  defaultExpression: { doc: 'EN1990', clause: '6.4.3.2(3)', table: 'A1.2(B)', verified: true },
 };
 
 export const RECOMMENDED: NdpProfile = {

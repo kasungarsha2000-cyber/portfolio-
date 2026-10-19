@@ -116,7 +116,7 @@ describe('failures are reported, not thrown', () => {
     const r = designOneWaySlab({ ...EXAMPLES.singleSpan, h: 100, clearSpans: [6000] });
     expect(performance.now() - t0).toBeLessThan(200);
     expect(r.status).toBe('fail');
-    expect(r.message).toBe('No bar arrangement up to H20 satisfies all checks — increase the slab thickness.');
+    expect(r.message!.startsWith('No bar arrangement up to H20 satisfies all checks — increase the slab thickness.')).toBe(true);
     assertClean(r);
   });
   test('f_yk above the Sri Lanka cap', () => {

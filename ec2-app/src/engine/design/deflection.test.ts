@@ -37,4 +37,18 @@ describe('spanDepthCheck (7.4.2)', () => {
     expectRel(r.allowable, r.basic * r.f310 * r.fSpan);
     expect(r.ok).toBe(false);
   });
+
+  test('Sri Lanka NA.3 note 5 limits A_s,prov/A_s,req to 1.5, then 500/f_yk applies', () => {
+    expectRel(spanDepthCheck({ ...base, fyk: 400, AsProv: 2 * 479.6 }, sl).value.f310, (500 / 400) * 1.5);
+    expectRel(spanDepthCheck({ ...base, fyk: 400, AsProv: 2 * 479.6 }, rec).value.f310, (500 / 400) * 2);
+  });
+  test('the CEN profile says it sets no upper limit when the factor is large', () => {
+    const note = spanDepthCheck({ ...base, AsProv: 2 * 479.6 }, rec).steps.find((s) => s.id === 'f310')!.note ?? '';
+    expect(note).toContain('no upper limit');
+  });
+  test('a very large basic l/d at a very low ρ comes with an explanation', () => {
+    const big = spanDepthCheck({ ...base, rhoReq: 0.0008, AsReq: 120, AsProv: 120 }, sl);
+    expect(big.steps.find((s) => s.id === 'ld-basic')!.note ?? '').toContain('7.4.3');
+    expect(spanDepthCheck(base, sl).steps.find((s) => s.id === 'ld-basic')!.note).toBeUndefined();
+  });
 });

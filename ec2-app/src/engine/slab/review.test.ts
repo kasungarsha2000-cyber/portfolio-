@@ -208,3 +208,17 @@ describe('C1: wind uplift designs the top face in spans and panels', () => {
     }
   });
 });
+
+describe('deferred minors', () => {
+  test('two-way plate stiffness is reported in MNm²/m', () => {
+    const r = designTwoWaySlab(TWO_WAY_EXAMPLE);
+    const st = r.groups.find((g) => g.id === 'analysis')!.steps.find((s) => s.id === 'stiffness')!;
+    expect(st.result!.unit).toBe('MNm²/m');
+  });
+
+  test('when no bars work, the message names the closest arrangement and why it failed', () => {
+    const r = designOneWaySlab({ ...EXAMPLES.singleSpan, h: 100, clearSpans: [6000] });
+    expect(r.status).toBe('fail');
+    expect(r.message).toMatch(/Closest arrangement tried: H\d+ @ \d+ — (deflection|bending|crack control)/);
+  });
+});

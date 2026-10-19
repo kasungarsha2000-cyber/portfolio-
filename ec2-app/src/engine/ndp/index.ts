@@ -22,10 +22,10 @@ export function getProfile(id: NaId): NdpProfile {
 }
 
 /** The NDP badge shown on a calc-sheet step that uses this profile value. */
-export function ndpBadge(p: NdpProfile, key: string, symbol: string, value: string): { symbol: string; value: string; source: string } {
+export function ndpBadge(p: NdpProfile, key: string, symbol: string, value: string): { symbol: string; value: string; source: string; verified: boolean } {
   const ref = p.sources[key];
   if (!ref) throw new Error(`No source recorded for NDP "${key}"`);
-  return { symbol, value, source: refText(ref) };
+  return { symbol, value, source: refText(ref), verified: ref.verified };
 }
 
 export function listProfiles(): { id: NaId; label: string; available: boolean }[] {

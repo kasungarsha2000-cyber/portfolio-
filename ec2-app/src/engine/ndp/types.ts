@@ -16,6 +16,9 @@ export type SpanDepthSystem = 'simply-supported' | 'end-span' | 'interior-span' 
 /** [multiplier of h, cap in mm] */
 export type SpacingRule = [number, number];
 
+/** Where an NDP comes from, and whether its value has been checked against that document's page image. */
+export type NdpSource = Ref & { verified: boolean };
+
 export interface NdpProfile {
   id: NaId;
   label: string;
@@ -56,5 +59,5 @@ export interface NdpProfile {
   smax: { mainGeneral: SpacingRule; secondaryGeneral: SpacingRule; mainPeak: SpacingRule; secondaryPeak: SpacingRule };
   clearSpacing: { k1: number; k2: number };
   /** One reference per NDP field, used by the NDP badges in the calc sheet. */
-  sources: Record<string, Ref>;
+  sources: Record<string, NdpSource>;
 }

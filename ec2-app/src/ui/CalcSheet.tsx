@@ -16,7 +16,7 @@ function StepRow({ s }: { s: Step }) {
         {s.latexSymbolic && <Equation tex={s.latexSymbolic} display />}
         {s.latexSubstituted && <Equation tex={s.latexSubstituted} display />}
         {s.ndp && (
-          <p className="ec2-ndp" data-testid="ndp-badge">
+          <p className="ec2-ndp" data-testid="ndp-badge" title={s.ndp.verified ? 'Value checked against the source document' : 'Value not yet checked against the source document'}>
             NDP — {s.ndp.source}: <Equation tex={s.ndp.symbol} /> = {s.ndp.value}
           </p>
         )}

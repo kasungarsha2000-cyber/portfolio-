@@ -1,4 +1,4 @@
-import { getProfile, listProfiles, ProfileUnavailableError } from './index';
+import { getProfile, ndpBadge, listProfiles, ProfileUnavailableError } from './index';
 
 const sl = getProfile('sri-lanka');
 const rec = getProfile('recommended');
@@ -74,5 +74,11 @@ describe('NA profiles', () => {
         expect(p.sources[k], `${p.id}.${k}`).toBeDefined();
     expect(sl.sources.alphaCC.doc).toBe('NA-SL-EN1992-1-1');
     expect(rec.sources.alphaCC.doc).toBe('EN1992-1-1');
+  });
+
+  test('every NDP source carries a verified flag (spec §6), and the badge passes it on', () => {
+    for (const prof of [getProfile('sri-lanka'), getProfile('recommended'), getProfile('india')])
+      for (const [key, src] of Object.entries(prof.sources)) expect(src.verified, `${prof.id}.${key}`).toBe(true);
+    expect(ndpBadge(getProfile('sri-lanka'), 'alphaCC', '\\alpha_{cc}', '0.85').verified).toBe(true);
   });
 });

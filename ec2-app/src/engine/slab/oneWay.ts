@@ -18,7 +18,7 @@ import type { NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, DocId, Quantity, Step, StepGroup } from '../report/types';
-import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, validateCommon, verdict, supportLetter, type BarChoice } from './common';
+import { allOf, barsStep, chooseBars, crackAccept, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, supportLetter, validateCommon, verdict, type BarChoice } from './common';
 import type { OneWaySlabInput, SectionDesign, SlabResult, TopBarLayout } from './types';
 
 const q = (symbol: string, value: number, unit: string, digits = 2) => ({ symbol, value, unit, digits });
@@ -152,25 +152,16 @@ function run(input: OneWaySlabInput): SlabResult {
   const qpSt = qp ? qp.x.length / n - 1 : 0;
   const MqpSpan = [...Array(n).keys()].map((k) => (qp ? Math.max(0, ...qp.M.slice(k * (qpSt + 1), k * (qpSt + 1) + qpSt + 1)) : 0));
   const MqpSupport = (s: number) => (qp ? Math.max(0, -qp.M[Math.min(s * (qpSt + 1), qp.M.length - 1)]) : 0);
-  const crackOk = (Mqp: number) => (cand: BarChoice) => {
-    if (!crackCreep || Mqp <= 0) return true;
-    const ss = crackedSteelStress({ M: Mqp, As: cand.AsProv, b: 1000, d: cand.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
-    return crackControl({ h, d: cand.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: cand.dia, spacing: cand.spacing, AsProv: cand.AsProv, exposure: input.exposure }, p).value.ok;
-  };
+  const crackOk = (Mqp: number) => crackAccept({ h, c, p, fyk: input.fyk, exposure: input.exposure, phi: crackCreep ? crackCreep.value.phi : null, Mqp });
 
   // ---------- bottom (sagging) reinforcement: one uniform layer ----------
   const Mbot = env.spanSagging.map((g) => Math.max(g.M, 0));
   const MbotMax = Math.max(...Mbot);
   const deflectionSpans = [...Array(n).keys()].filter((i) => !isCant(i) && Mbot[i] > 0);
-  const deflectionOk = (cand: BarChoice) =>
-    deflectionSpans.every((i) => {
-      const f = designFlexure({ MEd: Mbot[i], b: 1000, d: cand.d, fcd, fyd, c, delta: 1 }, p).value;
-      if (!f.ok) return false;
-      return spanDepthCheck({ system: systemFor(i), leff: leff[i], d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
-    });
-  const bottomPick = chooseBars({ ...choose, MEd: MbotMax, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflectionSpans.length ? deflectionOk(cand) : true) && crackOk(Math.max(0, ...MqpSpan))(cand) });
+  const deflectionOk = allOf(...deflectionSpans.map((i) => spanDepthAccept({ system: systemFor(i), leff: leff[i], M: Mbot[i], fcd, fyd, c, p, fyk: input.fyk, brittlePartitions: input.brittlePartitions, label: n > 1 ? `, span ${i + 1}` : '' })));
+  const bottomPick = chooseBars({ ...choose, MEd: MbotMax, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: allOf(deflectionOk, crackOk(Math.max(0, ...MqpSpan))) });
   const bottom = bottomPick.best;
-  if (!bottom) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+  if (!bottom) return failResult(input, noBarsMessage(bottomPick), groups, warnings);
 
   // ---------- top (hogging) reinforcement per support ----------
   interface TopDesign { s: number; M: number; choice: BarChoice; tried: BarChoice[]; partial: boolean; delta: number }
@@ -192,15 +183,10 @@ function run(input: OneWaySlabInput): SlabResult {
     const cantRoot = (s > 0 && isCant(s - 1)) || (s < n && isCant(s));
     const cantSpan = s > 0 && isCant(s - 1) ? s - 1 : s;
     const crackTop = crackOk(partial ? 0 : MqpSupport(s));
-    const cantAccept = cantRoot
-      ? (cand: BarChoice) => {
-          const f = designFlexure({ MEd: M, b: 1000, d: cand.d, fcd, fyd, c, delta }, p).value;
-          return f.ok && spanDepthCheck({ system: 'cantilever', leff: leff[cantSpan], d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
-        }
-      : undefined;
-    const accept = (cand: BarChoice) => (cantAccept ? cantAccept(cand) : true) && crackTop(cand);
+    const cantAccept = cantRoot ? spanDepthAccept({ system: 'cantilever', leff: leff[cantSpan], M, fcd, fyd, c, p, fyk: input.fyk, brittlePartitions: input.brittlePartitions, delta, label: ' (cantilever)' }) : null;
+    const accept = allOf(cantAccept, crackTop);
     const pick = chooseBars({ ...choose, MEd: M, delta, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept });
-    if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    if (!pick.best) return failResult(input, noBarsMessage(pick), groups, warnings);
     tops.push({ s, M, choice: pick.best, tried: pick.tried, partial, delta });
   }
 
@@ -211,7 +197,7 @@ function run(input: OneWaySlabInput): SlabResult {
   let reversal: { M: number; choice: BarChoice; tried: BarChoice[] } | null = null;
   if (Mrev > tolM) {
     const pick = chooseBars({ ...choose, MEd: Mrev, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
-    if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    if (!pick.best) return failResult(input, noBarsMessage(pick), groups, warnings);
     reversal = { M: Mrev, choice: pick.best, tried: pick.tried };
   }
 

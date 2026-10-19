@@ -30,7 +30,8 @@ export interface Step {
   result?: Quantity;
   status?: Status;
   /** Set when the value used is a Nationally Determined Parameter. */
-  ndp?: { symbol: string; value: string; source: string };
+  /** a Nationally Determined Parameter used by this step; `verified` = checked against the source page */
+  ndp?: { symbol: string; value: string; source: string; verified?: boolean };
   note?: string;
 }
 

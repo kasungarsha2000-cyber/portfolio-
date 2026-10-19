@@ -16,7 +16,7 @@ import type { SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, Quantity, Step, StepGroup } from '../report/types';
-import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, validateCommon, verdict, type BarChoice } from './common';
+import { allOf, barsStep, chooseBars, crackAccept, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, validateCommon, verdict, type BarChoice } from './common';
 import { docsFor, profileLabel } from './oneWay';
 import type { PanelEdge, SectionDesign, SlabResult, TwoWaySlabInput } from './types';
 
@@ -101,7 +101,7 @@ function run(original: TwoWaySlabInput): SlabResult {
     step({
       id: 'stiffness', title: 'Plate flexural rigidity (uncracked)', refs: [{ doc: 'EN1992-1-1', clause: '3.1.3(4)' }],
       latexSymbolic: 'D = \\dfrac{E_{cm} h^3}{12(1 - \\nu^2)}', latexSubstituted: `D = \\dfrac{${texNum(c.Ecm, 0)} \\times ${h}^3}{12(1 - 0.2^2)}`,
-      result: q('D', D / 1e9, 'kNm²/m · 10⁻³', 2), status: 'info',
+      result: q('D', D / 1e9, 'MNm²/m', 2), status: 'info',
     }),
     step({
       id: 'plate-moments', title: `Design moments for w_d = ${fmt(wdMax, 3)} kN/m²`, refs: [{ doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
@@ -131,10 +131,8 @@ function run(original: TwoWaySlabInput): SlabResult {
         : supported.length === 1 && edges[supported[0]] === 'continuous'
           ? { kind: 'cantilever', edge: supported[0], leff: supported[0] === 'left' || supported[0] === 'right' ? lx : ly }
           : { kind: 'none' };
-  const spanDepthOk = (system: SpanDepthSystem, leff: number, M: number) => (cand: BarChoice) => {
-    const f = designFlexure({ MEd: M, b: 1000, d: cand.d, fcd, fyd, c, delta: 1 }, p).value;
-    return f.ok && spanDepthCheck({ system, leff, d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
-  };
+  const spanDepthOk = (system: SpanDepthSystem, leff: number, M: number, label = '') =>
+    spanDepthAccept({ system, leff, M, fcd, fyd, c, p, fyk: input.fyk, brittlePartitions: input.brittlePartitions, label });
 
   // ---------- bottom bars, short span (outer layer) ----------
   const MxSpan = S.mxSpan * 1000;
@@ -146,18 +144,14 @@ function run(original: TwoWaySlabInput): SlabResult {
   // crack control (7.3.3) is a bar-selection criterion when h > 200; quasi-permanent moments scale with the load
   const crackCreep = h > 200 ? creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 }) : null;
   const kqp = loads.sls.quasiPermanent / wdMax;
-  const crackOk = (Mqp: number) => (cand: BarChoice) => {
-    if (!crackCreep || Mqp <= 0) return true;
-    const ss = crackedSteelStress({ M: Mqp, As: cand.AsProv, b: 1000, d: cand.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
-    return crackControl({ h, d: cand.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: cand.dia, spacing: cand.spacing, AsProv: cand.AsProv, exposure: input.exposure }, p).value.ok;
-  };
+  const crackOk = (Mqp: number) => crackAccept({ h, c, p, fyk: input.fyk, exposure: input.exposure, phi: crackCreep ? crackCreep.value.phi : null, Mqp });
   const deflX = (deflMode.kind === 'two-way' || deflMode.kind === 'x') && MxSpan > 0 ? spanDepthOk(deflMode.system, lx, MxSpan) : null;
   const deflY = deflMode.kind === 'y' && MySpan > 0 ? spanDepthOk(deflMode.system, ly, MySpan) : null;
-  const bx = chooseBars({ ...choose, MEd: MxBot, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflX ? deflX(cand) : true) && crackOk(MxSpan * kqp)(cand) });
-  if (!bx.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+  const bx = chooseBars({ ...choose, MEd: MxBot, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: allOf(deflX, crackOk(MxSpan * kqp)) });
+  if (!bx.best) return failResult(input, noBarsMessage(bx), groups, warnings);
   const X = bx.best;
-  const by = chooseBars({ ...choose, MEd: MyBot, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflY ? deflY(cand) : true) && crackOk(MySpan * kqp)(cand) });
-  if (!by.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+  const by = chooseBars({ ...choose, MEd: MyBot, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: allOf(deflY, crackOk(MySpan * kqp)) });
+  if (!by.best) return failResult(input, noBarsMessage(by), groups, warnings);
   const Y = by.best;
 
   const sections: SectionDesign[] = [];
@@ -186,9 +180,9 @@ function run(original: TwoWaySlabInput): SlabResult {
     if (edges[e] !== 'continuous') continue;
     const M = Math.max(0, -edgeMoment[e]) * 1000;
     if (M <= 0) continue;
-    const cantilever = deflMode.kind === 'cantilever' && deflMode.edge === e ? spanDepthOk('cantilever', deflMode.leff, M) : null;
-    const pick = chooseBars({ ...choose, MEd: M, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept: (cand) => (cantilever ? cantilever(cand) : true) && crackOk(M * kqp)(cand) });
-    if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    const cantilever = deflMode.kind === 'cantilever' && deflMode.edge === e ? spanDepthOk('cantilever', deflMode.leff, M, ' (cantilever)') : null;
+    const pick = chooseBars({ ...choose, MEd: M, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept: allOf(cantilever, crackOk(M * kqp)) });
+    if (!pick.best) return failResult(input, noBarsMessage(pick), groups, warnings);
     const T = pick.best;
     const AsReq = flexGroup(`bending-edge-${e}`, `Bending — ${e} edge (top bars)`, M, T, pick.tried, `Top bars along the ${e} edge provided`);
     sections.push({ name: `Edge ${e}`, face: 'top', MEd: M, d: T.d, dia: T.dia, spacing: T.spacing, AsReq, AsProv: T.AsProv, secondary: noSec });
@@ -202,10 +196,10 @@ function run(original: TwoWaySlabInput): SlabResult {
     const Mtx = fRev * MxSpan;
     const Mty = fRev * MySpan;
     const tx = chooseBars({ ...choose, MEd: Mtx, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
-    if (!tx.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    if (!tx.best) return failResult(input, noBarsMessage(tx), groups, warnings);
     const TX = tx.best;
     const ty = chooseBars({ ...choose, MEd: Mty, delta: 1, dFor: (dia) => TX.d - TX.dia / 2 - dia / 2, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
-    if (!ty.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    if (!ty.best) return failResult(input, noBarsMessage(ty), groups, warnings);
     const TY = ty.best;
     groups.push({
       id: 'reversal', title: 'Load reversal under wind uplift', steps: [step({
