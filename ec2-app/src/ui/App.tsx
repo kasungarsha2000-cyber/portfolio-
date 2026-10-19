@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { groupFigures } from '../render/figures';
 import { Rich } from './Rich';
 import { CalcSheet } from './CalcSheet';
 import { MemberSelector } from './MemberSelector';
@@ -15,6 +16,7 @@ export function App() {
   const { form, setForm, result, notice } = useSlabDesign();
   const inputError = result.status === 'fail' && result.checks.length === 0;
   const viewerRef = useRef<Viewer3DHandle>(null);
+  const figures = useMemo(() => groupFigures(result), [result]);
 
   return (
     <div className="ec2-shell">
@@ -45,7 +47,7 @@ export function App() {
             <h2 id="ec2-sheet-title">Calculation sheet</h2>
             <p>{KIND_LABELS[form.kind]} slab, {result.profileLabel}. Open a section to see each step: the expression, the numbers put in, and the clause it comes from.</p>
           </div>
-          <CalcSheet groups={result.groups} />
+          <CalcSheet groups={result.groups} figures={figures} />
         </section>
       )}
       <References docs={result.docs} />

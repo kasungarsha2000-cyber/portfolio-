@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { groupFigures } from '../render/figures';
 import { texToSvg } from '../render/tex';
 import { EXAMPLES } from '../engine/slab/examples';
 import { designOneWaySlab } from '../engine/slab/oneWay';
@@ -76,6 +77,18 @@ describe('clause popups', () => {
     render(<CalcSheet groups={result.groups} openAll />);
     fireEvent.click(screen.getAllByText('NA to SLS EN 1992-1-1 §3.1.6(1)P, Table NA.1')[0].closest('button')!);
     expect(screen.getByRole('dialog').textContent).toContain('0.85');
+  });
+});
+
+describe('diagrams inside the calc sheet', () => {
+  test('the shear group opens with the shear force diagram marking the design shear', () => {
+    const { container } = render(<CalcSheet groups={result.groups} figures={groupFigures(result)} openAll />);
+    const shear = container.querySelector('[data-group="shear"]')!;
+    const fig = shear.querySelector('.ec2-group-figure')!;
+    expect(fig.textContent).toContain('Shear force diagram');
+    expect(fig.innerHTML).toContain('Design value: 20.77 kN/m');
+    // the figure comes before the first step
+    expect(fig.compareDocumentPosition(shear.querySelector('.ec2-step')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

@@ -2,7 +2,7 @@
 import type { Envelope } from '../../engine/analysis/arrangements';
 import type { PlateResult } from '../../engine/analysis/plate';
 import { fmt } from '../../engine/report/format';
-import { c, GREEN, GREY, INK, LIGHT, svgOpen, text } from './util';
+import { c, GREEN, GREEN_INK, GREY, INK, LIGHT, svgOpen, text } from './util';
 
 const L = 64;
 const R = 24;
@@ -51,7 +51,7 @@ function valueLabel(f: Frame, x: number, v: number, s: string, above: boolean, s
   return `<circle cx="${c(f.x(x))}" cy="${c(f.y(v))}" r="3" fill="${INK}"/>` + text(px, py, s, { anchor, size: 12, weight: 600 });
 }
 
-export function diagramSvg(env: Envelope, kind: 'M' | 'V', opts: { width: number; height: number }): string {
+export function diagramSvg(env: Envelope, kind: 'M' | 'V', opts: { width: number; height: number; highlight?: { x: number; text: string } }): string {
   const { width, height } = opts;
   const xs = env.x;
   const supportX = env.cases[0].result.supportX;
@@ -61,8 +61,8 @@ export function diagramSvg(env: Envelope, kind: 'M' | 'V', opts: { width: number
   const key = kind;
   const hi = kind === 'M' ? env.Mmax : env.Vmax;
   const lo = kind === 'M' ? env.Mmin : env.Vmin;
-  const yBeam = height - 34;
-  const f = frame(xs, [hi, lo, ...env.cases.map((k) => k.result[key])], { left: L, right: width - R, top: T, bottom: yBeam - 22 }, kind === 'M');
+  const yBeam = height - 64;
+  const f = frame(xs, [hi, lo, ...env.cases.map((k) => k.result[key])], { left: L, right: width - R, top: T + (opts.highlight ? 18 : 0), bottom: yBeam - 22 }, kind === 'M');
   const unit = kind === 'M' ? 'kNm/m' : 'kN/m';
   const out: string[] = [svgOpen(width, height, kind === 'M' ? 'Bending moment diagram, all load cases and envelope' : 'Shear force diagram, all load cases and envelope')];
 
@@ -101,6 +101,52 @@ export function diagramSvg(env: Envelope, kind: 'M' | 'V', opts: { width: number
     out.push(`<path d="M ${c(px)} ${c(yBeam + 2)} L ${c(px - 7)} ${c(yBeam + 14)} L ${c(px + 7)} ${c(yBeam + 14)} Z" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`);
     out.push(text(px, yBeam + 29, String.fromCharCode(65 + s), { anchor: 'middle', size: 12, fill: GREY, weight: 600 }));
   });
+
+  // span dimensions (effective spans between the analysis support lines)
+  const yDim = yBeam + 42;
+  out.push(`<line x1="${c(f.x(supportX[0]))}" y1="${c(yDim)}" x2="${c(f.x(supportX[n]))}" y2="${c(yDim)}" stroke="${GREY}" stroke-width="1"/>`);
+  supportX.forEach((sx) => out.push(`<line x1="${c(f.x(sx))}" y1="${c(yDim - 5)}" x2="${c(f.x(sx))}" y2="${c(yDim + 5)}" stroke="${GREY}" stroke-width="1"/>`));
+  for (let i = 0; i < n; i++)
+    out.push(text((f.x(supportX[i]) + f.x(supportX[i + 1])) / 2, yDim + 16, `Span ${i + 1}: ${fmt((supportX[i + 1] - supportX[i]) / 1000, 2)} m`, { anchor: 'middle', size: 11.5, fill: GREY }));
+
+  if (opts.highlight) out.push(highlightMark(f, opts.highlight, T, yBeam));
+  out.push('</svg>');
+  return out.join('');
+}
+
+/** A dashed line and a label marking the value a calculation uses. */
+function highlightMark(f: Frame, h: { x: number; text: string }, top: number, bottom: number): string {
+  const px = f.x(h.x);
+  const w = 7 * h.text.length + 16;
+  const lx = Math.min(Math.max(px - w / 2, f.left), f.right - w);
+  return [
+    `<line x1="${c(px)}" y1="${c(top + 18)}" x2="${c(px)}" y2="${c(bottom)}" stroke="${GREEN_INK}" stroke-width="1.5" stroke-dasharray="5 4"/>`,
+    `<rect x="${c(lx)}" y="${c(top - 2)}" width="${c(w)}" height="20" rx="4" fill="#f0fdf4" stroke="${GREEN_INK}" stroke-width="1"/>`,
+    text(lx + w / 2, top + 12, h.text, { anchor: 'middle', size: 12, fill: GREEN_INK, weight: 700 }),
+  ].join('');
+}
+
+/** Line reaction along one supported edge of a panel (the shear the slab passes to that support), with its 1 m average. */
+export function edgeReactionSvg(plate: PlateResult, edge: 'left' | 'right' | 'bottom' | 'top', opts: { width: number; height: number; averaged?: number }): string {
+  const { width, height } = opts;
+  const e = plate.edgeReaction[edge];
+  const vals = e.v.map((v) => v * 1000); // N/mm → N per m
+  const pos = e.pos;
+  const avg = (opts.averaged ?? plate.summary.design.edgeShear[edge]) * 1000;
+  const len = edge === 'left' || edge === 'right' ? plate.y[plate.y.length - 1] : plate.x[plate.x.length - 1];
+  const yBase = height - 40;
+  const f = frame([0, ...pos, len], [vals, [avg]], { left: L, right: width - R, top: T + 18, bottom: yBase - 10 }, false);
+  const out: string[] = [svgOpen(width, height, `Support reaction along the ${edge} edge`)];
+  out.push(text(8, T - 8, `Reaction along the ${edge} edge (kN/m)`, { size: 12, fill: GREY }));
+  out.push(`<line x1="${c(f.left)}" y1="${c(f.y(0))}" x2="${c(f.right)}" y2="${c(f.y(0))}" stroke="${INK}" stroke-width="1"/>`);
+  out.push(polyline(f, pos, vals, INK, 2));
+  out.push(`<line x1="${c(f.left)}" y1="${c(f.y(avg))}" x2="${c(f.right)}" y2="${c(f.y(avg))}" stroke="${GREEN_INK}" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+  out.push(text(f.right, f.y(avg) - 6, `V_Ed = ${fmt(avg / 1e3, 2)} kN/m (largest value averaged over 1 m)`, { anchor: 'end', size: 12, fill: GREEN_INK, weight: 700 }));
+  let iMax = 0;
+  vals.forEach((v, i) => { if (v > vals[iMax]) iMax = i; });
+  out.push(valueLabel(f, pos[iMax], vals[iMax], `peak ${fmt(vals[iMax] / 1e3, 2)} kN/m`, false));
+  out.push(`<line x1="${c(f.left)}" y1="${c(yBase)}" x2="${c(f.right)}" y2="${c(yBase)}" stroke="${INK}" stroke-width="3"/>`);
+  out.push(text(f.left, yBase + 18, '0', { size: 11, fill: GREY, anchor: 'middle' }), text(f.right, yBase + 18, `${fmt(len / 1000, 2)} m`, { size: 11, fill: GREY, anchor: 'middle' }));
   out.push('</svg>');
   return out.join('');
 }

@@ -9,6 +9,7 @@ import type { Quantity, Status, Step, StepGroup } from '../engine/report/types';
 import type { OneWaySlabInput, SlabResult, TwoWaySlabInput } from '../engine/slab/types';
 import { diagramSvg, plateStripSvg } from '../render/svg/diagrams';
 import { sectionSvg } from '../render/svg/section';
+import { groupFigures, type GroupFigure } from '../render/figures';
 import { richParts } from '../render/richText';
 import { solvedLines } from '../render/solved';
 import { utilisationSvg } from '../render/svg/utilisation';
@@ -52,6 +53,21 @@ function eq(tex: (s: string, d: boolean) => string, s: string, display: boolean,
   if (w > maxWidth) { h *= maxWidth / w; w = maxWidth; }
   return { svg, width: Math.max(w, 1), height: Math.max(h, 1), margin: display ? [0, 2, 0, 2] : [0, 0, 0, 0], ...(display ? { alignment: 'center' } : {}) } as Content;
 }
+
+/** A diagram across the full width of a group's table, before its steps. */
+const figureRow = (f: GroupFigure): Content[] => [
+  {
+    colSpan: 3,
+    unbreakable: true,
+    stack: [
+      { text: f.title, bold: true, fontSize: 9.5, margin: [0, 2, 0, 3] },
+      { svg: f.svg, width: 440, alignment: 'center' },
+      { text: f.caption, fontSize: 7.5, color: GREY, margin: [0, 3, 0, 2] },
+    ],
+  } as Content,
+  {} as Content,
+  {} as Content,
+];
 
 /** A heading kept on the same page as its drawing. */
 const figure = (title: string, body: Content): Content => ({ stack: [{ text: title, style: 'h3' }, body], unbreakable: true });
@@ -124,13 +140,13 @@ function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
   ];
 }
 
-function groupBlock(g: StepGroup, index: number, tex: PdfAssets['tex']): Content[] {
+function groupBlock(g: StepGroup, index: number, tex: PdfAssets['tex'], figures: GroupFigure[] = []): Content[] {
   const head = ['Ref.', 'Calculation', 'Output'].map((t, k) => ({ text: t, bold: true, fontSize: 8, color: GREY, alignment: k === 2 ? 'right' : 'left' }));
   // the group title is a header row: it repeats on continued pages and is never left alone at a page foot
   const title = [{ text: [{ text: `${index + 1}. ` }, ...rich(g.title)], style: 'h2', colSpan: 3, border: [false, false, false, false], margin: [0, 12, 0, 2] }, {}, {}];
   return [
     {
-      table: { widths: [COL.ref, '*', COL.out], headerRows: 2, keepWithHeaderRows: 1, dontBreakRows: true, body: [title, head, ...g.steps.map((s) => stepRow(s, tex))] },
+      table: { widths: [COL.ref, '*', COL.out], headerRows: 2, keepWithHeaderRows: 1, dontBreakRows: true, body: [title, head, ...figures.map(figureRow), ...g.steps.map((s) => stepRow(s, tex))] },
       layout: {
         hLineWidth: (i: number) => (i <= 1 ? 0 : i === 2 ? 0.8 : 0.5),
         vLineWidth: (i: number, node: ContentTable) => (i === 0 || i === node.table.widths!.length ? 0 : 0.5),
@@ -190,7 +206,8 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
 
   // calculation
   content.push({ text: 'Calculation', style: 'h1', pageBreak: 'before' });
-  r.groups.forEach((g, i) => content.push(...groupBlock(g, i, tex)));
+  const figs = groupFigures(r);
+  r.groups.forEach((g, i) => content.push(...groupBlock(g, i, tex, figs[g.id])));
 
   // drawings
   content.push({ text: 'Drawings', style: 'h1', pageBreak: 'before' });

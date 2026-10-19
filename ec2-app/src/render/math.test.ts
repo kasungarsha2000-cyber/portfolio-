@@ -42,6 +42,10 @@ describe('solvedLines: every calculation ends in its value', () => {
     const l = solvedLines({ latexSubstituted: 'w_d = 1.35 \\times 5.875 + 1.5 \\times 2 = 10.931\\ \\text{kN/m}^2', result: { symbol: 'w_d', value: 10.93125, unit: 'kN/m²', digits: 3 } });
     expect(l.substituted).toBe('w_d = 1.35 \\times 5.875 + 1.5 \\times 2 = 10.931\\ \\text{kN/m}^2');
   });
+  test('a line whose last part is still working (1 × 2.028/1.5) is completed', () => {
+    const l = solvedLines({ latexSubstituted: 'f_{ctd} = 1 \\times 2.028/1.5', result: { symbol: 'f_{ctd}', value: 1.352, unit: 'MPa', digits: 3 } });
+    expect(l.substituted).toBe('f_{ctd} = 1 \\times 2.028/1.5 = 1.352\\ \\mathrm{MPa}');
+  });
   test('a looked-up value with no working is shown as symbol = value', () => {
     expect(solvedLines({ result: { symbol: 'f_{ck}', value: 30, unit: 'MPa', digits: 0 } }).substituted).toBe('f_{ck} = 30\\ \\mathrm{MPa}');
   });

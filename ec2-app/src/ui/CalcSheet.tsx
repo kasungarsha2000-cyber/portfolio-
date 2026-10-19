@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { refText } from '../engine/report/docs';
 import type { Ref, Step, StepGroup } from '../engine/report/types';
+import type { GroupFigure } from '../render/figures';
 import { solvedLines } from '../render/solved';
 import { ClauseDialog } from './ClauseDialog';
 import { Equation } from './Equation';
@@ -44,7 +45,7 @@ function StepRow({ s, onRef }: { s: Step; onRef: (r: Ref) => void }) {
   );
 }
 
-function Group({ g, index, open: initiallyOpen, onRef }: { g: StepGroup; index: number; open: boolean; onRef: (r: Ref) => void }) {
+function Group({ g, index, open: initiallyOpen, onRef, figures }: { g: StepGroup; index: number; open: boolean; onRef: (r: Ref) => void; figures?: GroupFigure[] }) {
   const [open, setOpen] = useState(initiallyOpen);
   const fails = g.steps.filter((s) => s.status === 'fail').length;
   const warns = g.steps.filter((s) => s.status === 'warn').length;
@@ -58,6 +59,18 @@ function Group({ g, index, open: initiallyOpen, onRef }: { g: StepGroup; index: 
           <span className="ec2-group-sum">{summary}</span>
         </button>
       </h3>
+      {open && figures && figures.length > 0 && (
+        <div className="ec2-group-figures">
+          {figures.map((f) => (
+            <figure key={f.title} className="ec2-group-figure">
+              <figcaption className="ec2-group-figure-title">{f.title}</figcaption>
+              {/* engine-built SVG: numbers and engine labels only, escaped */}
+              <div className="ec2-figure-svg" dangerouslySetInnerHTML={{ __html: f.svg }} />
+              <p className="ec2-hint">{f.caption}</p>
+            </figure>
+          ))}
+        </div>
+      )}
       {open && (
         <ol className="ec2-steps">
           {g.steps.map((s) => <StepRow key={s.id} s={s} onRef={onRef} />)}
@@ -67,7 +80,7 @@ function Group({ g, index, open: initiallyOpen, onRef }: { g: StepGroup; index: 
   );
 }
 
-export function CalcSheet({ groups, openAll = false }: { groups: StepGroup[]; openAll?: boolean }) {
+export function CalcSheet({ groups, openAll = false, figures }: { groups: StepGroup[]; openAll?: boolean; figures?: Record<string, GroupFigure[]> }) {
   const [target, setTarget] = useState<Ref | null>(null);
   const close = useCallback(() => setTarget(null), []);
   return (
@@ -77,7 +90,7 @@ export function CalcSheet({ groups, openAll = false }: { groups: StepGroup[]; op
         <span>Calculation</span>
         <span>Output</span>
       </div>
-      {groups.map((g, i) => <Group key={g.id} g={g} index={i} open={openAll} onRef={setTarget} />)}
+      {groups.map((g, i) => <Group key={g.id} g={g} index={i} open={openAll} onRef={setTarget} figures={figures?.[g.id]} />)}
       <ClauseDialog target={target} onClose={close} />
     </div>
   );

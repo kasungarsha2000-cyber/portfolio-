@@ -2,7 +2,7 @@
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../../engine/slab/examples';
 import { designOneWaySlab } from '../../engine/slab/oneWay';
 import { designTwoWaySlab } from '../../engine/slab/twoWay';
-import { diagramSvg, plateStripSvg } from './diagrams';
+import { diagramSvg, edgeReactionSvg, plateStripSvg } from './diagrams';
 import { sectionSvg } from './section';
 import { utilisationSvg } from './utilisation';
 
@@ -80,3 +80,21 @@ describe('utilisationSvg', () => {
     expect(svg).toContain(`${(single.checks[0].utilisation * 100).toFixed(1)} %`);
   });
 });
+
+describe('annotations', () => {
+  test('a highlighted value is marked and every span is dimensioned', () => {
+    const svg = diagramSvg(continuous.envelope!, 'M', { width: 640, height: 340, highlight: { x: 2000, text: 'Design value: 14.78 kNm/m' } });
+    expect(svg).toContain('Design value: 14.78 kNm/m');
+    expect(svg).toContain('stroke-dasharray');
+    expect(svg).toContain('Span 1: ');
+    expect(svg).toContain('Span 3: ');
+    expect(isXml(svg)).toBe(true);
+  });
+
+  test('the edge reaction of a panel is drawn with its 1 m average marked', () => {
+    const svg = edgeReactionSvg(twoWay.plate!, 'left', { width: 640, height: 260 });
+    expect(svg).toContain('averaged over 1 m');
+    expect(isXml(svg)).toBe(true);
+  });
+});
+

@@ -54,6 +54,8 @@ export interface PlateResult {
   };
   /** sum of all vertical support reactions, N (equals q·lx·ly) */
   reactions: { total: number };
+  /** line reaction along each edge (per unit length, corner nodes excluded): positions along the edge and values */
+  edgeReaction: Record<'left' | 'right' | 'bottom' | 'top', { pos: number[]; v: number[] }>;
 }
 
 // monomials and their derivatives in normalised element coordinates (ξ, η) ∈ [0, 1]²
@@ -339,5 +341,12 @@ export function analysePlate(m: PlateModel): PlateResult {
     return Math.max(0, ...nodes.map((nd) => Math.abs(react[nd]) / trib));
   }
   const total = react.reduce((s, v) => s + v, 0);
-  return { x: xs, y: ys, w, mx, my, mxy, summary, reactions: { total } };
+  const line = (nodes: number[], pos: number[], trib: number) => ({ pos, v: nodes.map((nd) => Math.abs(react[nd]) / trib) });
+  const edgeReaction = {
+    left: line(inner(ny).map((k) => node(0, k)), inner(ny).map((k) => ys[k]), hy),
+    right: line(inner(ny).map((k) => node(nx, k)), inner(ny).map((k) => ys[k]), hy),
+    bottom: line(inner(nx).map((k) => node(k, 0)), inner(nx).map((k) => xs[k]), hx),
+    top: line(inner(nx).map((k) => node(k, ny)), inner(nx).map((k) => xs[k]), hx),
+  };
+  return { x: xs, y: ys, w, mx, my, mxy, summary, reactions: { total }, edgeReaction };
 }

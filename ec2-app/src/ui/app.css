@@ -1034,6 +1034,29 @@ tr.is-fail .ec2-util-bar {
     font-style: italic;
 }
 
+.ec2-group-figures {
+    display: grid;
+    gap: 18px;
+    padding: 16px 18px 18px;
+    border-top: 1px solid var(--ec2-border);
+    background: var(--ec2-bg);
+}
+
+.ec2-group-figure {
+    margin: 0;
+}
+
+.ec2-group-figure-title {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ec2-group-figure .ec2-figure-svg svg {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
 /* ---------- clause references and pop-ups ---------- */
 .ec2-app .ec2-ref {
     display: block;

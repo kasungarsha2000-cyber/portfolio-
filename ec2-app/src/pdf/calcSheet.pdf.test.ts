@@ -101,5 +101,10 @@ describe('PDF calc sheet', () => {
     expect(json).toContain('{"text":"ck,cube","sub":true}');
     expect(json).toContain('"alignment":"center"');
   });
+
+  test('bending and shear groups open with their annotated diagrams', () => {
+    expect(json).toContain('Design value: 20.77 kN/m');
+    expect(json).toContain('Design value: 21.59 kNm/m');
+  });
 });
 

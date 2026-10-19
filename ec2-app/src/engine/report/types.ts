@@ -39,6 +39,8 @@ export interface StepGroup {
   id: string;
   title: string;
   steps: Step[];
+  /** where on the diagrams this group's design value comes from (x along the member in mm, or a panel edge) */
+  focus?: { x?: number; edge?: 'left' | 'right' | 'bottom' | 'top'; value: number; unit: string };
 }
 
 export interface Check {

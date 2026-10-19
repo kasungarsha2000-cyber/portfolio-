@@ -96,5 +96,12 @@ describe('design quantities (Wood–Armer moments, averaged shear)', () => {
     const s = analysePlate({ ...base(1, 1, ss), shearWidth: 0.2 });
     expect(s.summary.design.edgeShear.left).toBeGreaterThan(0.95 * s.summary.edgeShear.left);
   });
+
+  test('reactions along each edge are reported, summing to the load', () => {
+    const r = analysePlate(base(1, 1, ss));
+    const e = r.edgeReaction.left;
+    expect(e.pos.length).toBe(e.v.length);
+    expect(Math.max(...e.v)).toBeCloseTo(r.summary.edgeShear.left, 9);
+  });
 });
 

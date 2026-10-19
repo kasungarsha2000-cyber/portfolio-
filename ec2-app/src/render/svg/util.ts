@@ -1,3 +1,4 @@
+import { richParts } from '../richText';
 // Shared bits for the hand-built SVG drawings (screen and PDF use the same strings).
 export const FONT = "'Plus Jakarta Sans', Arial, sans-serif";
 export const INK = '#111111';
@@ -12,8 +13,19 @@ export const c = (v: number) => String(Math.round(v * 10) / 10);
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Text with engineering subscripts (M_Ed, c_nom) drawn as lowered, smaller tspans (dy works in browsers and in the PDF). */
+function body(s: string, size: number): string {
+  return richParts(s)
+    .map((p) => {
+      if (p.sub) return `<tspan dy="${c(size * 0.3)}" font-size="${c(size * 0.72)}">${esc(p.text)}</tspan><tspan dy="${c(-size * 0.3)}"> </tspan>`;
+      return p.italic ? `<tspan font-style="italic">${esc(p.text)}</tspan>` : esc(p.text);
+    })
+    .join('');
+}
+
 export function text(x: number, y: number, s: string, o: { size?: number; anchor?: 'start' | 'middle' | 'end'; fill?: string; weight?: number } = {}): string {
-  return `<text x="${c(x)}" y="${c(y)}" font-family="${FONT}" font-size="${o.size ?? 13}" text-anchor="${o.anchor ?? 'start'}" fill="${o.fill ?? INK}"${o.weight ? ` font-weight="${o.weight}"` : ''}>${esc(s)}</text>`;
+  const size = o.size ?? 13;
+  return `<text x="${c(x)}" y="${c(y)}" font-family="${FONT}" font-size="${size}" text-anchor="${o.anchor ?? 'start'}" fill="${o.fill ?? INK}"${o.weight ? ` font-weight="${o.weight}"` : ''}>${body(s, size)}</text>`;
 }
 
 export function svgOpen(w: number, h: number, label: string): string {

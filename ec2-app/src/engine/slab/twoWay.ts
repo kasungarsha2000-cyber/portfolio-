@@ -279,6 +279,7 @@ function run(original: TwoWaySlabInput): SlabResult {
   const gov = shearEdges.reduce((x, y) => (y.VEd / y.calc.value.VRdc > x.VEd / x.calc.value.VRdc ? y : x));
   groups.push({
     id: 'shear', title: 'Shear',
+    focus: { edge: gov.e, value: gov.VEd / 1000, unit: 'kN/m' },
     steps: [
       step({ id: 'VEd', title: `Largest support reaction along the ${gov.e} edge`, refs: [{ doc: 'EN1992-1-1', clause: '6.2.1(1)' }], result: q('V_{Ed}', gov.VEd / 1000, 'kN/m', 3), note: 'Line reaction from the plate analysis, averaged over a 1 m width along the edge (as for the 1 m design strip), at the support line (not reduced to the face).' }),
       ...gov.calc.steps,

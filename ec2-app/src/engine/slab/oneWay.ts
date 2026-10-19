@@ -196,6 +196,8 @@ function run(input: OneWaySlabInput): SlabResult {
   const tolM = 1e-6 * Math.max(1, ...env.cases.flatMap((cs) => cs.result.M.map(Math.abs)));
   const Mrev = Math.max(0, ...env.cases.filter((cs) => upliftIds.has(cs.caseId)).flatMap((cs) => cs.result.M.map((m) => -m)));
   let reversal: { M: number; choice: BarChoice; tried: BarChoice[] } | null = null;
+  let xRev = 0;
+  for (const cs of env.cases.filter((k) => upliftIds.has(k.caseId))) cs.result.M.forEach((m, k) => { if (-m >= Mrev - 1e-9) xRev = cs.result.x[k]; });
   if (Mrev > tolM) {
     const pick = chooseBars({ ...choose, MEd: Mrev, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
     if (!pick.best) return failResult(input, noBarsMessage(pick), groups, warnings);
@@ -226,6 +228,7 @@ function run(input: OneWaySlabInput): SlabResult {
     sections.push({ name: `Span ${i + 1}`, face: 'bottom', MEd: Mbot[i], d: bottom.d, dia: bottom.dia, spacing: bottom.spacing, AsReq, AsProv: bottom.AsProv, secondary: secBars });
     groups.push({
       id: `bending-span-${i + 1}`, title: `Bending — span ${i + 1} (bottom bars)`,
+      ...(Mbot[i] > 0 ? { focus: { x: env.spanSagging[i].x, value: Mbot[i] / 1e6, unit: 'kNm/m' } } : {}),
       steps: [...f.steps, barsStep('bars', 'Bottom bars provided', { ...bottom, AsReq: Math.max(AsReq, 0) }, bottomPick.tried, !manual)],
     });
   }
@@ -239,6 +242,7 @@ function run(input: OneWaySlabInput): SlabResult {
     sections.push({ name: `Support ${letter}`, face: 'top', MEd: t.M, d: t.choice.d, dia: t.choice.dia, spacing: t.choice.spacing, AsReq, AsProv: t.choice.AsProv, secondary: { dia: 0, spacing: 0, AsProv: 0 } });
     groups.push({
       id: `bending-support-${letter}`, title: `Bending — support ${letter} (top bars${t.partial ? ', partial fixity' : ''})`,
+      ...(t.partial ? {} : { focus: { x: supportX[t.s], value: -t.M / 1e6, unit: 'kNm/m' } }),
       steps: [...f.steps, barsStep('bars', 'Top bars provided', { ...t.choice, AsReq }, t.tried, !manual)],
     });
     groups[1].steps.push(...t.choice.coverSteps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} (top bars at ${letter}, H${t.choice.dia})` })));
@@ -253,6 +257,7 @@ function run(input: OneWaySlabInput): SlabResult {
     sections.push({ name: 'Top, full length (uplift)', face: 'top', MEd: rv.M, d: rv.choice.d, dia: rv.choice.dia, spacing: rv.choice.spacing, AsReq, AsProv: rv.choice.AsProv, secondary: { dia: 0, spacing: 0, AsProv: 0 }, reversal: true });
     groups.push({
       id: 'bending-top-reversal', title: 'Bending — top bars over the full length (load reversal)',
+      focus: { x: xRev, value: -rv.M / 1e6, unit: 'kNm/m' },
       steps: [
         step({
           id: 'reversal-moment', title: 'Hogging in the spans under wind uplift', refs: [{ doc: 'EN1990', clause: '6.4.3.2(3)' }], status: 'info',
@@ -309,6 +314,7 @@ function run(input: OneWaySlabInput): SlabResult {
   const gov = shearCalcs.reduce((a, b) => (b.fc.VEd / b.calc.value.VRdc > a.fc.VEd / a.calc.value.VRdc ? b : a));
   groups.push({
     id: 'shear', title: 'Shear',
+    focus: { x: gov.fc.x, value: gov.fc.VEd / 1000, unit: 'kN/m' },
     steps: [
       step({
         id: 'VEd', title: `Design shear at the ${gov.fc.side} face of support ${supportLetter(gov.fc.s)}`, refs: [{ doc: 'EN1992-1-1', clause: '6.2.1(1)' }],

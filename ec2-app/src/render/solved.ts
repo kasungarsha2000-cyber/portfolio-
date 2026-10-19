@@ -15,6 +15,9 @@ function endsWithValue(tex: string, value: number): boolean {
   const last = tex.split('=').pop()!.trim();
   const m = /^-?\d+(?:\.(\d+))?/.exec(last);
   if (!m) return false;
+  // the number must stand alone (optionally followed by its unit), not start more working such as "1 × 2.028/1.5"
+  const rest = last.slice(m[0].length).trim();
+  if (rest && !/^(\\[ ,;]|\\text\b|\\mathrm\b|\\%|[A-Za-z%‰])/.test(rest)) return false;
   const decimals = m[1]?.length ?? 0;
   return Math.abs(parseFloat(m[0]) - value) <= 0.5 * 10 ** -decimals + 1e-9;
 }
