@@ -204,6 +204,17 @@ function run(input: OneWaySlabInput): SlabResult {
     tops.push({ s, M, choice: pick.best, tried: pick.tried, partial, delta });
   }
 
+  // ---------- load reversal: wind uplift makes the spans hog, so a top layer runs the full length ----------
+  const upliftIds = new Set(loads.uls.filter((u) => u.wd < 0).map((u) => u.id));
+  const tolM = 1e-6 * Math.max(1, ...env.cases.flatMap((cs) => cs.result.M.map(Math.abs)));
+  const Mrev = Math.max(0, ...env.cases.filter((cs) => upliftIds.has(cs.caseId)).flatMap((cs) => cs.result.M.map((m) => -m)));
+  let reversal: { M: number; choice: BarChoice; tried: BarChoice[] } | null = null;
+  if (Mrev > tolM) {
+    const pick = chooseBars({ ...choose, MEd: Mrev, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
+    if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    reversal = { M: Mrev, choice: pick.best, tried: pick.tried };
+  }
+
   // ---------- secondary bars ----------
   const sec = secondarySteel(bottom.AsProv);
   const smaxSec = slabMaxSpacing(h, 'secondary', p);
@@ -245,6 +256,27 @@ function run(input: OneWaySlabInput): SlabResult {
     });
     groups[1].steps.push(...t.choice.coverSteps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} (top bars at ${letter}, H${t.choice.dia})` })));
     checks.push(makeCheck(`flexure-support-${letter}`, `Bending — support ${letter} (A_s,req / A_s,prov)`, q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', t.choice.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
+  }
+
+  if (reversal) {
+    const rv = reversal;
+    const f = designFlexure({ MEd: rv.M, b: 1000, d: rv.choice.d, fcd, fyd, c, delta: 1 }, p);
+    allFlexOk &&= f.value.ok;
+    const AsReq = f.value.ok ? f.value.AsReq : rv.choice.AsMax;
+    sections.push({ name: 'Top, full length (uplift)', face: 'top', MEd: rv.M, d: rv.choice.d, dia: rv.choice.dia, spacing: rv.choice.spacing, AsReq, AsProv: rv.choice.AsProv, secondary: { dia: 0, spacing: 0, AsProv: 0 }, reversal: true });
+    groups.push({
+      id: 'bending-top-reversal', title: 'Bending — top bars over the full length (load reversal)',
+      steps: [
+        step({
+          id: 'reversal-moment', title: 'Hogging in the spans under wind uplift', refs: [{ doc: 'EN1990', clause: '6.4.3.2(3)' }], status: 'info',
+          result: q('M_{Ed,uplift}', rv.M / 1e6, 'kNm/m'),
+          note: 'The uplift combination puts a net upward load on the slab, so the spans hog. A top layer runs the full length, in addition to any top bars over the supports; the bottom bars carry the sagging that uplift causes over the supports, so lap them across interior supports.',
+        }),
+        ...f.steps,
+        barsStep('bars', 'Top bars for load reversal provided', { ...rv.choice, AsReq }, rv.tried, !manual),
+      ],
+    });
+    checks.push(makeCheck('flexure-top-reversal', 'Bending — top bars for load reversal (A_s,req / A_s,prov)', q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', rv.choice.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
   }
 
   // ---------- limits ----------
@@ -399,7 +431,7 @@ function run(input: OneWaySlabInput): SlabResult {
     kind: 'one-way', input, profileLabel: p.label, status,
     message,
     groups, checks, sections, envelope: env,
-    layout: { spans: leff, supportWidths: [...input.supportWidths], h, cnom: bottom.cnom, bottom: { dia: bottom.dia, spacing: bottom.spacing }, top: layoutTop },
+    layout: { spans: leff, supportWidths: [...input.supportWidths], h, cnom: bottom.cnom, bottom: { dia: bottom.dia, spacing: bottom.spacing }, top: layoutTop, ...(reversal ? { topFull: { dia: reversal.choice.dia, spacing: reversal.choice.spacing } } : {}) },
     docs: docsFor(input.na), warnings,
   };
 }

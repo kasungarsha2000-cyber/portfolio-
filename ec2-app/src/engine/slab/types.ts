@@ -73,6 +73,8 @@ export interface SectionDesign {
   AsReq: number;
   AsProv: number;
   secondary: { dia: number; spacing: number; AsProv: number };
+  /** top steel designed only for the wind-uplift (load reversal) case */
+  reversal?: boolean;
 }
 
 export interface TopBarLayout {
@@ -101,6 +103,8 @@ export interface SlabResult {
     cnom: number;
     bottom: { dia: number; spacing: number };
     top: TopBarLayout[];
+    /** one-way: full-length top layer for load reversal under wind uplift */
+    topFull?: { dia: number; spacing: number };
     /** two-way panels only: effective spans, both bottom layers, top bars per continuous edge */
     twoWay?: {
       lx: number;
@@ -108,6 +112,8 @@ export interface SlabResult {
       bottomY: { dia: number; spacing: number };
       edges: Record<'left' | 'right' | 'bottom' | 'top', PanelEdge>;
       topEdges: Partial<Record<'left' | 'right' | 'bottom' | 'top', { dia: number; spacing: number; length: number }>>;
+      /** top mesh over the whole panel for load reversal under wind uplift */
+      topMesh?: { x: { dia: number; spacing: number }; y: { dia: number; spacing: number } };
     };
   };
   docs: DocId[];

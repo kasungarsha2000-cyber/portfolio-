@@ -110,6 +110,8 @@ function oneWay(r: SlabResult, g: Group, showLoads: boolean) {
       const yt = h - c - t.dia / 2;
       for (const z of spread(W, t.spacing)) top.push({ a: new Vector3(xa, yt, z), b: new Vector3(xb, yt, z), dia: t.dia });
     }
+    const tf = r.layout.topFull;
+    if (tf) for (const z of spread(W, tf.spacing)) top.push({ a: new Vector3(c, h - c - tf.dia / 2, z), b: new Vector3(L - c, h - c - tf.dia / 2, z), dia: tf.dia });
     for (const m of [barMesh('bars-bottom', bottom, SCENE_COLOURS.bottom), barMesh('bars-distribution', dist, SCENE_COLOURS.distribution), barMesh('bars-top', top, SCENE_COLOURS.top)]) if (m) g.add(m);
   }
 
@@ -170,6 +172,13 @@ function twoWay(r: SlabResult, g: Group, showLoads: boolean) {
         if (e === 'bottom') top.push({ a: new Vector3(p, yt, z0 + c), b: new Vector3(p, yt, Math.min(tb.length, z1 - c)), dia: tb.dia });
         if (e === 'top') top.push({ a: new Vector3(p, yt, Math.max(ly - tb.length, z0 + c)), b: new Vector3(p, yt, z1 - c), dia: tb.dia });
       }
+    }
+    const tm = tw.topMesh;
+    if (tm) {
+      const ytx = h - c - tm.x.dia / 2;
+      const yty = h - c - tm.x.dia - tm.y.dia / 2;
+      for (const dz of spread(z1 - z0 - 2 * c, tm.x.spacing)) top.push({ a: new Vector3(x0 + c, ytx, zc + dz), b: new Vector3(x1 - c, ytx, zc + dz), dia: tm.x.dia });
+      for (const dx of spread(x1 - x0 - 2 * c, tm.y.spacing)) top.push({ a: new Vector3(xc + dx, yty, z0 + c), b: new Vector3(xc + dx, yty, z1 - c), dia: tm.y.dia });
     }
     for (const m of [barMesh('bars-bottom', xBars, SCENE_COLOURS.bottom), barMesh('bars-bottom-y', yBars, SCENE_COLOURS.bottomY), barMesh('bars-top', top, SCENE_COLOURS.top)]) if (m) g.add(m);
   }

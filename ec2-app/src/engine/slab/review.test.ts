@@ -171,3 +171,40 @@ describe('C2: two-way panels with free edges are checked for deflection the way 
     expect(d.demand.value).toBeCloseTo(r.layout.twoWay!.lx / x.d, 6);
   });
 });
+
+describe('C1: wind uplift designs the top face in spans and panels', () => {
+  const upliftLoads = { superimposedG: 0, category: 'H' as const, qk: 0.4, partitions: 0 as const, wk: -6 };
+
+  test('single span under net uplift gets full-length top bars for the hogging span moment', () => {
+    const r = designOneWaySlab({ ...EXAMPLES.singleSpan, h: 150, loads: upliftLoads });
+    const chk = r.checks.find((c) => c.id === 'flexure-top-reversal')!;
+    expect(chk).toBeTruthy();
+    expect(chk.demand.value).toBeGreaterThan(0);
+    expect(r.layout.topFull).toBeTruthy();
+    expect(r.sections.some((s) => s.face === 'top' && s.reversal)).toBe(true);
+    // the span hogging moment from the uplift case is what the top layer is designed for
+    const Mmin = Math.min(...r.envelope!.Mmin);
+    expect(r.sections.find((s) => s.reversal)!.MEd).toBeCloseTo(-Mmin, 0);
+  });
+
+  test('continuous strip under net uplift: the top layer covers the span hogging', () => {
+    const r = designOneWaySlab({ ...EXAMPLES.continuous, h: 150, loads: upliftLoads });
+    const chk = r.checks.find((c) => c.id === 'flexure-top-reversal')!;
+    expect(chk.demand.value).toBeGreaterThan(0);
+    expect(r.layout.topFull).toBeTruthy();
+  });
+
+  test('two-way panel under net uplift gets a top mesh in both directions', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 150, loads: upliftLoads });
+    expect(r.checks.map((c) => c.id)).toEqual(expect.arrayContaining(['flexure-top-x-reversal', 'flexure-top-y-reversal']));
+    expect(r.layout.twoWay!.topMesh).toBeTruthy();
+    expect(r.warnings.join(' ')).not.toContain('check top reinforcement');
+  });
+
+  test('gravity-only designs get no reversal steel', () => {
+    for (const r of [designOneWaySlab(EXAMPLES.continuous), designOneWaySlab(EXAMPLES.canopy), designTwoWaySlab(TWO_WAY_EXAMPLE)]) {
+      expect(r.checks.some((c) => c.id.includes('reversal'))).toBe(false);
+      expect(r.layout.topFull).toBeUndefined();
+    }
+  });
+});

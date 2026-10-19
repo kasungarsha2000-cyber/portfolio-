@@ -139,6 +139,10 @@ function run(original: TwoWaySlabInput): SlabResult {
   // ---------- bottom bars, short span (outer layer) ----------
   const MxSpan = S.mxSpan * 1000;
   const MySpan = S.mySpan * 1000;
+  // wind uplift reverses every moment in proportion (linear plate): span moments hog, continuous-edge moments sag
+  const fRev = wdMin < 0 ? -wdMin / wdMax : 0;
+  const MxBot = Math.max(MxSpan, fRev * Math.max(Math.abs(S.mxEdge.left), Math.abs(S.mxEdge.right)) * 1000);
+  const MyBot = Math.max(MySpan, fRev * Math.max(Math.abs(S.myEdge.bottom), Math.abs(S.myEdge.top)) * 1000);
   // crack control (7.3.3) is a bar-selection criterion when h > 200; quasi-permanent moments scale with the load
   const crackCreep = h > 200 ? creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 }) : null;
   const kqp = loads.sls.quasiPermanent / wdMax;
@@ -149,10 +153,10 @@ function run(original: TwoWaySlabInput): SlabResult {
   };
   const deflX = (deflMode.kind === 'two-way' || deflMode.kind === 'x') && MxSpan > 0 ? spanDepthOk(deflMode.system, lx, MxSpan) : null;
   const deflY = deflMode.kind === 'y' && MySpan > 0 ? spanDepthOk(deflMode.system, ly, MySpan) : null;
-  const bx = chooseBars({ ...choose, MEd: MxSpan, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflX ? deflX(cand) : true) && crackOk(MxSpan * kqp)(cand) });
+  const bx = chooseBars({ ...choose, MEd: MxBot, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflX ? deflX(cand) : true) && crackOk(MxSpan * kqp)(cand) });
   if (!bx.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
   const X = bx.best;
-  const by = chooseBars({ ...choose, MEd: MySpan, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflY ? deflY(cand) : true) && crackOk(MySpan * kqp)(cand) });
+  const by = chooseBars({ ...choose, MEd: MyBot, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflY ? deflY(cand) : true) && crackOk(MySpan * kqp)(cand) });
   if (!by.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
   const Y = by.best;
 
@@ -167,10 +171,10 @@ function run(original: TwoWaySlabInput): SlabResult {
     groups.push({ id, title, steps: [...f.steps, barsStep('bars', label, { ...choice, AsReq }, tried, !manual)] });
     return AsReq;
   };
-  const AsX = flexGroup('bending-x', 'Bending — short span l_x (bottom, outer layer)', MxSpan, X, bx.tried, 'Bottom bars in x provided');
-  sections.push({ name: 'Short span (x)', face: 'bottom', MEd: MxSpan, d: X.d, dia: X.dia, spacing: X.spacing, AsReq: AsX, AsProv: X.AsProv, secondary: { dia: Y.dia, spacing: Y.spacing, AsProv: Y.AsProv } });
-  const AsY = flexGroup('bending-y', 'Bending — long span l_y (bottom, inner layer)', MySpan, Y, by.tried, 'Bottom bars in y provided');
-  sections.push({ name: 'Long span (y)', face: 'bottom', MEd: MySpan, d: Y.d, dia: Y.dia, spacing: Y.spacing, AsReq: AsY, AsProv: Y.AsProv, secondary: { dia: X.dia, spacing: X.spacing, AsProv: X.AsProv } });
+  const AsX = flexGroup('bending-x', 'Bending — short span l_x (bottom, outer layer)', MxBot, X, bx.tried, 'Bottom bars in x provided');
+  sections.push({ name: 'Short span (x)', face: 'bottom', MEd: MxBot, d: X.d, dia: X.dia, spacing: X.spacing, AsReq: AsX, AsProv: X.AsProv, secondary: { dia: Y.dia, spacing: Y.spacing, AsProv: Y.AsProv } });
+  const AsY = flexGroup('bending-y', 'Bending — long span l_y (bottom, inner layer)', MyBot, Y, by.tried, 'Bottom bars in y provided');
+  sections.push({ name: 'Long span (y)', face: 'bottom', MEd: MyBot, d: Y.d, dia: Y.dia, spacing: Y.spacing, AsReq: AsY, AsProv: Y.AsProv, secondary: { dia: X.dia, spacing: X.spacing, AsProv: X.AsProv } });
   groups[1].steps.push(...X.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${X.dia})` })));
   checks.push(makeCheck('flexure-x', 'Bending — short span (A_s,req / A_s,prov)', q('A_{s,req}', AsX, 'mm²/m', 1), q('A_{s,prov}', X.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
   checks.push(makeCheck('flexure-y', 'Bending — long span (A_s,req / A_s,prov)', q('A_{s,req}', AsY, 'mm²/m', 1), q('A_{s,prov}', Y.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
@@ -190,6 +194,33 @@ function run(original: TwoWaySlabInput): SlabResult {
     sections.push({ name: `Edge ${e}`, face: 'top', MEd: M, d: T.d, dia: T.dia, spacing: T.spacing, AsReq, AsProv: T.AsProv, secondary: noSec });
     checks.push(makeCheck(`flexure-edge-${e}`, `Bending — ${e} edge (A_s,req / A_s,prov)`, q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', T.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
     topEdges[e] = { dia: T.dia, spacing: T.spacing, length: 0, choice: T, AsReq };
+  }
+
+  // ---------- load reversal: top mesh over the panel for the hogging that wind uplift causes ----------
+  let topMesh: { x: BarChoice; y: BarChoice } | null = null;
+  if (fRev > 0 && MxSpan > 0) {
+    const Mtx = fRev * MxSpan;
+    const Mty = fRev * MySpan;
+    const tx = chooseBars({ ...choose, MEd: Mtx, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
+    if (!tx.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    const TX = tx.best;
+    const ty = chooseBars({ ...choose, MEd: Mty, delta: 1, dFor: (dia) => TX.d - TX.dia / 2 - dia / 2, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
+    if (!ty.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    const TY = ty.best;
+    groups.push({
+      id: 'reversal', title: 'Load reversal under wind uplift', steps: [step({
+        id: 'reversal-factor', title: 'Uplift moments from the plate analysis', refs: [{ doc: 'EN1990', clause: '6.4.3.2(3)' }, { doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
+        latexSymbolic: 'f = |w_{d,min}|/w_{d,max}', latexSubstituted: `f = ${texNum(-wdMin, 3)}/${texNum(wdMax, 3)}`, result: q('f', fRev, '', 3),
+        note: 'The plate is linear, so under the net upward load every moment reverses in proportion: the spans hog (top mesh below) and continuous edges sag (included in the bottom bars, which run to the edges).',
+      })],
+    });
+    const AsTx = flexGroup('bending-top-x-reversal', 'Bending — top bars in x for load reversal', Mtx, TX, tx.tried, 'Top bars in x provided');
+    const AsTy = flexGroup('bending-top-y-reversal', 'Bending — top bars in y for load reversal', Mty, TY, ty.tried, 'Top bars in y provided');
+    sections.push({ name: 'Top, short span (uplift)', face: 'top', MEd: Mtx, d: TX.d, dia: TX.dia, spacing: TX.spacing, AsReq: AsTx, AsProv: TX.AsProv, secondary: { dia: TY.dia, spacing: TY.spacing, AsProv: TY.AsProv }, reversal: true });
+    sections.push({ name: 'Top, long span (uplift)', face: 'top', MEd: Mty, d: TY.d, dia: TY.dia, spacing: TY.spacing, AsReq: AsTy, AsProv: TY.AsProv, secondary: { dia: TX.dia, spacing: TX.spacing, AsProv: TX.AsProv }, reversal: true });
+    checks.push(makeCheck('flexure-top-x-reversal', 'Bending — top bars in x for load reversal (A_s,req / A_s,prov)', q('A_{s,req}', AsTx, 'mm²/m', 1), q('A_{s,prov}', TX.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
+    checks.push(makeCheck('flexure-top-y-reversal', 'Bending — top bars in y for load reversal (A_s,req / A_s,prov)', q('A_{s,req}', AsTy, 'mm²/m', 1), q('A_{s,prov}', TY.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
+    topMesh = { x: TX, y: TY };
   }
 
   // ---------- corners (9.3.1.3) ----------
@@ -277,8 +308,9 @@ function run(original: TwoWaySlabInput): SlabResult {
   } else {
     crackSteps.push(...crackCreep.steps);
     let worst: { util: number; demand: Quantity; capacity: Quantity; steps: Step[] } | null = null;
+    const qpOf = (sct: SectionDesign) => (sct.reversal ? 0 : sct.name === 'Short span (x)' ? MxSpan * kqp : sct.name === 'Long span (y)' ? MySpan * kqp : sct.MEd * kqp);
     for (const sct of sections) {
-      const Mqp = sct.MEd * kqp;
+      const Mqp = qpOf(sct);
       if (!(Mqp > 0)) continue;
       const ss = crackedSteelStress({ M: Mqp, As: sct.AsProv, b: 1000, d: sct.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
       const cc = crackControl({ h, d: sct.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv, exposure: input.exposure }, p);
@@ -288,7 +320,7 @@ function run(original: TwoWaySlabInput): SlabResult {
           ...qty,
           steps: [
             step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info' }),
-            step({ id: 'mqp', title: 'Quasi-permanent moment', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.16b' }], latexSymbolic: 'M_{qp} = M_{Ed}\\,w_{qp}/w_d', latexSubstituted: `M_{qp} = ${texNum(sct.MEd / 1e6, 2)} \\times ${texNum(loads.sls.quasiPermanent, 3)}/${texNum(wdMax, 3)}`, result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }),
+            step({ id: 'mqp', title: 'Quasi-permanent moment', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.16b' }], latexSymbolic: 'M_{qp} = M_{Ed}\\,w_{qp}/w_d', latexSubstituted: `M_{qp} = ${texNum(Mqp / kqp / 1e6, 2)} \\times ${texNum(loads.sls.quasiPermanent, 3)}/${texNum(wdMax, 3)}`, result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }),
             ...ss.steps, ...cc.steps,
           ],
         };
@@ -369,11 +401,6 @@ function run(original: TwoWaySlabInput): SlabResult {
   }
   groups.push({ id: 'cross-check', title: 'Cross-check: BS 8110 coefficients', steps: cross });
 
-  // ---------- uplift ----------
-  if (wdMin < 0) {
-    const f = Math.abs(wdMin / wdMax);
-    warnings.push(`Under uplift the span moments reverse (factor ${fmt(f, 3)}); check top reinforcement in the span.`);
-  }
 
   const { status, message } = verdict(groups, checks, allFlexOk);
   const topEdgesOut: Partial<Record<EdgeName, { dia: number; spacing: number; length: number }>> = {};
@@ -385,7 +412,7 @@ function run(original: TwoWaySlabInput): SlabResult {
     layout: {
       spans: [lx, ly], supportWidths: EDGES.map((e) => (edges[e] === 'free' ? 0 : input.supportWidth)), h, cnom: X.cnom,
       bottom: { dia: X.dia, spacing: X.spacing }, top: [],
-      twoWay: { lx, ly, bottomY: { dia: Y.dia, spacing: Y.spacing }, edges: { ...edges }, topEdges: topEdgesOut },
+      twoWay: { lx, ly, bottomY: { dia: Y.dia, spacing: Y.spacing }, edges: { ...edges }, topEdges: topEdgesOut, ...(topMesh ? { topMesh: { x: { dia: topMesh.x.dia, spacing: topMesh.x.spacing }, y: { dia: topMesh.y.dia, spacing: topMesh.y.spacing } } } : {}) },
     },
     docs: usedBs ? [...docsFor(input.na), 'BS8110-1'] : docsFor(input.na), warnings,
   };

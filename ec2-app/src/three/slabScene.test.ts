@@ -46,4 +46,9 @@ describe('buildSlabScene', () => {
     expect(Math.abs(s.x - (3800 + 400))).toBeLessThanOrEqual(1);
     expect(Math.abs(s.z - (5800 + 400))).toBeLessThanOrEqual(1);
   });
+
+  test('wind uplift adds the full-length top layer', () => {
+    const r = designOneWaySlab({ ...EXAMPLES.singleSpan, h: 150, loads: { superimposedG: 0, category: 'H', qk: 0.4, partitions: 0, wk: -6 } });
+    expect(count(buildSlabScene(r, { showLoads: false }), 'bars-top')).toBe(Math.floor(3000 / r.layout.topFull!.spacing) + 1);
+  });
 });
