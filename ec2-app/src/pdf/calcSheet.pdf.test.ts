@@ -96,4 +96,10 @@ describe('PDF calc sheet', () => {
     const vfs = vfsFromSource(src);
     expect(Object.keys(vfs)).toEqual(expect.arrayContaining(['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Italic.ttf', 'Roboto-MediumItalic.ttf']));
   });
+
+  test('notes and titles carry proper subscripts (pdfmake sub runs)', () => {
+    expect(json).toContain('{"text":"ck,cube","sub":true}');
+    expect(json).toContain('"alignment":"center"');
+  });
 });
+

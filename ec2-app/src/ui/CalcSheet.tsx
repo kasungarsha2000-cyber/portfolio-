@@ -1,26 +1,29 @@
 import { useState } from 'react';
 import { refText } from '../engine/report/docs';
 import type { Step, StepGroup } from '../engine/report/types';
+import { solvedLines } from '../render/solved';
 import { Equation } from './Equation';
+import { Rich } from './Rich';
 import { STATUS_MARK, valueText } from './format';
 
 function StepRow({ s }: { s: Step }) {
   const status = s.status ?? (s.result ? undefined : 'info');
+  const lines = solvedLines(s);
   return (
     <li className={`ec2-step${s.status ? ` is-${s.status}` : ''}`}>
       <div className="ec2-step-ref">
         {s.refs.map((r, i) => <span key={i}>{refText(r)}</span>)}
       </div>
       <div className="ec2-step-body">
-        <p className="ec2-step-title">{s.title}</p>
-        {s.latexSymbolic && <Equation tex={s.latexSymbolic} display />}
-        {s.latexSubstituted && <Equation tex={s.latexSubstituted} display />}
+        <p className="ec2-step-title"><Rich text={s.title} /></p>
+        {lines.symbolic && <Equation tex={lines.symbolic} display />}
+        {lines.substituted && <Equation tex={lines.substituted} display />}
         {s.ndp && (
           <p className="ec2-ndp" data-testid="ndp-badge" title={s.ndp.verified ? 'Value checked against the source document' : 'Value not yet checked against the source document'}>
             NDP — {s.ndp.source}: <Equation tex={s.ndp.symbol} /> = {s.ndp.value}
           </p>
         )}
-        {s.note && <p className="ec2-step-note">{s.note}</p>}
+        {s.note && <p className="ec2-step-note"><Rich text={s.note} /></p>}
       </div>
       <div className="ec2-step-out">
         {s.result && (
@@ -48,7 +51,7 @@ function Group({ g, index, open: initiallyOpen }: { g: StepGroup; index: number;
       <h3 className="ec2-group-head">
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="ec2-group-no">{index + 1}</span>
-          <span className="ec2-group-title">{g.title}</span>
+          <span className="ec2-group-title"><Rich text={g.title} /></span>
           <span className="ec2-group-sum">{summary}</span>
         </button>
       </h3>

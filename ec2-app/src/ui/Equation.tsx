@@ -9,5 +9,5 @@ export const Equation = memo(function Equation({ tex, display = false }: { tex: 
   } catch {
     return <code className="ec2-eq-fallback">{tex}</code>;
   }
-  return <span className={display ? 'ec2-eq ec2-eq--display' : 'ec2-eq'} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <span className={display ? 'ec2-eq ec2-eq--display' : 'ec2-eq'} data-tex={tex} dangerouslySetInnerHTML={{ __html: svg }} />;
 });

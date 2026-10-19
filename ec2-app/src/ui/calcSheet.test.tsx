@@ -50,3 +50,14 @@ describe('References', () => {
     expect(screen.getByText('NA to SLS EN 1992-1-1:2013 + AMD 522:2019')).toBeTruthy();
   });
 });
+
+describe('calc sheet typography', () => {
+  test('notes and titles show proper subscripts, and every calculation ends in its value', () => {
+    const { container } = render(<CalcSheet groups={result.groups} openAll />);
+    const subs = [...container.querySelectorAll('.ec2-step-note sub')].map((e) => e.textContent);
+    expect(subs).toContain('ck,cube');
+    const texs = [...container.querySelectorAll('[data-tex]')].map((e) => e.getAttribute('data-tex'));
+    expect(texs).toContain('f_{cm} = 30 + 8 = 38\\ \\mathrm{MPa}');
+  });
+});
+

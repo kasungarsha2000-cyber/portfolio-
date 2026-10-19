@@ -9,6 +9,8 @@ import type { Quantity, Status, Step, StepGroup } from '../engine/report/types';
 import type { OneWaySlabInput, SlabResult, TwoWaySlabInput } from '../engine/slab/types';
 import { diagramSvg, plateStripSvg } from '../render/svg/diagrams';
 import { sectionSvg } from '../render/svg/section';
+import { richParts } from '../render/richText';
+import { solvedLines } from '../render/solved';
 import { utilisationSvg } from '../render/svg/utilisation';
 
 export const DISCLAIMER = 'Educational tool for learning Eurocode 2 design. Results must be checked by a qualified engineer before use in any real project.';
@@ -31,6 +33,9 @@ const STATUS: Record<Status, { text: string; color: string }> = {
   info: { text: '', color: GREY },
 };
 
+/** Engineering shorthand (A_s,req, σ_s) as pdfmake text runs with proper subscripts. */
+const rich = (text: string): Content[] => richParts(text).map((p) => (p.sub ? { text: p.text, sub: true } : p.italic ? { text: p.text, italics: true } : { text: p.text })) as Content[];
+
 const valueText = (q: Quantity) => `${fmt(q.value, q.digits)}${q.unit ? ` ${q.unit}` : ''}`;
 
 export function pdfFileName(meta: { project?: string; date: string }): string {
@@ -45,7 +50,7 @@ function eq(tex: (s: string, d: boolean) => string, s: string, display: boolean,
   let w = ex('width') * EX_PT * scale;
   let h = ex('height') * EX_PT * scale;
   if (w > maxWidth) { h *= maxWidth / w; w = maxWidth; }
-  return { svg, width: Math.max(w, 1), height: Math.max(h, 1), margin: display ? [0, 2, 0, 2] : [0, 0, 0, 0] } as Content;
+  return { svg, width: Math.max(w, 1), height: Math.max(h, 1), margin: display ? [0, 2, 0, 2] : [0, 0, 0, 0], ...(display ? { alignment: 'center' } : {}) } as Content;
 }
 
 /** A heading kept on the same page as its drawing. */
@@ -101,12 +106,13 @@ function quantityCell(tex: PdfAssets['tex'], q: Quantity, maxWidth: number, righ
 }
 
 function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
-  const calc: Content[] = [{ text: s.title, bold: true, margin: [0, 0, 0, 2] }];
-  if (s.latexSymbolic) calc.push(eq(tex, s.latexSymbolic, true, CALC_W, 0.95));
-  if (s.latexSubstituted) calc.push(eq(tex, s.latexSubstituted, true, CALC_W, 0.95));
+  const calc: Content[] = [{ text: rich(s.title), bold: true, margin: [0, 0, 0, 2] }];
+  const lines = solvedLines(s);
+  if (lines.symbolic) calc.push(eq(tex, lines.symbolic, true, CALC_W, 0.95));
+  if (lines.substituted) calc.push(eq(tex, lines.substituted, true, CALC_W, 0.95));
   if (s.ndp)
     calc.push({ columns: [{ text: `NDP — ${s.ndp.source}: `, width: 'auto' }, inlineCol(eq(tex, s.ndp.symbol, false, 80)), { text: ` = ${s.ndp.value}`, width: 'auto' }], columnGap: 0, fontSize: 8, color: GREEN_INK, margin: [0, 2, 0, 2] } as Content);
-  if (s.note) calc.push({ text: s.note, fontSize: 8.5, color: '#374151', margin: [0, 2, 0, 0] });
+  if (s.note) calc.push({ text: rich(s.note), fontSize: 8.5, color: '#374151', margin: [0, 2, 0, 0] });
   const status = s.status ? STATUS[s.status] : null;
   const out: Content[] = [];
   if (s.result) out.push(quantityCell(tex, s.result, COL.out - 8, true));
@@ -121,7 +127,7 @@ function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
 function groupBlock(g: StepGroup, index: number, tex: PdfAssets['tex']): Content[] {
   const head = ['Ref.', 'Calculation', 'Output'].map((t, k) => ({ text: t, bold: true, fontSize: 8, color: GREY, alignment: k === 2 ? 'right' : 'left' }));
   // the group title is a header row: it repeats on continued pages and is never left alone at a page foot
-  const title = [{ text: `${index + 1}. ${g.title}`, style: 'h2', colSpan: 3, border: [false, false, false, false], margin: [0, 12, 0, 2] }, {}, {}];
+  const title = [{ text: [{ text: `${index + 1}. ` }, ...rich(g.title)], style: 'h2', colSpan: 3, border: [false, false, false, false], margin: [0, 12, 0, 2] }, {}, {}];
   return [
     {
       table: { widths: [COL.ref, '*', COL.out], headerRows: 2, keepWithHeaderRows: 1, dontBreakRows: true, body: [title, head, ...g.steps.map((s) => stepRow(s, tex))] },
@@ -168,7 +174,7 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
         body: [
           ['Check', 'Demand', 'Capacity', 'Use', ''].map((t) => ({ text: t, bold: true, fontSize: 8, color: GREY })),
           ...r.checks.map((k) => [
-            { text: k.title },
+            { text: rich(k.title) },
             quantityCell(tex, k.demand, 100),
             quantityCell(tex, k.capacity, 100),
             { text: Number.isFinite(k.utilisation) ? `${(k.utilisation * 100).toFixed(1)} %` : '—', alignment: 'right' },
@@ -179,7 +185,7 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
       layout: { hLineWidth: (i: number) => (i === 1 ? 0.8 : 0.5), vLineWidth: () => 0, hLineColor: (i: number) => (i === 1 ? INK : RULE), paddingTop: () => 4, paddingBottom: () => 4 },
       fontSize: 9,
     } as Content);
-  if (r.warnings.length) content.push({ ul: r.warnings, fontSize: 9, color: '#b45309', margin: [0, 8, 0, 0] });
+  if (r.warnings.length) content.push({ ul: r.warnings.map((w) => ({ text: rich(w) })), fontSize: 9, color: '#b45309', margin: [0, 8, 0, 0] } as Content);
   if (r.checks.length) content.push({ svg: utilisationSvg(r.checks), width: W * 0.8, margin: [0, 10, 0, 0] } as Content);
 
   // calculation

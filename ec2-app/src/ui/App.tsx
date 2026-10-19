@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Rich } from './Rich';
 import { CalcSheet } from './CalcSheet';
 import { MemberSelector } from './MemberSelector';
 import { PdfButton } from './PdfButton';
@@ -23,7 +24,7 @@ export function App() {
         {inputError ? (
           <div className="ec2-banner" role="alert">
             <strong>Cannot design this slab yet</strong>
-            <span>{result.message}</span>
+            <span><Rich text={result.message ?? ''} /></span>
           </div>
         ) : (
           <ResultsSummary checks={result.checks} status={result.status} message={result.message}>
@@ -34,7 +35,7 @@ export function App() {
         )}
         {result.warnings.length > 0 && (
           <ul className="ec2-warnings">
-            {result.warnings.map((w) => <li key={w}>{w}</li>)}
+            {result.warnings.map((w) => <li key={w}><Rich text={w} /></li>)}
           </ul>
         )}
       </SlabWorkspace>

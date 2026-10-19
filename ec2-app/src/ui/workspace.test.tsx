@@ -10,7 +10,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const flexRow = () => screen.getByText('Bending — bottom bars (A_s,req / A_s,prov)').closest('tr')!.textContent;
+const row = (id: string) => document.querySelector(`tr[data-check="${id}"]`);
+const flexRow = () => row('flexure-bottom')!.textContent;
 
 describe('slab workspace', () => {
   test('changing the thickness recalculates the summary', () => {
@@ -62,7 +63,7 @@ describe('slab workspace', () => {
     render(<App />);
     fireEvent.click(screen.getByLabelText('Two-way panel'));
     act(() => { vi.advanceTimersByTime(200); });
-    expect(screen.getByText('Bending — short span (A_s,req / A_s,prov)')).toBeTruthy();
+    expect(row('flexure-x')).toBeTruthy();
   });
 
   test('unreadable saved inputs load the example and say so', () => {

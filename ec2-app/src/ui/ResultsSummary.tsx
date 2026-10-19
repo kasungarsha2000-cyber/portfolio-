@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 import type { Check } from '../engine/report/types';
 import { Equation } from './Equation';
 import { percent, valueText } from './format';
+import { Rich } from './Rich';
 
 export function ResultsSummary({ checks, status, message, children }: { checks: Check[]; status: 'pass' | 'fail'; message?: string; children?: ReactNode }) {
   return (
     <div className="ec2-summary">
       <div className={`ec2-verdict is-${status}`}>
         <strong>{status === 'pass' ? 'All checks pass' : 'Design does not pass'}</strong>
-        {message && <span>{message}</span>}
+        {message && <span><Rich text={message} /></span>}
       </div>
       <table className="ec2-checks">
         <thead>
@@ -21,8 +22,8 @@ export function ResultsSummary({ checks, status, message, children }: { checks: 
         </thead>
         <tbody>
           {checks.map((c) => (
-            <tr key={c.id} className={`is-${c.status}`}>
-              <th scope="row">{c.title}</th>
+            <tr key={c.id} className={`is-${c.status}`} data-check={c.id}>
+              <th scope="row"><Rich text={c.title} /></th>
               <td><Equation tex={c.demand.symbol} /> {valueText(c.demand)}</td>
               <td><Equation tex={c.capacity.symbol} /> {valueText(c.capacity)}</td>
               <td>

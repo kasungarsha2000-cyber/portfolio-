@@ -787,6 +787,17 @@ tr.is-fail .ec2-util-bar {
     overflow-x: auto;
     overflow-y: hidden;
     padding: 4px 0;
+    text-align: center;
+}
+
+.ec2-sym {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 1.08em;
+}
+
+.ec2-app sub {
+    font-size: 0.72em;
+    line-height: 0;
 }
 
 .ec2-eq-fallback {
