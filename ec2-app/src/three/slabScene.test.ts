@@ -1,0 +1,49 @@
+import { Box3, Vector3, type InstancedMesh, type Object3D } from 'three';
+import { EXAMPLES, TWO_WAY_EXAMPLE } from '../engine/slab/examples';
+import { designOneWaySlab } from '../engine/slab/oneWay';
+import { designTwoWaySlab } from '../engine/slab/twoWay';
+import { buildSlabScene } from './slabScene';
+
+const count = (g: Object3D, name: string) => (g.getObjectByName(name) as InstancedMesh | undefined)?.count ?? 0;
+const size = (g: Object3D) => new Box3().setFromObject(g).getSize(new Vector3());
+
+describe('buildSlabScene', () => {
+  const single = designOneWaySlab(EXAMPLES.singleSpan);
+
+  test('single span: 14 bottom bars across the 3 m display width, no top bars', () => {
+    const g = buildSlabScene(single, { showLoads: false });
+    expect(count(g, 'bars-bottom')).toBe(Math.floor(3000 / 225) + 1);
+    expect(count(g, 'bars-top')).toBe(0);
+    expect(count(g, 'bars-distribution')).toBeGreaterThan(0);
+  });
+
+  test('the model is as long as the clear span plus both supports', () => {
+    const g = buildSlabScene(single, { showLoads: false });
+    expect(Math.abs(size(g).x - (3800 + 200 + 200))).toBeLessThanOrEqual(1);
+    expect(Math.abs(size(g).z - 3000)).toBeLessThanOrEqual(1);
+  });
+
+  test('continuous slab: a row of top bars over each interior support', () => {
+    const r = designOneWaySlab(EXAMPLES.continuous);
+    const g = buildSlabScene(r, { showLoads: false });
+    const perRow = r.layout.top.map((t) => Math.floor(3000 / t.spacing) + 1);
+    expect(r.layout.top.length).toBe(2);
+    expect(count(g, 'bars-top')).toBe(perRow.reduce((a, b) => a + b, 0));
+  });
+
+  test('load arrows only when asked for', () => {
+    expect(buildSlabScene(single, { showLoads: false }).getObjectByName('loads')).toBeUndefined();
+    const loads = buildSlabScene(single, { showLoads: true }).getObjectByName('loads')!;
+    expect(loads.children.length).toBeGreaterThan(0);
+  });
+
+  test('two-way panel: both bottom layers over the full panel', () => {
+    const r = designTwoWaySlab(TWO_WAY_EXAMPLE);
+    const g = buildSlabScene(r, { showLoads: false });
+    expect(count(g, 'bars-bottom')).toBeGreaterThan(0);
+    expect(count(g, 'bars-bottom-y')).toBeGreaterThan(0);
+    const s = size(g);
+    expect(Math.abs(s.x - (3800 + 400))).toBeLessThanOrEqual(1);
+    expect(Math.abs(s.z - (5800 + 400))).toBeLessThanOrEqual(1);
+  });
+});

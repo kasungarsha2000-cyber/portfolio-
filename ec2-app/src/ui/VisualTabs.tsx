@@ -1,8 +1,9 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useId, useMemo, useState, type KeyboardEvent, type Ref } from 'react';
 import type { SlabResult } from '../engine/slab/types';
 import { diagramSvg, plateStripSvg } from '../render/svg/diagrams';
 import { sectionSvg } from '../render/svg/section';
 import { utilisationSvg } from '../render/svg/utilisation';
+import { Viewer3D, type Viewer3DHandle } from './Viewer3D';
 
 type Tab = '3d' | 'section' | 'diagrams';
 const TABS: { id: Tab; label: string }[] = [
@@ -74,8 +75,14 @@ function DiagramPanel({ result }: { result: SlabResult }) {
   );
 }
 
-export function VisualTabs({ result }: { result: SlabResult }) {
-  const [tab, setTab] = useState<Tab>('section');
+export function VisualTabs({ result, viewerRef }: { result: SlabResult; viewerRef?: Ref<Viewer3DHandle> }) {
+  const [tab, setTabState] = useState<Tab>('section');
+  // once opened, the 3D view stays mounted (hidden) so it keeps its camera and can be captured for the PDF
+  const [opened3d, setOpened3d] = useState(false);
+  const setTab = (t: Tab) => {
+    if (t === '3d') setOpened3d(true);
+    setTabState(t);
+  };
   const id = useId();
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -103,7 +110,11 @@ export function VisualTabs({ result }: { result: SlabResult }) {
         ))}
       </div>
       <div className="ec2-tabpanel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`}>
-        {tab === '3d' && <p className="ec2-empty">3D view loads here.</p>}
+        {opened3d && (
+          <div hidden={tab !== '3d'}>
+            <Viewer3D ref={viewerRef} result={result} />
+          </div>
+        )}
         {tab === 'section' && <SectionPanel result={result} />}
         {tab === 'diagrams' && <DiagramPanel result={result} />}
       </div>
