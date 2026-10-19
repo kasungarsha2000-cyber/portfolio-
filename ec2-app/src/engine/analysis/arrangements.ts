@@ -191,10 +191,12 @@ export function envelope(
   });
 
   const st = x.length / n - 1;
+  // round-off at a pinned end can leave |M| ~ 1e-8 Nmm; ignore anything below 1e-6 of the largest moment
+  const tol = 1e-6 * Math.max(1, ...cases.flatMap((c) => c.result.M.map(Math.abs)));
   const supportHogging = range(n + 1).map((s) => {
     const idx = s < n ? s * (st + 1) : x.length - 1;
     let best = { support: s, M: 0, caseId: '' };
-    for (const c of cases) if (c.result.M[idx] < best.M - 1e-9) best = { support: s, M: c.result.M[idx], caseId: c.caseId };
+    for (const c of cases) if (c.result.M[idx] < -tol && c.result.M[idx] < best.M) best = { support: s, M: c.result.M[idx], caseId: c.caseId };
     return best;
   });
 

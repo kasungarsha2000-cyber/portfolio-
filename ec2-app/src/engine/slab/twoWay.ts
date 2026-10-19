@@ -16,7 +16,7 @@ import type { SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, Step, StepGroup } from '../report/types';
-import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, type BarChoice } from './common';
+import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, verdict, type BarChoice } from './common';
 import { docsFor, profileLabel } from './oneWay';
 import type { PanelEdge, SectionDesign, SlabResult, TwoWaySlabInput } from './types';
 
@@ -313,12 +313,12 @@ function run(original: TwoWaySlabInput): SlabResult {
     warnings.push(`Under uplift the span moments reverse (factor ${fmt(f, 3)}); check top reinforcement in the span.`);
   }
 
-  const status = allFlexOk && checks.every((k) => k.status === 'pass') ? 'pass' : 'fail';
+  const { status, message } = verdict(groups, checks, allFlexOk);
   const topEdgesOut: Partial<Record<EdgeName, { dia: number; spacing: number; length: number }>> = {};
   for (const e of EDGES) { const t = topEdges[e]; if (t) topEdgesOut[e] = { dia: t.dia, spacing: t.spacing, length: t.length }; }
   return {
     kind: 'two-way', input: original, profileLabel: p.label, status,
-    message: status === 'fail' ? 'One or more checks fail — see the results summary.' : undefined,
+    message,
     groups, checks, sections, plate,
     layout: {
       spans: [lx, ly], supportWidths: EDGES.map((e) => (edges[e] === 'free' ? 0 : input.supportWidth)), h, cnom: X.cnom,

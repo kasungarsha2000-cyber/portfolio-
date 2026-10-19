@@ -18,7 +18,7 @@ import type { NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, DocId, Step, StepGroup } from '../report/types';
-import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, supportLetter, type BarChoice } from './common';
+import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, verdict, supportLetter, type BarChoice } from './common';
 import type { OneWaySlabInput, SectionDesign, SlabResult, TopBarLayout } from './types';
 
 const q = (symbol: string, value: number, unit: string, digits = 2) => ({ symbol, value, unit, digits });
@@ -174,7 +174,7 @@ function run(input: OneWaySlabInput): SlabResult {
     if (M <= 0 && input.endFixityNotModelled && ((s === 0 && ends.left === 'pin') || (s === n && ends.right === 'pin'))) {
       const adj = s === 0 ? 0 : n - 1;
       const pf = partialFixityTop({ MspanMax: Mbot[adj], adjacentSpan: leff[adj], atEnd: true });
-      partialSteps.push(...pf.steps);
+      partialSteps.push(...pf.steps.map((st) => ({ ...st, id: `${st.id}-${supportLetter(s)}`, title: `${st.title} at support ${supportLetter(s)}` })));
       M = pf.value.M;
       partial = true;
     }
@@ -302,7 +302,8 @@ function run(input: OneWaySlabInput): SlabResult {
   // ---------- deflection ----------
   const defl = [...Array(n).keys()].flatMap((i) => {
     if (isCant(i)) {
-      const root = topAt(i === 0 ? 0 : n);
+      // the root is the cantilever span's supported end: support i + 1 when its left end is free, support i otherwise
+      const root = topAt(i === 0 && ends.left === 'free' ? 1 : i);
       if (!root) return [];
       const f = designFlexure({ MEd: root.M, b: 1000, d: root.choice.d, fcd, fyd, c, delta: 1 }, p).value;
       if (!f.ok) return [];
@@ -387,10 +388,10 @@ function run(input: OneWaySlabInput): SlabResult {
   }));
   groups.push({ id: 'detailing', title: 'Detailing', steps: detail });
 
-  const status = allFlexOk && checks.every((k) => k.status === 'pass') ? 'pass' : 'fail';
+  const { status, message } = verdict(groups, checks, allFlexOk);
   return {
     kind: 'one-way', input, profileLabel: p.label, status,
-    message: status === 'fail' ? 'One or more checks fail — see the results summary.' : undefined,
+    message,
     groups, checks, sections, envelope: env,
     layout: { spans: leff, supportWidths: [...input.supportWidths], h, cnom: bottom.cnom, bottom: { dia: bottom.dia, spacing: bottom.spacing }, top: layoutTop },
     docs: docsFor(input.na), warnings,

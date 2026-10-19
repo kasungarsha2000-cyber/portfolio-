@@ -10,7 +10,7 @@ import { steel } from '../materials/steel';
 import type { Exposure, NdpProfile, PsiGroup } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { step } from '../report/step';
-import type { Calc, Step } from '../report/types';
+import type { Calc, Check, Step, StepGroup } from '../report/types';
 import type { SlabCommonInput } from './types';
 
 export const AUTO_DIAMETERS = [8, 10, 12, 16, 20];
@@ -178,3 +178,13 @@ export function barsStep(id: string, title: string, best: BarChoice, tried: BarC
 }
 
 export const supportLetter = (i: number) => String.fromCharCode(65 + i);
+
+/** The overall verdict: every check passes and no calculation step fails; otherwise say where to look. */
+export function verdict(groups: StepGroup[], checks: Check[], flexureOk: boolean): { status: 'pass' | 'fail'; message?: string } {
+  if (!flexureOk || checks.some((k) => k.status !== 'pass')) return { status: 'fail', message: 'One or more checks fail — see the results summary.' };
+  for (const g of groups) {
+    const s = g.steps.find((x) => x.status === 'fail');
+    if (s) return { status: 'fail', message: `A calculation step fails: ${g.title}, "${s.title}". See the calculation sheet.` };
+  }
+  return { status: 'pass' };
+}
