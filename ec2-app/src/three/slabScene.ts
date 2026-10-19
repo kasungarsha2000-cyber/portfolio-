@@ -180,7 +180,26 @@ function twoWay(r: SlabResult, g: Group, showLoads: boolean) {
       for (const dz of spread(z1 - z0 - 2 * c, tm.x.spacing)) top.push({ a: new Vector3(x0 + c, ytx, zc + dz), b: new Vector3(x1 - c, ytx, zc + dz), dia: tm.x.dia });
       for (const dx of spread(x1 - x0 - 2 * c, tm.y.spacing)) top.push({ a: new Vector3(xc + dx, yty, z0 + c), b: new Vector3(xc + dx, yty, z1 - c), dia: tm.y.dia });
     }
-    for (const m of [barMesh('bars-bottom', xBars, SCENE_COLOURS.bottom), barMesh('bars-bottom-y', yBars, SCENE_COLOURS.bottomY), barMesh('bars-top', top, SCENE_COLOURS.top)]) if (m) g.add(m);
+    const cornerBars: Bar[] = [];
+    const cb = tw.corners;
+    if (cb) {
+      const L = cb.length;
+      for (const [ex, ez] of cb.held) {
+        const cx = ex === 'left' ? 0 : lx;
+        const cz2 = ez === 'bottom' ? 0 : ly;
+        const sx = ex === 'left' ? 1 : -1;
+        const sz = ez === 'bottom' ? 1 : -1;
+        const n = Math.floor(L / cb.spacing) + 1;
+        for (const y of [c + cb.dia / 2, h - c - cb.dia / 2]) {
+          for (let k = 0; k < n; k++) {
+            const off = Math.min(c + k * cb.spacing, L);
+            cornerBars.push({ a: new Vector3(cx + sx * c, y, cz2 + sz * off), b: new Vector3(cx + sx * L, y, cz2 + sz * off), dia: cb.dia });
+            cornerBars.push({ a: new Vector3(cx + sx * off, y, cz2 + sz * c), b: new Vector3(cx + sx * off, y, cz2 + sz * L), dia: cb.dia });
+          }
+        }
+      }
+    }
+    for (const m of [barMesh('bars-bottom', xBars, SCENE_COLOURS.bottom), barMesh('bars-bottom-y', yBars, SCENE_COLOURS.bottomY), barMesh('bars-top', top, SCENE_COLOURS.top), barMesh('bars-corner', cornerBars, SCENE_COLOURS.corner)]) if (m) g.add(m);
   }
 
   if (showLoads) {

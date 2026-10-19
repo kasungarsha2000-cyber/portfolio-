@@ -17,8 +17,12 @@ describe('two-way panel, simply supported on four sides', () => {
   test('plate moments match the Navier series', () => {
     const sx = r.sections.find((s) => s.name === 'Short span (x)')!;
     const sy = r.sections.find((s) => s.name === 'Long span (y)')!;
-    expectRel(sx.MEd / 1e6, 14.763, 0.02);
-    expectRel(sy.MEd / 1e6, 8.020, 0.02);
+    // elastic plate moments (checked against the Navier series); the sections carry Wood–Armer design moments, never less
+    expectRel(r.plate!.summary.mxSpan / 1e3, 14.763, 0.02);
+    expectRel(r.plate!.summary.mySpan / 1e3, 8.020, 0.02);
+    expect(sx.MEd).toBeGreaterThanOrEqual(r.plate!.summary.mxSpan * 1e3);
+    expect(sy.MEd).toBeGreaterThanOrEqual(r.plate!.summary.mySpan * 1e3);
+    expectRel(sx.MEd, r.plate!.summary.design.mxBottom * 1e3, 1e-9);
   });
   test('the inner layer has the smaller effective depth', () => {
     const sx = r.sections.find((s) => s.name === 'Short span (x)')!;

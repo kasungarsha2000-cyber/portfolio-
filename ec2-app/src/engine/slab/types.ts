@@ -114,6 +114,8 @@ export interface SlabResult {
       topEdges: Partial<Record<'left' | 'right' | 'bottom' | 'top', { dia: number; spacing: number; length: number }>>;
       /** top mesh over the whole panel for load reversal under wind uplift */
       topMesh?: { x: { dia: number; spacing: number }; y: { dia: number; spacing: number } };
+      /** corner bars (9.3.1.3): top and bottom, both directions, over `length` from each held corner */
+      corners?: { dia: number; spacing: number; length: number; held: ['left' | 'right', 'bottom' | 'top'][] };
     };
   };
   docs: DocId[];

@@ -17,6 +17,8 @@ export interface PlateModel {
   edges: { left: PlateEdge; right: PlateEdge; bottom: PlateEdge; top: PlateEdge };
   nx?: number;
   ny?: number;
+  /** width over which edge reactions are averaged for the design shear, model length units (default 1000 mm) */
+  shearWidth?: number;
 }
 
 export interface PlateResult {
@@ -36,6 +38,19 @@ export interface PlateResult {
     mxyCorner: number;
     /** largest line reaction along each edge (corner nodes excluded), N/mm; 0 for a free edge */
     edgeShear: { left: number; right: number; bottom: number; top: number };
+    /**
+     * Design quantities (magnitudes, same units as the moments):
+     * Wood–Armer bottom moments over the panel outside the held-corner zones (0.2·min(lx, ly) squares, which get corner bars),
+     * Wood–Armer top moments along each edge line, the top twisting steel along each free edge,
+     * and edge reactions averaged over shearWidth.
+     */
+    design: {
+      mxBottom: number;
+      myBottom: number;
+      edgeTop: { left: number; right: number; bottom: number; top: number };
+      freeEdgeTop: { left: number; right: number; bottom: number; top: number };
+      edgeShear: { left: number; right: number; bottom: number; top: number };
+    };
   };
   /** sum of all vertical support reactions, N (equals q·lx·ly) */
   reactions: { total: number };
@@ -77,6 +92,26 @@ function elementOperators(hx: number, hy: number) {
 
 const GP = [0.5 - Math.sqrt(0.15), 0.5, 0.5 + Math.sqrt(0.15)];
 const GW = [5 / 18, 8 / 18, 5 / 18];
+
+/**
+ * Wood–Armer design moments from (m_x, m_y, m_xy): bottom (x, y) and top (x, y) as non-negative magnitudes.
+ * Bottom: m_x + |m_xy|, m_y + |m_xy|; where one goes negative it is set to 0 and the other becomes m + m_xy²/|m|.
+ * Top: the same with m − |m_xy|.
+ */
+export function woodArmer(mx: number, my: number, mxy: number): { xb: number; yb: number; xt: number; yt: number } {
+  const t = Math.abs(mxy);
+  const t2 = mxy * mxy;
+  let xb = mx + t;
+  let yb = my + t;
+  if (xb < 0) { xb = 0; yb = Math.abs(mx) > 1e-12 ? my + t2 / Math.abs(mx) : my + t; }
+  if (yb < 0) { yb = 0; xb = Math.abs(my) > 1e-12 ? Math.max(0, mx + t2 / Math.abs(my)) : Math.max(0, mx + t); }
+  let xt = mx - t;
+  let yt = my - t;
+  if (xt > 0) { xt = 0; yt = Math.abs(mx) > 1e-12 ? my - t2 / Math.abs(mx) : my - t; }
+  if (yt > 0) { yt = 0; xt = Math.abs(my) > 1e-12 ? Math.min(0, mx - t2 / Math.abs(my)) : Math.min(0, mx - t); }
+  const z = (v: number) => (Math.abs(v) < 1e-15 ? 0 : v);
+  return { xb: z(Math.max(0, xb)), yb: z(Math.max(0, yb)), xt: z(Math.max(0, -xt)), yt: z(Math.max(0, -yt)) };
+}
 
 export function analysePlate(m: PlateModel): PlateResult {
   const nx = m.nx ?? 24;
@@ -222,7 +257,7 @@ export function analysePlate(m: PlateModel): PlateResult {
 
   const mid = (n: number, f: (k: number) => number) => (n % 2 === 0 ? f(n / 2) : (f((n - 1) / 2) + f((n + 1) / 2)) / 2);
   const flat = (g: number[][]) => g.flat();
-  const summary = {
+  const summary: PlateResult['summary'] = {
     wMax: Math.max(...flat(w)),
     mxSpan: Math.max(0, ...flat(mx)),
     mySpan: Math.max(0, ...flat(my)),
@@ -235,7 +270,71 @@ export function analysePlate(m: PlateModel): PlateResult {
       bottom: edgeMax([...Array(nx - 1).keys()].map((k) => node(k + 1, 0)), hx),
       top: edgeMax([...Array(nx - 1).keys()].map((k) => node(k + 1, ny)), hx),
     },
+    design: { mxBottom: 0, myBottom: 0, edgeTop: { left: 0, right: 0, bottom: 0, top: 0 }, freeEdgeTop: { left: 0, right: 0, bottom: 0, top: 0 }, edgeShear: { left: 0, right: 0, bottom: 0, top: 0 } },
   };
+  // ---------- design quantities ----------
+  const cz = 0.2 * Math.min(m.lx, m.ly);
+  const held = (a: PlateEdge, b: PlateEdge) => a !== 'free' && b !== 'free';
+  const cornersHeld = [
+    { x: 0, y: 0, on: held(m.edges.left, m.edges.bottom) },
+    { x: m.lx, y: 0, on: held(m.edges.right, m.edges.bottom) },
+    { x: 0, y: m.ly, on: held(m.edges.left, m.edges.top) },
+    { x: m.lx, y: m.ly, on: held(m.edges.right, m.edges.top) },
+  ].filter((c) => c.on);
+  const inCornerZone = (i: number, j: number) => cornersHeld.some((c) => Math.abs(xs[i] - c.x) <= cz + 1e-9 && Math.abs(ys[j] - c.y) <= cz + 1e-9);
+  const wa = (i: number, j: number) => woodArmer(mx[j][i], my[j][i], mxy[j][i]);
+  let mxBottom = 0;
+  let myBottom = 0;
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) {
+      if (inCornerZone(i, j)) continue;
+      const d = wa(i, j);
+      mxBottom = Math.max(mxBottom, d.xb);
+      myBottom = Math.max(myBottom, d.yb);
+    }
+  const lineMax = (pts: [number, number][], f: (d: ReturnType<typeof woodArmer>) => number) =>
+    Math.max(0, ...pts.filter(([i, j]) => !inCornerZone(i, j)).map(([i, j]) => f(wa(i, j))));
+  const lines = {
+    left: [...Array(ny + 1).keys()].map((j) => [0, j] as [number, number]),
+    right: [...Array(ny + 1).keys()].map((j) => [nx, j] as [number, number]),
+    bottom: [...Array(nx + 1).keys()].map((i) => [i, 0] as [number, number]),
+    top: [...Array(nx + 1).keys()].map((i) => [i, ny] as [number, number]),
+  };
+  const edgeTop = {
+    left: m.edges.left === 'fixed' ? lineMax(lines.left, (d) => d.xt) : 0,
+    right: m.edges.right === 'fixed' ? lineMax(lines.right, (d) => d.xt) : 0,
+    bottom: m.edges.bottom === 'fixed' ? lineMax(lines.bottom, (d) => d.yt) : 0,
+    top: m.edges.top === 'fixed' ? lineMax(lines.top, (d) => d.yt) : 0,
+  };
+  const freeEdgeTop = {
+    left: m.edges.left === 'free' ? lineMax(lines.left, (d) => Math.max(d.xt, d.yt)) : 0,
+    right: m.edges.right === 'free' ? lineMax(lines.right, (d) => Math.max(d.xt, d.yt)) : 0,
+    bottom: m.edges.bottom === 'free' ? lineMax(lines.bottom, (d) => Math.max(d.xt, d.yt)) : 0,
+    top: m.edges.top === 'free' ? lineMax(lines.top, (d) => Math.max(d.xt, d.yt)) : 0,
+  };
+  const width = m.shearWidth ?? 1000;
+  const inner = (n: number) => [...Array(n - 1).keys()].map((k) => k + 1);
+  summary.design = {
+    mxBottom, myBottom, edgeTop, freeEdgeTop,
+    edgeShear: {
+      left: edgeAvg(inner(ny).map((k) => node(0, k)), inner(ny).map((k) => ys[k]), hy),
+      right: edgeAvg(inner(ny).map((k) => node(nx, k)), inner(ny).map((k) => ys[k]), hy),
+      bottom: edgeAvg(inner(nx).map((k) => node(k, 0)), inner(nx).map((k) => xs[k]), hx),
+      top: edgeAvg(inner(nx).map((k) => node(k, ny)), inner(nx).map((k) => xs[k]), hx),
+    },
+  };
+  /** largest line reaction averaged over `width` along the edge (corner nodes excluded) */
+  function edgeAvg(nodes: number[], pos: number[], trib: number): number {
+    const r = nodes.map((nd) => Math.abs(react[nd]) / trib);
+    let best = 0;
+    for (let a = 0; a < r.length; a++) {
+      let sum = 0;
+      let cnt = 0;
+      for (let b = 0; b < r.length; b++) if (Math.abs(pos[b] - pos[a]) <= width / 2 + 1e-9) { sum += r[b]; cnt++; }
+      best = Math.max(best, sum / cnt);
+    }
+    return best;
+  }
   function edgeMax(nodes: number[], trib: number): number {
     return Math.max(0, ...nodes.map((nd) => Math.abs(react[nd]) / trib));
   }

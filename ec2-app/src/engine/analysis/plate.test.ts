@@ -1,7 +1,7 @@
 // Plate validation against Timoshenko & Woinowsky-Krieger (ν = 0.3) and the Navier series.
 import { expectRel } from '../../test/expectRel';
 import { navier } from '../../test/navier';
-import { analysePlate, type PlateModel } from './plate';
+import { analysePlate, woodArmer, type PlateModel } from './plate';
 
 const ss = { left: 'simple', right: 'simple', bottom: 'simple', top: 'simple' } as const;
 const cl = { left: 'fixed', right: 'fixed', bottom: 'fixed', top: 'fixed' } as const;
@@ -66,3 +66,35 @@ describe('analysePlate (ACM rectangular elements)', () => {
     expect(performance.now() - t0).toBeLessThan(150);
   });
 });
+
+describe('design quantities (Wood–Armer moments, averaged shear)', () => {
+  test('woodArmer: pure twist needs |m_xy| top and bottom in both directions', () => {
+    expect(woodArmer(0, 0, 1)).toEqual({ xb: 1, yb: 1, xt: 1, yt: 1 });
+  });
+  test('woodArmer: pure sagging in x needs bottom x steel only', () => {
+    expect(woodArmer(2, 0, 0)).toEqual({ xb: 2, yb: 0, xt: 0, yt: 0 });
+  });
+  test('woodArmer: the corrected cases when one direction would go negative', () => {
+    expect(woodArmer(-2, 1, 1)).toEqual({ xb: 0, yb: 1.5, xt: 3, yt: 0 });
+  });
+  test('simply supported square: bottom design moments include twisting outside the corner zones', () => {
+    const r = analysePlate(base(1, 1, ss));
+    expect(r.summary.design.mxBottom).toBeGreaterThanOrEqual(r.summary.mxSpan);
+    expect(r.summary.design.mxBottom).toBeLessThan(1.35 * r.summary.mxSpan);
+  });
+  test('clamped square: the edge top design moment is the mid-edge hogging', () => {
+    expectRel(analysePlate(base(1, 1, cl)).summary.design.edgeTop.left, 0.0513, 0.05);
+  });
+  test('a free edge reports the top steel needed for twisting along it', () => {
+    const r = analysePlate(base(4, 6, { left: 'fixed', right: 'fixed', bottom: 'simple', top: 'free' }, 0.2));
+    expect(r.summary.design.freeEdgeTop.top).toBeGreaterThan(0);
+    expect(r.summary.design.freeEdgeTop.left).toBe(0);
+  });
+  test('shear averaged over the design width smooths the free-corner peaks but not a smooth edge', () => {
+    const c = analysePlate({ ...base(4, 6, { left: 'fixed', right: 'free', bottom: 'free', top: 'free' }, 0.2), shearWidth: 1 });
+    expect(c.summary.design.edgeShear.left).toBeLessThan(0.9 * c.summary.edgeShear.left);
+    const s = analysePlate({ ...base(1, 1, ss), shearWidth: 0.2 });
+    expect(s.summary.design.edgeShear.left).toBeGreaterThan(0.95 * s.summary.edgeShear.left);
+  });
+});
+

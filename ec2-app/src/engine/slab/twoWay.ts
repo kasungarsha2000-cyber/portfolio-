@@ -104,8 +104,13 @@ function run(original: TwoWaySlabInput): SlabResult {
       result: q('D', D / 1e9, 'MNm²/m', 2), status: 'info',
     }),
     step({
-      id: 'plate-moments', title: `Design moments for w_d = ${fmt(wdMax, 3)} kN/m²`, refs: [{ doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
+      id: 'plate-moments', title: `Elastic moments for w_d = ${fmt(wdMax, 3)} kN/m²`, refs: [{ doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
       note: `m_x,span = ${fmt(S.mxSpan / 1000, 2)}, m_y,span = ${fmt(S.mySpan / 1000, 2)}, m_x,left/right = ${fmt(S.mxEdge.left / 1000, 2)} / ${fmt(S.mxEdge.right / 1000, 2)}, m_y,bottom/top = ${fmt(S.myEdge.bottom / 1000, 2)} / ${fmt(S.myEdge.top / 1000, 2)}, |m_xy,corner| = ${fmt(S.mxyCorner / 1000, 2)} kNm/m.`,
+    }),
+    step({
+      id: 'wood-armer', title: 'Design moments including twisting (Wood–Armer)', refs: [{ doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
+      latexSymbolic: 'm^{*}_{x} = m_x \\pm |m_{xy}|,\\quad m^{*}_{y} = m_y \\pm |m_{xy}|',
+      note: `Bars run in x and y only, so the twisting moment m_xy is added to the bending moments (+ for bottom bars, − for top bars; when one direction would go the wrong way it is set to zero and the other takes m_xy²/|m|). Bottom: m*_x = ${fmt(S.design.mxBottom / 1000, 2)}, m*_y = ${fmt(S.design.myBottom / 1000, 2)} kNm/m, outside the corner zones (0.2·l_x squares at held corners, which get corner bars). Top along continuous edges: left/right ${fmt(S.design.edgeTop.left / 1000, 2)} / ${fmt(S.design.edgeTop.right / 1000, 2)}, bottom/top ${fmt(S.design.edgeTop.bottom / 1000, 2)} / ${fmt(S.design.edgeTop.top / 1000, 2)} kNm/m.`,
     }),
   ];
   groups.push({ id: 'analysis', title: 'Analysis', steps: analysisSteps });
@@ -139,14 +144,17 @@ function run(original: TwoWaySlabInput): SlabResult {
   const MySpan = S.mySpan * 1000;
   // wind uplift reverses every moment in proportion (linear plate): span moments hog, continuous-edge moments sag
   const fRev = wdMin < 0 ? -wdMin / wdMax : 0;
-  const MxBot = Math.max(MxSpan, fRev * Math.max(Math.abs(S.mxEdge.left), Math.abs(S.mxEdge.right)) * 1000);
-  const MyBot = Math.max(MySpan, fRev * Math.max(Math.abs(S.myEdge.bottom), Math.abs(S.myEdge.top)) * 1000);
+  // bars are designed for the Wood–Armer moments (twisting included); deflection and crack control use them too where bars are chosen
+  const MxDes = S.design.mxBottom * 1000;
+  const MyDes = S.design.myBottom * 1000;
+  const MxBot = Math.max(MxDes, fRev * Math.max(S.design.edgeTop.left, S.design.edgeTop.right) * 1000);
+  const MyBot = Math.max(MyDes, fRev * Math.max(S.design.edgeTop.bottom, S.design.edgeTop.top) * 1000);
   // crack control (7.3.3) is a bar-selection criterion when h > 200; quasi-permanent moments scale with the load
   const crackCreep = h > 200 ? creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 }) : null;
   const kqp = loads.sls.quasiPermanent / wdMax;
   const crackOk = (Mqp: number) => crackAccept({ h, c, p, fyk: input.fyk, exposure: input.exposure, phi: crackCreep ? crackCreep.value.phi : null, Mqp });
-  const deflX = (deflMode.kind === 'two-way' || deflMode.kind === 'x') && MxSpan > 0 ? spanDepthOk(deflMode.system, lx, MxSpan) : null;
-  const deflY = deflMode.kind === 'y' && MySpan > 0 ? spanDepthOk(deflMode.system, ly, MySpan) : null;
+  const deflX = (deflMode.kind === 'two-way' || deflMode.kind === 'x') && MxSpan > 0 ? spanDepthOk(deflMode.system, lx, MxBot) : null;
+  const deflY = deflMode.kind === 'y' && MySpan > 0 ? spanDepthOk(deflMode.system, ly, MyBot) : null;
   const bx = chooseBars({ ...choose, MEd: MxBot, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: allOf(deflX, crackOk(MxSpan * kqp)) });
   if (!bx.best) return failResult(input, noBarsMessage(bx), groups, warnings);
   const X = bx.best;
@@ -174,11 +182,10 @@ function run(original: TwoWaySlabInput): SlabResult {
   checks.push(makeCheck('flexure-y', 'Bending — long span (A_s,req / A_s,prov)', q('A_{s,req}', AsY, 'mm²/m', 1), q('A_{s,prov}', Y.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
 
   // ---------- top bars along continuous edges ----------
-  const edgeMoment: Record<EdgeName, number> = { left: S.mxEdge.left, right: S.mxEdge.right, bottom: S.myEdge.bottom, top: S.myEdge.top };
   const topEdges: Partial<Record<EdgeName, { dia: number; spacing: number; length: number; choice: BarChoice; AsReq: number }>> = {};
   for (const e of EDGES) {
     if (edges[e] !== 'continuous') continue;
-    const M = Math.max(0, -edgeMoment[e]) * 1000;
+    const M = S.design.edgeTop[e] * 1000;
     if (M <= 0) continue;
     const cantilever = deflMode.kind === 'cantilever' && deflMode.edge === e ? spanDepthOk('cantilever', deflMode.leff, M, ' (cantilever)') : null;
     const pick = chooseBars({ ...choose, MEd: M, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept: allOf(cantilever, crackOk(M * kqp)) });
@@ -193,8 +200,8 @@ function run(original: TwoWaySlabInput): SlabResult {
   // ---------- load reversal: top mesh over the panel for the hogging that wind uplift causes ----------
   let topMesh: { x: BarChoice; y: BarChoice } | null = null;
   if (fRev > 0 && MxSpan > 0) {
-    const Mtx = fRev * MxSpan;
-    const Mty = fRev * MySpan;
+    const Mtx = fRev * MxDes;
+    const Mty = fRev * MyDes;
     const tx = chooseBars({ ...choose, MEd: Mtx, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
     if (!tx.best) return failResult(input, noBarsMessage(tx), groups, warnings);
     const TX = tx.best;
@@ -217,24 +224,40 @@ function run(original: TwoWaySlabInput): SlabResult {
     topMesh = { x: TX, y: TY };
   }
 
+  // ---------- free edges (9.3.1.4): top bars of the U-bars for the twisting along the edge ----------
+  for (const e of EDGES) {
+    if (edges[e] !== 'free') continue;
+    const M = S.design.freeEdgeTop[e] * 1000;
+    if (!(M > 1e-6 * Math.max(MxBot, MyBot, 1))) continue;
+    const pick = chooseBars({ ...choose, MEd: M, delta: 1 });
+    if (!pick.best) return failResult(input, noBarsMessage(pick), groups, warnings);
+    const T = pick.best;
+    const AsReq = flexGroup(`free-edge-${e}`, `Free edge ${e}: top bars for twisting (U-bars)`, M, T, pick.tried, `Top bars along the free ${e} edge provided`);
+    checks.push(makeCheck(`flexure-free-edge-${e}`, `Free edge ${e}, twisting (A_s,req / A_s,prov)`, q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', T.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '9.3.1.4(1)' }]));
+  }
+
   // ---------- corners (9.3.1.3) ----------
   const corners: [EdgeName, EdgeName][] = [['left', 'bottom'], ['right', 'bottom'], ['left', 'top'], ['right', 'top']];
   const heldCorners = corners.filter(([e1, e2]) => edges[e1] !== 'free' && edges[e2] !== 'free');
+  let cornerBars: { dia: number; spacing: number; length: number; held: ['left' | 'right', 'bottom' | 'top'][] } | null = null;
   if (heldCorners.length && S.mxyCorner > 0) {
     const Mt = S.mxyCorner * 1000;
     const pick = chooseBars({ ...choose, MEd: Mt, delta: 1 });
+    const rule = step({
+      id: 'corner-rule', title: 'Corners held down', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.3(1)' }], status: 'info',
+      note: `${heldCorners.length} corner(s) are restrained against lifting, so corner reinforcement is needed. It is designed here for the elastic twisting moment |m_xy| = ${fmt(Mt / 1e6, 2)} kNm/m and placed top and bottom, in both directions, over 0.2·l_x = ${fmt(0.2 * lx, 0)} mm from each corner.`,
+    });
     if (pick.best) {
       const f = designFlexure({ MEd: Mt, b: 1000, d: pick.best.d, fcd, fyd, c, delta: 1 }, p);
       groups.push({
         id: 'corners', title: 'Corner reinforcement (top and bottom, both directions)',
-        steps: [
-          step({
-            id: 'corner-rule', title: 'Corners held down', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.3(1)' }], status: 'info',
-            note: `${heldCorners.length} corner(s) are restrained against lifting, so corner reinforcement is needed. It is designed here for the elastic twisting moment |m_xy| = ${fmt(Mt / 1e6, 2)} kNm/m and placed top and bottom, in both directions, over 0.2·l_x = ${fmt(0.2 * lx, 0)} mm from each corner.`,
-          }),
-          ...f.steps,
-          barsStep('bars', 'Corner bars provided (each layer)', { ...pick.best, AsReq: f.value.ok ? f.value.AsReq : pick.best.AsMax }, pick.tried, true),
-        ],
+        steps: [rule, ...f.steps, barsStep('bars', 'Corner bars provided (each layer)', { ...pick.best, AsReq: f.value.ok ? f.value.AsReq : pick.best.AsMax }, pick.tried, true)],
+      });
+      cornerBars = { dia: pick.best.dia, spacing: pick.best.spacing, length: 0.2 * lx, held: heldCorners as ['left' | 'right', 'bottom' | 'top'][] };
+    } else {
+      groups.push({
+        id: 'corners', title: 'Corner reinforcement (top and bottom, both directions)',
+        steps: [rule, step({ id: 'corner-none', title: 'No corner bar arrangement found', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.3(1)' }], status: 'fail', note: noBarsMessage(pick) })],
       });
     }
   }
@@ -250,14 +273,14 @@ function run(original: TwoWaySlabInput): SlabResult {
     const bottomBars = e === 'left' || e === 'right' ? X : Y;
     const d = top ? top.d : bottomBars.d;
     const AsL = top ? top.AsProv : bottomBars.AsProv;
-    const VEd = S.edgeShear[e] * 1000;
+    const VEd = S.design.edgeShear[e] * 1000;
     return { e, VEd, calc: shearNoLinks({ VEd, bw: 1000, d, AsL, fck: c.fck, gammaC: p.gammaC }, p) };
   });
   const gov = shearEdges.reduce((x, y) => (y.VEd / y.calc.value.VRdc > x.VEd / x.calc.value.VRdc ? y : x));
   groups.push({
     id: 'shear', title: 'Shear',
     steps: [
-      step({ id: 'VEd', title: `Largest support reaction along the ${gov.e} edge`, refs: [{ doc: 'EN1992-1-1', clause: '6.2.1(1)' }], result: q('V_{Ed}', gov.VEd / 1000, 'kN/m', 3), note: 'Line reaction from the plate analysis at the support line (conservative: not reduced to the face).' }),
+      step({ id: 'VEd', title: `Largest support reaction along the ${gov.e} edge`, refs: [{ doc: 'EN1992-1-1', clause: '6.2.1(1)' }], result: q('V_{Ed}', gov.VEd / 1000, 'kN/m', 3), note: 'Line reaction from the plate analysis, averaged over a 1 m width along the edge (as for the 1 m design strip), at the support line (not reduced to the face).' }),
       ...gov.calc.steps,
       step({ id: 'shear-all', title: 'All supported edges', refs: [], status: 'info', note: shearEdges.map((s) => `${s.e}: V_Ed = ${fmt(s.VEd / 1000, 2)}, V_Rd,c = ${fmt(s.calc.value.VRdc / 1000, 2)} kN/m`).join('; ') + '.' }),
     ],
@@ -406,7 +429,7 @@ function run(original: TwoWaySlabInput): SlabResult {
     layout: {
       spans: [lx, ly], supportWidths: EDGES.map((e) => (edges[e] === 'free' ? 0 : input.supportWidth)), h, cnom: X.cnom,
       bottom: { dia: X.dia, spacing: X.spacing }, top: [],
-      twoWay: { lx, ly, bottomY: { dia: Y.dia, spacing: Y.spacing }, edges: { ...edges }, topEdges: topEdgesOut, ...(topMesh ? { topMesh: { x: { dia: topMesh.x.dia, spacing: topMesh.x.spacing }, y: { dia: topMesh.y.dia, spacing: topMesh.y.spacing } } } : {}) },
+      twoWay: { lx, ly, bottomY: { dia: Y.dia, spacing: Y.spacing }, edges: { ...edges }, topEdges: topEdgesOut, ...(topMesh ? { topMesh: { x: { dia: topMesh.x.dia, spacing: topMesh.x.spacing }, y: { dia: topMesh.y.dia, spacing: topMesh.y.spacing } } } : {}), ...(cornerBars ? { corners: cornerBars } : {}) },
     },
     docs: usedBs ? [...docsFor(input.na), 'BS8110-1'] : docsFor(input.na), warnings,
   };

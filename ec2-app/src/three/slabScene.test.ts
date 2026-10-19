@@ -51,4 +51,10 @@ describe('buildSlabScene', () => {
     const r = designOneWaySlab({ ...EXAMPLES.singleSpan, h: 150, loads: { superimposedG: 0, category: 'H', qk: 0.4, partitions: 0, wk: -6 } });
     expect(count(buildSlabScene(r, { showLoads: false }), 'bars-top')).toBe(Math.floor(3000 / r.layout.topFull!.spacing) + 1);
   });
+
+  test('corner bars of a two-way panel are drawn top and bottom at each held corner', () => {
+    const r = designTwoWaySlab(TWO_WAY_EXAMPLE);
+    expect(count(buildSlabScene(r, { showLoads: false }), 'bars-corner')).toBeGreaterThan(0);
+  });
 });
+

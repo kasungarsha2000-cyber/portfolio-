@@ -5,6 +5,7 @@ export const SCENE_COLOURS = {
   bottomY: '#374151',
   distribution: '#6b7280',
   top: '#22c55e',
+  corner: '#15803d',
   support: '#cbd5e1',
   fixed: '#94a3b8',
   G: '#6b7280',

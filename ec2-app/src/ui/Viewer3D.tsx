@@ -148,6 +148,7 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: SlabResult }>(funct
     [SCENE_COLOURS.bottom, twoWay ? 'Bottom bars, short span' : 'Bottom bars'],
     ...(twoWay ? [[SCENE_COLOURS.bottomY, 'Bottom bars, long span'] as [string, string]] : [[SCENE_COLOURS.distribution, 'Distribution bars'] as [string, string]]),
     ...((result.layout.top.length > 0 || !!result.layout.topFull || !!result.layout.twoWay?.topMesh || Object.keys(result.layout.twoWay?.topEdges ?? {}).length > 0) ? [[SCENE_COLOURS.top, 'Top bars'] as [string, string]] : []),
+    ...(result.layout.twoWay?.corners ? [[SCENE_COLOURS.corner, 'Corner bars (top and bottom)'] as [string, string]] : []),
     ...(showLoads ? ([[SCENE_COLOURS.G, 'Permanent load G'], [SCENE_COLOURS.Q, 'Imposed load Q'], ...(result.input.loads.wk ? [[SCENE_COLOURS.W, 'Wind W']] : [])] as [string, string][]) : []),
   ];
 

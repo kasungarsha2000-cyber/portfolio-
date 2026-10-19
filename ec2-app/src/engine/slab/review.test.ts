@@ -230,3 +230,26 @@ describe('wind-leading combinations are pattern-loaded', () => {
     expect(ids).toEqual(expect.arrayContaining(['W-lead/all', 'W-lead/alt-odd', 'W-lead/alt-even']));
   });
 });
+
+describe('two-way: twisting, shear width, corner and free-edge bars', () => {
+  test('shear uses the line reaction averaged over 1 m', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'continuous', right: 'continuous', bottom: 'simple', top: 'free' } });
+    const shear = r.checks.find((c) => c.id === 'shear')!;
+    const averaged = Object.values(r.plate!.summary.design.edgeShear);
+    expect(averaged.some((v) => Math.abs(v - shear.demand.value) < 1e-6)).toBe(true);
+  });
+
+  test('corner bars appear in the layout and the 3D model', () => {
+    const r = designTwoWaySlab(TWO_WAY_EXAMPLE);
+    const cz = r.layout.twoWay!.corners!;
+    expect(cz.held).toHaveLength(4);
+    expect(cz.length).toBeCloseTo(0.2 * Math.min(r.layout.twoWay!.lx, r.layout.twoWay!.ly), 6);
+    expect(cz.dia).toBeGreaterThan(0);
+  });
+
+  test('a free edge gets U-bars designed for the twisting along it', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'continuous', right: 'continuous', bottom: 'simple', top: 'free' } });
+    expect(r.checks.map((c) => c.id)).toContain('flexure-free-edge-top');
+  });
+});
+
