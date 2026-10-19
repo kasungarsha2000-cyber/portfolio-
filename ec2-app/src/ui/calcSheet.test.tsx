@@ -61,3 +61,21 @@ describe('calc sheet typography', () => {
   });
 });
 
+describe('clause popups', () => {
+  test('clicking a reference opens its clause note with the page, and Escape closes it', () => {
+    render(<CalcSheet groups={result.groups} openAll />);
+    fireEvent.click(screen.getAllByText('EN 1992-1-1 §3.1.2, Table 3.1')[0].closest('button')!);
+    const dlg = screen.getByRole('dialog');
+    expect(dlg.textContent).toContain('Table 3.1 — strength and deformation of concrete');
+    expect(dlg.textContent).toContain('PDF page 31');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('a National Annex badge opens its NA row', () => {
+    render(<CalcSheet groups={result.groups} openAll />);
+    fireEvent.click(screen.getAllByText('NA to SLS EN 1992-1-1 §3.1.6(1)P, Table NA.1')[0].closest('button')!);
+    expect(screen.getByRole('dialog').textContent).toContain('0.85');
+  });
+});
+

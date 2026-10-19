@@ -1,5 +1,6 @@
 import { ProfileUnavailableError } from '../errors';
 import { refText } from '../report/docs';
+import type { Ref } from '../report/types';
 import { RECOMMENDED } from './recommended';
 import { SRI_LANKA } from './sriLanka';
 import type { NaId, NdpProfile } from './types';
@@ -22,10 +23,11 @@ export function getProfile(id: NaId): NdpProfile {
 }
 
 /** The NDP badge shown on a calc-sheet step that uses this profile value. */
-export function ndpBadge(p: NdpProfile, key: string, symbol: string, value: string): { symbol: string; value: string; source: string; verified: boolean } {
+export function ndpBadge(p: NdpProfile, key: string, symbol: string, value: string): { symbol: string; value: string; source: string; verified: boolean; ref: Ref } {
   const ref = p.sources[key];
   if (!ref) throw new Error(`No source recorded for NDP "${key}"`);
-  return { symbol, value, source: refText(ref), verified: ref.verified };
+  const { verified, ...plain } = ref;
+  return { symbol, value, source: refText(ref), verified, ref: plain };
 }
 
 export function listProfiles(): { id: NaId; label: string; available: boolean }[] {

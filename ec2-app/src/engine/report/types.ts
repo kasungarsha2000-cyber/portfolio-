@@ -31,7 +31,7 @@ export interface Step {
   status?: Status;
   /** Set when the value used is a Nationally Determined Parameter. */
   /** a Nationally Determined Parameter used by this step; `verified` = checked against the source page */
-  ndp?: { symbol: string; value: string; source: string; verified?: boolean };
+  ndp?: { symbol: string; value: string; source: string; verified?: boolean; ref?: Ref };
   note?: string;
 }
 

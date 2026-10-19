@@ -1,0 +1,52 @@
+import { EXAMPLES, TWO_WAY_EXAMPLE } from '../slab/examples';
+import { designOneWaySlab } from '../slab/oneWay';
+import { designTwoWaySlab } from '../slab/twoWay';
+import type { SlabResult } from '../slab/types';
+import { clauseNote } from './clauses';
+import type { Ref } from './types';
+
+const results: SlabResult[] = [
+  designOneWaySlab(EXAMPLES.singleSpan),
+  designOneWaySlab({ ...EXAMPLES.singleSpan, endFixityNotModelled: true, h: 300, clearSpans: [7000], expression: '6.10ab' }),
+  designOneWaySlab(EXAMPLES.continuous),
+  designOneWaySlab({ ...EXAMPLES.continuous, slOption: 'b', delta: 0.85, na: 'recommended', loads: { ...EXAMPLES.continuous.loads, wk: 1 } }),
+  designOneWaySlab(EXAMPLES.cantilever),
+  designOneWaySlab(EXAMPLES.canopy),
+  designOneWaySlab({ ...EXAMPLES.continuous, h: 150, loads: { superimposedG: 0, category: 'H', qk: 0.4, partitions: 0, wk: 1 } }),
+  designOneWaySlab({ ...EXAMPLES.continuous, h: 150, loads: { superimposedG: 0, category: 'H', qk: 0.4, partitions: 0, wk: -6 } }),
+  designTwoWaySlab(TWO_WAY_EXAMPLE),
+  designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 250, edges: { left: 'continuous', right: 'continuous', bottom: 'simple', top: 'free' } }),
+  designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 150, loads: { superimposedG: 0, category: 'H', qk: 0.4, partitions: 0, wk: -6 } }),
+];
+
+const refs: Ref[] = [];
+for (const r of results) {
+  for (const g of r.groups) for (const s of g.steps) {
+    refs.push(...s.refs);
+    if (s.ndp?.ref) refs.push(s.ndp.ref);
+  }
+  for (const c of r.checks) refs.push(...c.refs);
+}
+
+describe('clause popups', () => {
+  test('every reference the calc sheet can show has a written summary and a page', () => {
+    const missing = refs.filter((r) => {
+      const n = clauseNote(r);
+      return !n.clause || !n.page || ((r.table || r.figure || r.expression) && !n.item);
+    });
+    expect([...new Set(missing.map((r) => JSON.stringify(r)))]).toEqual([]);
+  });
+
+  test('a table reference gives the clause, the table and the page', () => {
+    const n = clauseNote({ doc: 'EN1992-1-1', clause: '3.1.2', table: '3.1' });
+    expect(n.heading).toBe('EN 1992-1-1:2004, clause 3.1.2, Table 3.1');
+    expect(n.item!.title).toContain('Table 3.1');
+    expect(n.page).toEqual({ pdf: 31, printed: '29' });
+  });
+
+  test('an unknown reference still gives a heading, without inventing a summary', () => {
+    const n = clauseNote({ doc: 'EN1992-1-1', clause: '12.9.9' });
+    expect(n.heading).toContain('12.9.9');
+    expect(n.clause).toBeUndefined();
+  });
+});
