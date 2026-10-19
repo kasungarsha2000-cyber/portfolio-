@@ -37,3 +37,6 @@ build/
 # Design docs and the EC2 app source (only the built ec2-design/ folder ships)
 docs/
 ec2-app/
+
+# Plan execution workspace (superpowers)
+.superpowers/
