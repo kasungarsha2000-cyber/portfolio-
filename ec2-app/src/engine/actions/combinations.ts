@@ -13,6 +13,10 @@ export interface UlsCase {
   gd: number;
   /** all variable parts (imposed + wind, signed), kN/m² */
   qd: number;
+  /** imposed part of qd — pattern-loaded on continuous slabs */
+  qImposed: number;
+  /** wind part of qd (signed) — acts on every span at once */
+  qWind: number;
   /** gd + qd, positive downward */
   wd: number;
   leading: 'Q' | 'W' | null;
@@ -42,45 +46,62 @@ export function ulsCases(a: Loads & { expression: '6.10' | '6.10ab' }, p: NdpPro
   const gQ = p.gammaQ;
   const cases: UlsCase[] = [];
   const steps: Step[] = [];
-  const add = (c: Omit<UlsCase, 'wd'>, sym: string, sub: string, refs: Ref[]) => {
-    const wd = c.gd + c.qd;
-    cases.push({ ...c, wd });
+  // EN 1991-1-1 3.3.2(1): on roofs (category H) imposed load need not be combined with wind, so each is taken on its own
+  const roof = a.psiGroup === 'H' && down;
+  const withWind = down && !roof;
+  const add = (c: Omit<UlsCase, 'wd' | 'qd'>, sym: string, sub: string, refs: Ref[]) => {
+    const qd = c.qImposed + c.qWind;
+    const wd = c.gd + qd;
+    cases.push({ ...c, qd, wd });
     steps.push(step({
       id: `uls-${c.id}`, title: c.label, refs,
       latexSymbolic: sym, latexSubstituted: `${sub} = ${n(wd)}\\ \\text{kN/m}^2`,
       result: { symbol: 'w_d', value: wd, unit: 'kN/m²', digits: 3 },
     }));
   };
-  const windTerm = down ? ` + \\gamma_{Q}\\psi_{0,w} W_k` : '';
-  const windSub = down ? ` + ${gQ} \\times ${psiW} \\times ${n(W)}` : '';
+  const windTerm = withWind ? ` + \\gamma_{Q}\\psi_{0,w} W_k` : '';
+  const windSub = withWind ? ` + ${gQ} \\times ${psiW} \\times ${n(W)}` : '';
+  const accW = withWind ? gQ * psiW * W : 0;
+  // the wind-leading case: wind alone on a roof, otherwise with the imposed load accompanying
+  const wLead = (xiG: string, gSub: string) => ({
+    sym: roof ? `w_d = ${xiG} G_k + \\gamma_{Q} W_k` : `w_d = ${xiG} G_k + \\gamma_{Q} W_k + \\gamma_{Q}\\psi_{0} Q_k`,
+    sub: roof ? `w_d = ${gSub} \\times ${n(a.gk)} + ${gQ} \\times ${n(W)}` : `w_d = ${gSub} \\times ${n(a.gk)} + ${gQ} \\times ${n(W)} + ${gQ} \\times ${psiQ} \\times ${n(a.qk)}`,
+    qImposed: roof ? 0 : gQ * psiQ * a.qk,
+  });
 
   if (a.expression === '6.10') {
-    add({ id: 'Q-lead', label: down ? '6.10, imposed load leading' : '6.10', gammaG: gG, gd: gG * a.gk, qd: gQ * a.qk + (down ? gQ * psiW * W : 0), leading: 'Q', expression: '6.10' },
+    add({ id: 'Q-lead', label: down ? '6.10, imposed load leading' : '6.10', gammaG: gG, gd: gG * a.gk, qImposed: gQ * a.qk, qWind: accW, leading: 'Q', expression: '6.10' },
       `w_d = \\gamma_{G,sup} G_k + \\gamma_{Q} Q_k${windTerm}`,
       `w_d = ${gG} \\times ${n(a.gk)} + ${gQ} \\times ${n(a.qk)}${windSub}`, [REF_6_10, T_A12B]);
-    if (down)
-      add({ id: 'W-lead', label: '6.10, wind leading', gammaG: gG, gd: gG * a.gk, qd: gQ * W + gQ * psiQ * a.qk, leading: 'W', expression: '6.10' },
-        'w_d = \\gamma_{G,sup} G_k + \\gamma_{Q} W_k + \\gamma_{Q}\\psi_{0} Q_k',
-        `w_d = ${gG} \\times ${n(a.gk)} + ${gQ} \\times ${n(W)} + ${gQ} \\times ${psiQ} \\times ${n(a.qk)}`, [REF_6_10, T_A12B, T_A11]);
+    if (down) {
+      const w = wLead('\\gamma_{G,sup}', String(gG));
+      add({ id: 'W-lead', label: roof ? '6.10, wind alone (roof)' : '6.10, wind leading', gammaG: gG, gd: gG * a.gk, qImposed: w.qImposed, qWind: gQ * W, leading: 'W', expression: '6.10' },
+        w.sym, w.sub, [REF_6_10, T_A12B, T_A11]);
+    }
   } else {
     const xi = p.xi;
-    add({ id: '6.10a', label: '6.10a', gammaG: gG, gd: gG * a.gk, qd: gQ * psiQ * a.qk + (down ? gQ * psiW * W : 0), leading: null, expression: '6.10a' },
+    add({ id: '6.10a', label: roof ? '6.10a, imposed load' : '6.10a', gammaG: gG, gd: gG * a.gk, qImposed: gQ * psiQ * a.qk, qWind: accW, leading: null, expression: '6.10a' },
       `w_d = \\gamma_{G,sup} G_k + \\gamma_{Q}\\psi_{0} Q_k${windTerm}`,
       `w_d = ${gG} \\times ${n(a.gk)} + ${gQ} \\times ${psiQ} \\times ${n(a.qk)}${windSub}`,
       [{ doc: 'EN1990', clause: '6.4.3.2(3)', expression: '6.10a' }, T_A12B, T_A11]);
-    add({ id: '6.10b-Q', label: down ? '6.10b, imposed load leading' : '6.10b', gammaG: xi * gG, gd: xi * gG * a.gk, qd: gQ * a.qk + (down ? gQ * psiW * W : 0), leading: 'Q', expression: '6.10b' },
+    if (roof)
+      add({ id: '6.10a-W', label: '6.10a, wind alone (roof)', gammaG: gG, gd: gG * a.gk, qImposed: 0, qWind: gQ * psiW * W, leading: null, expression: '6.10a' },
+        'w_d = \\gamma_{G,sup} G_k + \\gamma_{Q}\\psi_{0,w} W_k',
+        `w_d = ${gG} \\times ${n(a.gk)} + ${gQ} \\times ${psiW} \\times ${n(W)}`,
+        [{ doc: 'EN1990', clause: '6.4.3.2(3)', expression: '6.10a' }, T_A12B, T_A11]);
+    add({ id: '6.10b-Q', label: down ? '6.10b, imposed load leading' : '6.10b', gammaG: xi * gG, gd: xi * gG * a.gk, qImposed: gQ * a.qk, qWind: accW, leading: 'Q', expression: '6.10b' },
       `w_d = \\xi\\gamma_{G,sup} G_k + \\gamma_{Q} Q_k${windTerm}`,
       `w_d = ${xi} \\times ${gG} \\times ${n(a.gk)} + ${gQ} \\times ${n(a.qk)}${windSub}`,
       [{ doc: 'EN1990', clause: '6.4.3.2(3)', expression: '6.10b' }, T_A12B]);
-    if (down)
-      add({ id: '6.10b-W', label: '6.10b, wind leading', gammaG: xi * gG, gd: xi * gG * a.gk, qd: gQ * W + gQ * psiQ * a.qk, leading: 'W', expression: '6.10b' },
-        'w_d = \\xi\\gamma_{G,sup} G_k + \\gamma_{Q} W_k + \\gamma_{Q}\\psi_{0} Q_k',
-        `w_d = ${xi} \\times ${gG} \\times ${n(a.gk)} + ${gQ} \\times ${n(W)} + ${gQ} \\times ${psiQ} \\times ${n(a.qk)}`,
-        [{ doc: 'EN1990', clause: '6.4.3.2(3)', expression: '6.10b' }, T_A12B, T_A11]);
+    if (down) {
+      const w = wLead('\\xi\\gamma_{G,sup}', `${xi} \\times ${gG}`);
+      add({ id: '6.10b-W', label: roof ? '6.10b, wind alone (roof)' : '6.10b, wind leading', gammaG: xi * gG, gd: xi * gG * a.gk, qImposed: w.qImposed, qWind: gQ * W, leading: 'W', expression: '6.10b' },
+        w.sym, w.sub, [{ doc: 'EN1990', clause: '6.4.3.2(3)', expression: '6.10b' }, T_A12B, T_A11]);
+    }
   }
   if (up) {
     const gInf = p.gammaGinf;
-    add({ id: 'W-uplift', label: 'Wind uplift (permanent load favourable)', gammaG: gInf, gd: gInf * a.gk, qd: gQ * W, leading: 'W', expression: a.expression === '6.10' ? '6.10' : '6.10b' },
+    add({ id: 'W-uplift', label: 'Wind uplift (permanent load favourable)', gammaG: gInf, gd: gInf * a.gk, qImposed: 0, qWind: gQ * W, leading: 'W', expression: a.expression === '6.10' ? '6.10' : '6.10b' },
       'w_d = \\gamma_{G,inf} G_k + \\gamma_{Q} W_k',
       `w_d = ${gInf} \\times ${n(a.gk)} + ${gQ} \\times (${n(W)})`, [REF_6_10, T_A12B]);
   }
@@ -94,7 +115,13 @@ export function ulsCases(a: Loads & { expression: '6.10' | '6.10ab' }, p: NdpPro
         : 'Wind acts downwards: each variable action is taken in turn as the leading action.',
     ndp: ndpBadge(p, 'gammaGsup', '\\gamma_{G,sup},\\ \\gamma_{G,inf},\\ \\gamma_{Q},\\ \\xi', `${p.gammaGsup}, ${p.gammaGinf}, ${p.gammaQ}, ${p.xi}`),
   });
-  return { value: cases, steps: [intro, ...steps] };
+  const roofStep = roof
+    ? [step({
+        id: 'uls-roof', title: 'Roof: imposed load and wind taken separately', refs: [{ doc: 'EN1991-1-1', clause: '3.3.2(1)' }], status: 'info',
+        note: 'On roofs, and in particular category H roofs, the imposed load need not be combined with wind, so each is applied on its own.',
+      })]
+    : [];
+  return { value: cases, steps: [intro, ...roofStep, ...steps] };
 }
 
 export function slsLoads(a: Loads, p: NdpProfile): Calc<{ characteristic: number; frequent: number; quasiPermanent: number }> {

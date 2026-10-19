@@ -119,10 +119,11 @@ function run(input: OneWaySlabInput): SlabResult {
   const arr = arrangements(n, p, { slOption: input.slOption, bayArea, qk: loads.Qk, gk: loads.Gk, delta: input.delta, spans: leff });
   analysisSteps.push(...arr.steps);
   if (arr.value.optionCRefused) warnings.push(`Sri Lanka option (c) not used: ${arr.value.optionCRefused.join('; ')}.`);
-  const loadCases = loads.uls.map((u) => ({ id: u.id, gd: u.gd, qd: u.qd, patterned: u.leading !== 'W' }));
-  if (loadCases.some((lc) => !lc.patterned) && n > 1)
+  // wind acts on every span at once (added to the permanent part); only the imposed part is pattern-loaded
+  const loadCases = loads.uls.map((u) => ({ id: u.id, gd: u.gd + u.qWind, qd: u.qImposed, patterned: u.qImposed > 0 }));
+  if (loads.uls.some((u) => u.qWind !== 0) && n > 1)
     analysisSteps.push(step({ id: 'unpatterned', title: 'Wind combinations', refs: [{ doc: 'EN1992-1-1', clause: '5.1.3(1)P' }], status: 'info',
-      note: 'Wind-leading and uplift combinations load every span; pattern loading is applied to the imposed-load combinations.' }));
+      note: 'Wind acts on every span at once, so it is applied to all spans in every arrangement; only the imposed part of each combination is pattern-loaded.' }));
   const env: Envelope = envelope(leff, ends, loadCases, arr.value.list);
   const supportX = env.cases[0].result.supportX;
   const reducible = (s: number) => !((s > 0 && isCant(s - 1)) || (s < n && isCant(s)));

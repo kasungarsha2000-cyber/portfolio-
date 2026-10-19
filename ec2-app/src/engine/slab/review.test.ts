@@ -222,3 +222,11 @@ describe('deferred minors', () => {
     expect(r.message).toMatch(/Closest arrangement tried: H\d+ @ \d+ — (deflection|bending|crack control)/);
   });
 });
+
+describe('wind-leading combinations are pattern-loaded', () => {
+  test('continuous slab with downward wind: the wind-leading case is patterned like the imposed-leading one', () => {
+    const r = designOneWaySlab({ ...EXAMPLES.continuous, slOption: 'b', loads: { ...EXAMPLES.continuous.loads, wk: 1.0 } });
+    const ids = r.envelope!.cases.map((c) => c.caseId);
+    expect(ids).toEqual(expect.arrayContaining(['W-lead/all', 'W-lead/alt-odd', 'W-lead/alt-even']));
+  });
+});

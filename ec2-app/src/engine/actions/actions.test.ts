@@ -43,9 +43,38 @@ describe('ulsCases', () => {
     for (const wk of [null, 0]) {
       const r = ulsCases({ gk: g, qk: q, psiGroup: 'A', wk, expression: '6.10' }, rec);
       expect(JSON.stringify(r)).not.toMatch(/NaN|Infinity/);
-      expect(JSON.stringify(r.value)).not.toMatch(/[Ww]ind|W-/);
+      expect(JSON.stringify(r.value.map((c) => [c.id, c.label, c.leading]))).not.toMatch(/[Ww]ind|W-/);
+      for (const c of r.value) expect(c.qWind).toBe(0);
       expect(r.steps.filter((s) => s.id.startsWith('uls-') && s.id !== 'uls-intro').map((s) => s.id)).toEqual(['uls-Q-lead']);
     }
+  });
+});
+
+describe('ulsCases: imposed and wind parts', () => {
+  test('each case splits its variable part into imposed (pattern-loaded) and wind (every span)', () => {
+    const cs = ulsCases({ gk: g, qk: q, psiGroup: 'A', wk: 0.5, expression: '6.10' }, rec).value;
+    const qLead = cs.find((c) => c.id === 'Q-lead')!;
+    const wLead = cs.find((c) => c.id === 'W-lead')!;
+    expect(qLead.qImposed).toBeCloseTo(1.5 * q, 12);
+    expect(qLead.qWind).toBeCloseTo(1.5 * 0.6 * 0.5, 12);
+    expect(wLead.qImposed).toBeCloseTo(1.5 * 0.7 * q, 12);
+    expect(wLead.qWind).toBeCloseTo(1.5 * 0.5, 12);
+    for (const c of cs) expect(c.qImposed + c.qWind).toBeCloseTo(c.qd, 12);
+  });
+
+  test('on category H roofs imposed load and wind are not combined (EN 1991-1-1 3.3.2(1))', () => {
+    const r = ulsCases({ gk: g, qk: 0.4, psiGroup: 'H', wk: 1.0, expression: '6.10' }, rec);
+    const by = byId(r);
+    expect(by['Q-lead']).toBeCloseTo(1.35 * g + 1.5 * 0.4, 9);
+    expect(by['W-lead']).toBeCloseTo(1.35 * g + 1.5 * 1.0, 9);
+    expect(r.steps.some((s) => s.refs.some((ref) => ref.doc === 'EN1991-1-1' && ref.clause === '3.3.2(1)'))).toBe(true);
+  });
+
+  test('roofs with 6.10a/b get a wind-only 6.10a case as well', () => {
+    const by = byId(ulsCases({ gk: g, qk: 0.4, psiGroup: 'H', wk: 1.0, expression: '6.10ab' }, rec));
+    expect(Object.keys(by).sort()).toEqual(['6.10a', '6.10a-W', '6.10b-Q', '6.10b-W']);
+    expect(by['6.10a-W']).toBeCloseTo(1.35 * g + 1.5 * 0.6 * 1.0, 9);
+    expect(by['6.10b-W']).toBeCloseTo(rec.xi * 1.35 * g + 1.5 * 1.0, 9);
   });
 });
 
