@@ -111,3 +111,37 @@ describe('I5: inputs outside the standard are refused with a plain message', () 
     expect(r.message).toBe('Loads must be 0 or more.');
   });
 });
+
+describe('I2/I4: crack control drives the bar choice and reports real quantities', () => {
+  const crackRow = (r: SlabResult) => r.checks.find((c) => c.id === 'cracking')!;
+  const crackResults = (r: SlabResult) => r.groups.find((g) => g.id === 'cracking')!.steps.flatMap((s) => (s.result ? [s.result.value] : []));
+
+  test('h = 300, three 7 m spans: the automatic bars pass crack control', () => {
+    const r = designOneWaySlab({ ...EXAMPLES.continuous, h: 300, clearSpans: [7000, 7000, 7000] });
+    expect(crackRow(r).status).toBe('pass');
+    expect(r.status).toBe('pass');
+  });
+
+  test('a failing crack check shows the quantities from the calculation', () => {
+    const r = designOneWaySlab({ ...EXAMPLES.continuous, h: 300, clearSpans: [7000, 7000, 7000], bars: { mode: 'manual', dia: 12, spacing: 125, topDia: 16, topSpacing: 225 } });
+    const row = crackRow(r);
+    expect(row.status).toBe('fail');
+    expect(['A_{s,min}', '\\phi', 's']).toContain(row.demand.symbol);
+    if (row.demand.symbol === 'A_{s,min}') expect(crackResults(r)).toContain(row.demand.value);
+    else expect(crackResults(r)).toContain(row.capacity.value);
+  });
+
+  test('two-way: top bars along continuous edges are crack-checked', () => {
+    const r = designTwoWaySlab({
+      ...TWO_WAY_EXAMPLE, h: 250, edges: { left: 'continuous', right: 'continuous', bottom: 'continuous', top: 'continuous' },
+      bars: { mode: 'manual', dia: 10, spacing: 125, topDia: 20, topSpacing: 300 },
+    });
+    // the hogging edge moments are the largest in the panel, so an edge governs the crack check
+    expect(JSON.stringify(r.groups.find((g) => g.id === 'cracking'))).toMatch(/Edge (left|right|bottom|top) \(top bars\) governs/);
+  });
+
+  test('two-way automatic bars pass crack control at h = 250 with continuous edges', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 250, edges: { left: 'continuous', right: 'continuous', bottom: 'continuous', top: 'continuous' } });
+    expect(crackRow(r).status).toBe('pass');
+  });
+});

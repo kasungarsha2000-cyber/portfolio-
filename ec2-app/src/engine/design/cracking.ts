@@ -3,7 +3,7 @@ import { ndpBadge } from '../ndp';
 import type { Exposure, NdpProfile } from '../ndp/types';
 import { texNum } from '../report/format';
 import { step } from '../report/step';
-import type { Calc, Ref, Step } from '../report/types';
+import type { Calc, Quantity, Ref, Step } from '../report/types';
 
 const STRESS_72 = [160, 200, 240, 280, 320, 360, 400, 450];
 const DIA_72: Record<'0.4' | '0.3' | '0.2', number[]> = {
@@ -132,4 +132,21 @@ export function crackControl(
     }),
   ];
   return { value: { exempt: false, AsMin, wmax, maxDia, maxSpacing, ok }, steps };
+}
+
+/**
+ * The crack-control comparison shown in the results, with quantities from the calculation:
+ * A_s,min (7.1) when it is not met, otherwise the better of the bar-size (Table 7.2N) and spacing (Table 7.3N) routes.
+ */
+export function crackCheckQuantities(
+  v: { AsMin: number; maxDia: number; maxSpacing: number },
+  used: { dia: number; spacing: number; AsProv: number },
+): { demand: Quantity; capacity: Quantity; util: number } {
+  if (used.AsProv < v.AsMin - 1e-9)
+    return { demand: { symbol: 'A_{s,min}', value: v.AsMin, unit: 'mm²/m', digits: 1 }, capacity: { symbol: 'A_{s,prov}', value: used.AsProv, unit: 'mm²/m', digits: 1 }, util: v.AsMin / used.AsProv };
+  const uDia = v.maxDia > 0 ? used.dia / v.maxDia : Infinity;
+  const uSp = v.maxSpacing > 0 ? used.spacing / v.maxSpacing : Infinity;
+  return uDia <= uSp
+    ? { demand: { symbol: '\\phi', value: used.dia, unit: 'mm', digits: 0 }, capacity: { symbol: '\\phi_{s,max}', value: v.maxDia, unit: 'mm', digits: 1 }, util: uDia }
+    : { demand: { symbol: 's', value: used.spacing, unit: 'mm', digits: 0 }, capacity: { symbol: 's_{max}', value: v.maxSpacing, unit: 'mm', digits: 0 }, util: uSp };
 }

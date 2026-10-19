@@ -3,7 +3,7 @@
 import { bs8110Coefficients } from '../analysis/bs8110';
 import { analysePlate, type PlateEdge } from '../analysis/plate';
 import { anchorage, goodBondTop, lapLength } from '../design/anchorage';
-import { crackControl, crackedSteelStress } from '../design/cracking';
+import { crackCheckQuantities, crackControl, crackedSteelStress } from '../design/cracking';
 import { creepCoefficient } from '../design/creep';
 import { spanDepthCheck } from '../design/deflection';
 import { topBarExtension } from '../design/detailing';
@@ -15,7 +15,7 @@ import { getProfile } from '../ndp';
 import type { SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
-import type { Check, Step, StepGroup } from '../report/types';
+import type { Check, Quantity, Step, StepGroup } from '../report/types';
 import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, validateCommon, verdict, type BarChoice } from './common';
 import { docsFor, profileLabel } from './oneWay';
 import type { PanelEdge, SectionDesign, SlabResult, TwoWaySlabInput } from './types';
@@ -120,14 +120,22 @@ function run(original: TwoWaySlabInput): SlabResult {
   // ---------- bottom bars, short span (outer layer) ----------
   const MxSpan = S.mxSpan * 1000;
   const MySpan = S.mySpan * 1000;
+  // crack control (7.3.3) is a bar-selection criterion when h > 200; quasi-permanent moments scale with the load
+  const crackCreep = h > 200 ? creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 }) : null;
+  const kqp = loads.sls.quasiPermanent / wdMax;
+  const crackOk = (Mqp: number) => (cand: BarChoice) => {
+    if (!crackCreep || Mqp <= 0) return true;
+    const ss = crackedSteelStress({ M: Mqp, As: cand.AsProv, b: 1000, d: cand.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
+    return crackControl({ h, d: cand.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: cand.dia, spacing: cand.spacing, AsProv: cand.AsProv, exposure: input.exposure }, p).value.ok;
+  };
   const deflOk = (cand: BarChoice) => {
     const f = designFlexure({ MEd: MxSpan, b: 1000, d: cand.d, fcd, fyd, c, delta: 1 }, p).value;
     return f.ok && spanDepthCheck({ system, leff: lx, d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
   };
-  const bx = chooseBars({ ...choose, MEd: MxSpan, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: MxSpan > 0 ? deflOk : undefined });
+  const bx = chooseBars({ ...choose, MEd: MxSpan, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (MxSpan > 0 ? deflOk(cand) : true) && crackOk(MxSpan * kqp)(cand) });
   if (!bx.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
   const X = bx.best;
-  const by = chooseBars({ ...choose, MEd: MySpan, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined });
+  const by = chooseBars({ ...choose, MEd: MySpan, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: crackOk(MySpan * kqp) });
   if (!by.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
   const Y = by.best;
 
@@ -157,7 +165,7 @@ function run(original: TwoWaySlabInput): SlabResult {
     if (edges[e] !== 'continuous') continue;
     const M = Math.max(0, -edgeMoment[e]) * 1000;
     if (M <= 0) continue;
-    const pick = chooseBars({ ...choose, MEd: M, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined });
+    const pick = chooseBars({ ...choose, MEd: M, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept: crackOk(M * kqp) });
     if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
     const T = pick.best;
     const AsReq = flexGroup(`bending-edge-${e}`, `Bending — ${e} edge (top bars)`, M, T, pick.tried, `Top bars along the ${e} edge provided`);
@@ -227,15 +235,31 @@ function run(original: TwoWaySlabInput): SlabResult {
 
   // ---------- cracking ----------
   const crackSteps: Step[] = [];
-  if (h <= 200) {
+  if (!crackCreep) {
     crackSteps.push(...crackControl({ h, d: X.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: 0, barDia: X.dia, spacing: X.spacing, AsProv: X.AsProv, exposure: input.exposure }, p).steps);
   } else {
-    const creep = creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 });
-    const k = loads.sls.quasiPermanent / wdMax;
-    const ss = crackedSteelStress({ M: MxSpan * k, As: X.AsProv, b: 1000, d: X.d, Ecm: c.Ecm, phi: creep.value.phi });
-    const cc = crackControl({ h, d: X.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: X.dia, spacing: X.spacing, AsProv: X.AsProv, exposure: input.exposure }, p);
-    crackSteps.push(...creep.steps, step({ id: 'mqp', title: 'Quasi-permanent moment, short span', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.16b' }], latexSymbolic: 'M_{qp} = M_{Ed}\\,w_{qp}/w_d', latexSubstituted: `M_{qp} = ${texNum(MxSpan / 1e6, 2)} \\times ${texNum(loads.sls.quasiPermanent, 3)}/${texNum(wdMax, 3)}`, result: q('M_{qp}', (MxSpan * k) / 1e6, 'kNm/m') }), ...ss.steps, ...cc.steps);
-    checks.push(makeCheck('cracking', 'Crack control', q('A_{s,min}', cc.value.ok ? cc.value.AsMin : Math.max(cc.value.AsMin, 1.01 * X.AsProv), 'mm²/m', 1), q('A_{s,prov}', X.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '7.3.3(2)' }]));
+    crackSteps.push(...crackCreep.steps);
+    let worst: { util: number; demand: Quantity; capacity: Quantity; steps: Step[] } | null = null;
+    for (const sct of sections) {
+      const Mqp = sct.MEd * kqp;
+      if (!(Mqp > 0)) continue;
+      const ss = crackedSteelStress({ M: Mqp, As: sct.AsProv, b: 1000, d: sct.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
+      const cc = crackControl({ h, d: sct.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv, exposure: input.exposure }, p);
+      const qty = crackCheckQuantities(cc.value, { dia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv });
+      if (!worst || qty.util > worst.util)
+        worst = {
+          ...qty,
+          steps: [
+            step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info' }),
+            step({ id: 'mqp', title: 'Quasi-permanent moment', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.16b' }], latexSymbolic: 'M_{qp} = M_{Ed}\\,w_{qp}/w_d', latexSubstituted: `M_{qp} = ${texNum(sct.MEd / 1e6, 2)} \\times ${texNum(loads.sls.quasiPermanent, 3)}/${texNum(wdMax, 3)}`, result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }),
+            ...ss.steps, ...cc.steps,
+          ],
+        };
+    }
+    if (worst) {
+      crackSteps.push(...worst.steps);
+      checks.push(makeCheck('cracking', 'Crack control', worst.demand, worst.capacity, [{ doc: 'EN1992-1-1', clause: '7.3.3(2)' }]));
+    }
   }
   groups.push({ id: 'cracking', title: 'Cracking', steps: crackSteps });
 

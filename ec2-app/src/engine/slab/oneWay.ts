@@ -4,7 +4,7 @@ import { arrangements, envelope, type Envelope } from '../analysis/arrangements'
 import { analyseBeam, type BeamResult } from '../analysis/beam';
 import { anchorage, goodBondTop, lapLength } from '../design/anchorage';
 import { barArea, minClearSpacing, spacingFor } from '../design/bars';
-import { crackControl, crackedSteelStress } from '../design/cracking';
+import { crackCheckQuantities, crackControl, crackedSteelStress } from '../design/cracking';
 import { creepCoefficient } from '../design/creep';
 import { spanDepthCheck } from '../design/deflection';
 import { partialFixityTop, secondarySteel, topBarExtension } from '../design/detailing';
@@ -17,7 +17,7 @@ import { getProfile, listProfiles } from '../ndp';
 import type { NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
-import type { Check, DocId, Step, StepGroup } from '../report/types';
+import type { Check, DocId, Quantity, Step, StepGroup } from '../report/types';
 import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, validateCommon, verdict, supportLetter, type BarChoice } from './common';
 import type { OneWaySlabInput, SectionDesign, SlabResult, TopBarLayout } from './types';
 
@@ -146,6 +146,18 @@ function run(input: OneWaySlabInput): SlabResult {
     return left && right ? 'interior-span' : left || right ? 'end-span' : 'simply-supported';
   };
 
+  // ---------- crack control (7.3.3) is a bar-selection criterion when h > 200 ----------
+  const crackCreep = h > 200 ? creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 }) : null;
+  const qp = crackCreep ? analyseBeam({ spans: leff, ends, loads: leff.map(() => loads.sls.quasiPermanent) }) : null;
+  const qpSt = qp ? qp.x.length / n - 1 : 0;
+  const MqpSpan = [...Array(n).keys()].map((k) => (qp ? Math.max(0, ...qp.M.slice(k * (qpSt + 1), k * (qpSt + 1) + qpSt + 1)) : 0));
+  const MqpSupport = (s: number) => (qp ? Math.max(0, -qp.M[Math.min(s * (qpSt + 1), qp.M.length - 1)]) : 0);
+  const crackOk = (Mqp: number) => (cand: BarChoice) => {
+    if (!crackCreep || Mqp <= 0) return true;
+    const ss = crackedSteelStress({ M: Mqp, As: cand.AsProv, b: 1000, d: cand.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
+    return crackControl({ h, d: cand.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: cand.dia, spacing: cand.spacing, AsProv: cand.AsProv, exposure: input.exposure }, p).value.ok;
+  };
+
   // ---------- bottom (sagging) reinforcement: one uniform layer ----------
   const Mbot = env.spanSagging.map((g) => Math.max(g.M, 0));
   const MbotMax = Math.max(...Mbot);
@@ -156,7 +168,7 @@ function run(input: OneWaySlabInput): SlabResult {
       if (!f.ok) return false;
       return spanDepthCheck({ system: systemFor(i), leff: leff[i], d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
     });
-  const bottomPick = chooseBars({ ...choose, MEd: MbotMax, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: deflectionSpans.length ? deflectionOk : undefined });
+  const bottomPick = chooseBars({ ...choose, MEd: MbotMax, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflectionSpans.length ? deflectionOk(cand) : true) && crackOk(Math.max(0, ...MqpSpan))(cand) });
   const bottom = bottomPick.best;
   if (!bottom) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
 
@@ -179,12 +191,14 @@ function run(input: OneWaySlabInput): SlabResult {
     const delta = reducible(s) && !partial ? arr.value.deltaSupports : 1;
     const cantRoot = (s > 0 && isCant(s - 1)) || (s < n && isCant(s));
     const cantSpan = s > 0 && isCant(s - 1) ? s - 1 : s;
-    const accept = cantRoot
+    const crackTop = crackOk(partial ? 0 : MqpSupport(s));
+    const cantAccept = cantRoot
       ? (cand: BarChoice) => {
           const f = designFlexure({ MEd: M, b: 1000, d: cand.d, fcd, fyd, c, delta }, p).value;
           return f.ok && spanDepthCheck({ system: 'cantilever', leff: leff[cantSpan], d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
         }
       : undefined;
+    const accept = (cand: BarChoice) => (cantAccept ? cantAccept(cand) : true) && crackTop(cand);
     const pick = chooseBars({ ...choose, MEd: M, delta, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept });
     if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
     tops.push({ s, M, choice: pick.best, tried: pick.tried, partial, delta });
@@ -322,30 +336,25 @@ function run(input: OneWaySlabInput): SlabResult {
 
   // ---------- cracking ----------
   const crackSteps: Step[] = [];
-  if (h <= 200) {
+  if (!crackCreep) {
     crackSteps.push(...crackControl({ h, d: bottom.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: 0, barDia: bottom.dia, spacing: bottom.spacing, AsProv: bottom.AsProv, exposure: input.exposure }, p).steps);
   } else {
-    const creep = creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 });
-    const qp = analyseBeam({ spans: leff, ends, loads: leff.map(() => loads.sls.quasiPermanent) });
-    const st = qp.x.length / n - 1;
-    const crackSections = sections.map((sct, k) => {
-      const Mqp = sct.face === 'bottom'
-        ? Math.max(0, ...qp.M.slice(k * (st + 1), k * (st + 1) + st + 1))
-        : Math.max(0, -qp.M[Math.min(tops[k - n].s * (st + 1), qp.M.length - 1)]);
-      return { sct, Mqp };
-    }).filter((x) => x.Mqp > 0);
-    crackSteps.push(...creep.steps);
-    let worst: { ok: boolean; steps: Step[]; util: number; AsMin: number; AsProv: number } | null = null;
+    const crackSections = [
+      ...sections.filter((sct) => sct.face === 'bottom').map((sct, k) => ({ sct, Mqp: MqpSpan[k] })),
+      ...tops.map((t) => ({ sct: sections.find((x) => x.name === `Support ${supportLetter(t.s)}`)!, Mqp: t.partial ? 0 : MqpSupport(t.s) })),
+    ].filter((x) => x.Mqp > 0);
+    crackSteps.push(...crackCreep.steps);
+    let worst: { util: number; demand: Quantity; capacity: Quantity; steps: Step[] } | null = null;
     for (const { sct, Mqp } of crackSections) {
-      const ss = crackedSteelStress({ M: Mqp, As: sct.AsProv, b: 1000, d: sct.d, Ecm: c.Ecm, phi: creep.value.phi });
+      const ss = crackedSteelStress({ M: Mqp, As: sct.AsProv, b: 1000, d: sct.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
       const cc = crackControl({ h, d: sct.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv, exposure: input.exposure }, p);
-      const util = cc.value.ok ? cc.value.AsMin / sct.AsProv : Math.max(1.01, cc.value.AsMin / sct.AsProv);
-      if (!worst || util > worst.util)
-        worst = { ok: cc.value.ok, util, AsMin: cc.value.AsMin, AsProv: sct.AsProv, steps: [step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info', result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }), ...ss.steps, ...cc.steps] };
+      const qty = crackCheckQuantities(cc.value, { dia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv });
+      if (!worst || qty.util > worst.util)
+        worst = { ...qty, steps: [step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info', result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }), ...ss.steps, ...cc.steps] };
     }
     if (worst) {
       crackSteps.push(...worst.steps);
-      checks.push(makeCheck('cracking', 'Crack control', q('A_{s,min}', worst.util * worst.AsProv, 'mm²/m', 1), q('A_{s,prov}', worst.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '7.3.3(2)' }]));
+      checks.push(makeCheck('cracking', 'Crack control', worst.demand, worst.capacity, [{ doc: 'EN1992-1-1', clause: '7.3.3(2)' }]));
     }
   }
   groups.push({ id: 'cracking', title: 'Cracking', steps: crackSteps });
