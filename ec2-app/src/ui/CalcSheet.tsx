@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { refText } from '../engine/report/docs';
+import type { Step, StepGroup } from '../engine/report/types';
+import { Equation } from './Equation';
+import { STATUS_MARK, valueText } from './format';
+
+function StepRow({ s }: { s: Step }) {
+  const status = s.status ?? (s.result ? undefined : 'info');
+  return (
+    <li className={`ec2-step${s.status ? ` is-${s.status}` : ''}`}>
+      <div className="ec2-step-ref">
+        {s.refs.map((r, i) => <span key={i}>{refText(r)}</span>)}
+      </div>
+      <div className="ec2-step-body">
+        <p className="ec2-step-title">{s.title}</p>
+        {s.latexSymbolic && <Equation tex={s.latexSymbolic} display />}
+        {s.latexSubstituted && <Equation tex={s.latexSubstituted} display />}
+        {s.ndp && (
+          <p className="ec2-ndp" data-testid="ndp-badge">
+            NDP — {s.ndp.source}: <Equation tex={s.ndp.symbol} /> = {s.ndp.value}
+          </p>
+        )}
+        {s.note && <p className="ec2-step-note">{s.note}</p>}
+      </div>
+      <div className="ec2-step-out">
+        {s.result && (
+          <span className="ec2-out-value">
+            <Equation tex={s.result.symbol} /> = {valueText(s.result)}
+          </span>
+        )}
+        {status && (
+          <span className={`ec2-mark is-${status}`} aria-label={STATUS_MARK[status].label} title={STATUS_MARK[status].label}>
+            {STATUS_MARK[status].mark}
+          </span>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function Group({ g, index, open: initiallyOpen }: { g: StepGroup; index: number; open: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  const fails = g.steps.filter((s) => s.status === 'fail').length;
+  const warns = g.steps.filter((s) => s.status === 'warn').length;
+  const summary = fails ? `${fails} failing` : warns ? `${warns} warning${warns > 1 ? 's' : ''}` : `${g.steps.length} steps`;
+  return (
+    <section className={`ec2-group${fails ? ' has-fail' : ''}`} data-group={g.id}>
+      <h3 className="ec2-group-head">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="ec2-group-no">{index + 1}</span>
+          <span className="ec2-group-title">{g.title}</span>
+          <span className="ec2-group-sum">{summary}</span>
+        </button>
+      </h3>
+      {open && (
+        <ol className="ec2-steps">
+          {g.steps.map((s) => <StepRow key={s.id} s={s} />)}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+export function CalcSheet({ groups, openAll = false }: { groups: StepGroup[]; openAll?: boolean }) {
+  return (
+    <div className="ec2-calc">
+      <div className="ec2-calc-cols" aria-hidden="true">
+        <span>Ref.</span>
+        <span>Calculation</span>
+        <span>Output</span>
+      </div>
+      {groups.map((g, i) => <Group key={g.id} g={g} index={i} open={openAll} />)}
+    </div>
+  );
+}

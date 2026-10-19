@@ -90,7 +90,7 @@ export function designFlexure(
       id: 'AsReq', title: 'Required tension reinforcement', refs: [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }],
       latexSymbolic: 'A_{s,req} = \\dfrac{M_{Ed}}{f_{yd}\\,z}',
       latexSubstituted: `A_{s,req} = \\dfrac{${texNum(M, 0)}}{${texNum(fyd, 1)} \\times ${texNum(z, 1)}}`,
-      result: { symbol: 'A_{s,req}', value: AsReq, unit: 'mm²/m', digits: 1 },
+      result: { symbol: 'A_{s,req}', value: AsReq, unit: 'mm²/m', digits: 2 },
     }),
   );
   return { value: { a: ab, x, xd, xdLimit, z, AsReq, ok, reason: ok ? undefined : REASON }, steps };
