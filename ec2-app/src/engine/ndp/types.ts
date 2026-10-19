@@ -1,0 +1,60 @@
+import type { Ref } from '../report/types';
+
+export type NaId = 'recommended' | 'sri-lanka' | 'india' | 'uk';
+
+export type ImposedCategory =
+  | 'A' | 'A-stairs' | 'A-balconies' | 'B'
+  | 'C1' | 'C2' | 'C3' | 'C4' | 'C5'
+  | 'D1' | 'D2' | 'H';
+
+export type PsiGroup = 'A' | 'B' | 'C' | 'D' | 'H' | 'wind';
+
+export type Exposure = 'X0' | 'XC1' | 'XC2' | 'XC3' | 'XC4' | 'XD1' | 'XD2' | 'XD3' | 'XS1' | 'XS2' | 'XS3';
+
+export type SpanDepthSystem = 'simply-supported' | 'end-span' | 'interior-span' | 'flat-slab' | 'cantilever';
+
+/** [multiplier of h, cap in mm] */
+export type SpacingRule = [number, number];
+
+export interface NdpProfile {
+  id: NaId;
+  label: string;
+  available: boolean;
+  en1990Label: string;
+  // EN 1990 (Table A1.1, A1.2(B))
+  gammaGsup: number;
+  gammaGinf: number;
+  gammaQ: number;
+  xi: number;
+  psi: Record<PsiGroup, { psi0: number; psi1: number; psi2: number }>;
+  defaultExpression: '6.10' | '6.10ab';
+  // EN 1992-1-1
+  gammaC: number;
+  gammaS: number;
+  alphaCC: number;
+  alphaCT: number;
+  fykMax: number;
+  deltaCdev: number;
+  deltaCdurGamma: number;
+  deltaCdurSt: number;
+  deltaCdurAdd: number;
+  redistribution: {
+    k1: number;
+    k2: (ecu2: number) => number;
+    k3: number;
+    k4: (ecu2: number) => number;
+    k5: number;
+    k6: number;
+  };
+  loadArrangement: 'ec2-recommended' | 'sri-lanka';
+  CRdc: (gammaC: number) => number;
+  vmin: (k: number, fck: number) => number;
+  k1Shear: number;
+  wmax: (e: Exposure) => number;
+  spanDepth: Record<SpanDepthSystem, { K: number; high: number; light: number }>;
+  asProvRatioCap: number | null;
+  smax: { mainGeneral: SpacingRule; secondaryGeneral: SpacingRule; mainPeak: SpacingRule; secondaryPeak: SpacingRule };
+  clearSpacing: { k1: number; k2: number };
+  /** One reference per NDP field, used by the NDP badges in the calc sheet. */
+  sources: Record<string, Ref>;
+}
