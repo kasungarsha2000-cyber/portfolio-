@@ -80,6 +80,13 @@ All nine were carried out on the branch, each test-first:
 - **No bars found:** the message now names the closest arrangement tried and the check it failed, with numbers.
 - **NDP `verified` flag (spec §6):** every NDP source carries `verified: true` (all were checked against the page images, VERIFIED-EQUATIONS.md NDP-* entries) and the calc-sheet badge shows it as a tooltip.
 
+## Calc sheet presentation — done at the owner's request (2026-10-20)
+
+- **Subscripts:** descriptive subscripts in equations are set upright (f_ck, A_s,req, γ_C), as the Eurocodes print them; coordinate subscripts x and y stay italic. Plain-text notes, titles, checks, warnings and diagram labels show engineering shorthand ("A_s,req", "σ_s") with real subscripts on screen, in the PDF and in the drawings. Ruling: the upright rule is applied automatically to every equation (any subscript containing a letter other than x or y) — cost if wrong: a variable subscript shown upright.
+- **Solved equations:** every calculation with a result now ends "= value unit" on its substituted line (added when the line stops at the working), and display equations are centred on screen and in the PDF. The output column keeps the value.
+- **Clause pop-ups:** every clause, table, figure and expression reference (and every National Annex badge) is a link that opens a pop-up with the edition and clause, a short summary written for the tool, the equation or values the tool uses, and the PDF and printed page numbers. Ruling: the standards' own wording is BSI/CEN copyright and cannot be published on a public site, so the pop-ups paraphrase and point to the page instead of quoting — cost if wrong: none (quoting would be the risk). All 101 references the engine can cite are covered by a test.
+- **Diagrams in the calc sheet:** the Analysis group opens with the bending moment and shear force diagrams; each bending group opens with the moment diagram marking its design value and position, plus its cross-section; the Shear group opens with the shear force diagram marking the design shear at the support face; two-way panels show the plate moment strips and the reaction along the governing edge with its 1 m average. Diagrams carry support letters, span dimensions, axis units and governing values. The same figures appear in the PDF.
+
 ## Browser checks recorded
 
 - Browser check (Task 20): single span, continuous, cantilever and two-way all render in the 3D tab; orbit works; no console errors.
