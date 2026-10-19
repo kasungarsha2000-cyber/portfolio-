@@ -47,6 +47,19 @@ describe('analysePlate (ACM rectangular elements)', () => {
       for (let i = 0; i <= last; i += 3) expectRel(r.mx[j][i], r.mx[j][last - i], 1e-9);
   });
 
+  test('edge reactions: equilibrium and the 0.420 qa mid-edge reaction of a simply supported square', () => {
+    const r = analysePlate(base(1, 1, ss));
+    expectRel(r.reactions.total, 1, 0.005);
+    expectRel(r.summary.edgeShear.left, 0.42, 0.05);
+    expectRel(r.summary.edgeShear.bottom, 0.42, 0.05);
+  });
+
+  test('a free edge carries no reaction', () => {
+    const r = analysePlate(base(4, 6, { left: 'fixed', right: 'fixed', bottom: 'simple', top: 'free' }, 0.2));
+    expect(r.summary.edgeShear.top).toBe(0);
+    expectRel(r.reactions.total, 24, 0.005);
+  });
+
   test('a 24 × 24 mesh solves in under 150 ms', () => {
     const t0 = performance.now();
     analysePlate(base(4, 6, cl, 0.2));

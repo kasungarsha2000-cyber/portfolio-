@@ -110,8 +110,10 @@ export interface ChooseArgs {
   aggregate: number;
   fireCover?: number;
   delta: number;
-  /** extra depth lost to an outer bar layer (two-way inner layer), mm */
+  /** extra depth lost to an outer bar layer, mm */
   dOffset?: number;
+  /** overrides the effective depth for a bar of this diameter (two-way inner layer) */
+  dFor?: (dia: number, cnom: number) => number;
   manual?: { dia: number; spacing: number };
   accept?: (c: BarChoice) => boolean;
 }
@@ -119,7 +121,7 @@ export interface ChooseArgs {
 function candidate(a: ChooseArgs, dia: number, spacing: number | null): BarChoice | null {
   const cover = nominalCover({ exposure: a.exposure, sClass: a.sClass, barDia: dia, aggregateOver32: a.aggregate > 32, fireCover: a.fireCover }, a.p);
   const cnom = cover.value.cnom;
-  const d = a.h - cnom - dia / 2 - (a.dOffset ?? 0);
+  const d = a.dFor ? a.dFor(dia, cnom) : a.h - cnom - dia / 2 - (a.dOffset ?? 0);
   if (d <= 0) return null;
   const flex = designFlexure({ MEd: a.MEd, b: 1000, d, fcd: a.fcd, fyd: a.fyd, c: a.c, delta: a.delta }, a.p);
   const limits = slabSteelLimits({ b: 1000, d, h: a.h, fctm: a.c.fctm, fyk: a.fyk });

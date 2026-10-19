@@ -34,7 +34,11 @@ export interface PlateResult {
     mxEdge: { left: number; right: number };
     myEdge: { bottom: number; top: number };
     mxyCorner: number;
+    /** largest line reaction along each edge (corner nodes excluded), N/mm; 0 for a free edge */
+    edgeShear: { left: number; right: number; bottom: number; top: number };
   };
+  /** sum of all vertical support reactions, N (equals q·lx·ly) */
+  reactions: { total: number };
 }
 
 // monomials and their derivatives in normalised element coordinates (ξ, η) ∈ [0, 1]²
@@ -179,14 +183,22 @@ export function analysePlate(m: PlateModel): PlateResult {
   const d = new Float64Array(3 * nNodes);
   for (let g = 0; g < 3 * nNodes; g++) d[g] = map[g] >= 0 ? sol[map[g]] : 0;
 
-  // nodal moments averaged over the adjacent elements
+  // nodal moments averaged over the adjacent elements; vertical reactions R = −(K·d − F) at restrained w dofs
   const sum = { mx: new Float64Array(nNodes), my: new Float64Array(nNodes), mxy: new Float64Array(nNodes) };
   const cnt = new Float64Array(nNodes);
+  const react = new Float64Array(nNodes);
   const cornerOps = CORNERS.map(([s, t]) => ({ bxx: op.Bxx(s, t), byy: op.Byy(s, t), bxy: op.Bxy(s, t) }));
   for (let j = 0; j < ny; j++)
     for (let i = 0; i < nx; i++) {
       const dofs = elemDofs(i, j);
       const de = dofs.map((g) => d[g]);
+      for (let k = 0; k < 4; k++) {
+        const g = dofs[3 * k];
+        if (!fixed[g]) continue;
+        let f = -fe[3 * k];
+        for (let b = 0; b < 12; b++) f += Ke[3 * k][b] * de[b];
+        react[g / 3] -= f;
+      }
       const nodesE = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)];
       cornerOps.forEach((c, k) => {
         const wxx = c.bxx.reduce((s, v, a) => s + v * de[a], 0);
@@ -217,6 +229,16 @@ export function analysePlate(m: PlateModel): PlateResult {
     mxEdge: { left: mid(ny, (j) => mx[j][0]), right: mid(ny, (j) => mx[j][nx]) },
     myEdge: { bottom: mid(nx, (i) => my[0][i]), top: mid(nx, (i) => my[ny][i]) },
     mxyCorner: Math.max(Math.abs(mxy[0][0]), Math.abs(mxy[0][nx]), Math.abs(mxy[ny][0]), Math.abs(mxy[ny][nx])),
+    edgeShear: {
+      left: edgeMax([...Array(ny - 1).keys()].map((k) => node(0, k + 1)), hy),
+      right: edgeMax([...Array(ny - 1).keys()].map((k) => node(nx, k + 1)), hy),
+      bottom: edgeMax([...Array(nx - 1).keys()].map((k) => node(k + 1, 0)), hx),
+      top: edgeMax([...Array(nx - 1).keys()].map((k) => node(k + 1, ny)), hx),
+    },
   };
-  return { x: xs, y: ys, w, mx, my, mxy, summary };
+  function edgeMax(nodes: number[], trib: number): number {
+    return Math.max(0, ...nodes.map((nd) => Math.abs(react[nd]) / trib));
+  }
+  const total = react.reduce((s, v) => s + v, 0);
+  return { x: xs, y: ys, w, mx, my, mxy, summary, reactions: { total } };
 }

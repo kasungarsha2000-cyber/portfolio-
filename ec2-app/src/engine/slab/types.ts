@@ -101,6 +101,14 @@ export interface SlabResult {
     cnom: number;
     bottom: { dia: number; spacing: number };
     top: TopBarLayout[];
+    /** two-way panels only: effective spans, both bottom layers, top bars per continuous edge */
+    twoWay?: {
+      lx: number;
+      ly: number;
+      bottomY: { dia: number; spacing: number };
+      edges: Record<'left' | 'right' | 'bottom' | 'top', PanelEdge>;
+      topEdges: Partial<Record<'left' | 'right' | 'bottom' | 'top', { dia: number; spacing: number; length: number }>>;
+    };
   };
   docs: DocId[];
   warnings: string[];
