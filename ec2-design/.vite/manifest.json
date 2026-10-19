@@ -1,4 +1,24 @@
 {
+  "../images/logo/ks-logo-green-black.svg?raw": {
+    "file": "assets/ks-logo-green-black-C7K2BAgN.js",
+    "name": "ks-logo-green-black",
+    "src": "../images/logo/ks-logo-green-black.svg?raw",
+    "isDynamicEntry": true
+  },
+  "_pdfmake-BmLdNji5.js": {
+    "file": "assets/pdfmake-BmLdNji5.js",
+    "name": "pdfmake",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx"
+    ]
+  },
+  "node_modules/pdfmake/build/vfs_fonts.js?raw": {
+    "file": "assets/vfs_fonts-RexKeeKU.js",
+    "name": "vfs_fonts",
+    "src": "node_modules/pdfmake/build/vfs_fonts.js?raw",
+    "isDynamicEntry": true
+  },
   "node_modules/three/build/three.module.js": {
     "file": "assets/three.module-CQ_LhNOD.js",
     "name": "three.module",
@@ -15,21 +35,36 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-Mjh4OEdJ.js",
+    "file": "assets/main-J9mGnTkF.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "dynamicImports": [
+      "src/pdf/calcSheet.ts",
+      "../images/logo/ks-logo-green-black.svg?raw",
       "node_modules/three/build/three.module.js",
       "node_modules/three/examples/jsm/controls/OrbitControls.js",
       "src/three/slabScene.ts"
     ],
     "css": [
-      "assets/main-BJMFK_ow.css"
+      "assets/main-B8C35vnI.css"
+    ]
+  },
+  "src/pdf/calcSheet.ts": {
+    "file": "assets/calcSheet-BA2Dtnnm.js",
+    "name": "calcSheet",
+    "src": "src/pdf/calcSheet.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.tsx"
+    ],
+    "dynamicImports": [
+      "_pdfmake-BmLdNji5.js",
+      "node_modules/pdfmake/build/vfs_fonts.js?raw"
     ]
   },
   "src/three/slabScene.ts": {
-    "file": "assets/slabScene-DdF_d5W7.js",
+    "file": "assets/slabScene-hoYia5D5.js",
     "name": "slabScene",
     "src": "src/three/slabScene.ts",
     "isDynamicEntry": true,

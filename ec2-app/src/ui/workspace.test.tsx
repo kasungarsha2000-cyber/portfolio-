@@ -48,6 +48,13 @@ describe('slab workspace', () => {
     expect(screen.getByRole('img', { name: /Utilisation of/ })).toBeTruthy();
   });
 
+  test('the results offer a PDF download with optional project and student names', () => {
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Download PDF' })).toBeTruthy();
+    expect(screen.getByLabelText('Project (optional)')).toBeTruthy();
+    expect(screen.getByLabelText('Your name (optional)')).toBeTruthy();
+  });
+
   test('switching to a two-way panel designs a plate', () => {
     render(<App />);
     fireEvent.click(screen.getByLabelText('Two-way panel'));

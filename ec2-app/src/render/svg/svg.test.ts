@@ -26,6 +26,13 @@ describe('sectionSvg', () => {
     expect(sectionSvg(top, continuous.layout.h, continuous.layout.cnom)).toContain(`H${top.dia} @ ${top.spacing} T1`);
   });
 
+  test('a panel section names its cross bars as the other direction, not distribution steel', () => {
+    const x = twoWay.sections.find((s) => s.name === 'Short span (x)')!;
+    const svg = sectionSvg(x, twoWay.layout.h, twoWay.layout.cnom, { crossBars: 'other-direction' });
+    expect(svg).toContain(`Bars in the other direction H${x.secondary.dia} @ ${x.secondary.spacing}`);
+    expect(svg).not.toContain('Distribution bars');
+  });
+
   test('the long-span bars of a two-way panel are the inner layer (B2)', () => {
     const y = twoWay.sections.find((s) => s.name === 'Long span (y)')!;
     expect(sectionSvg(y, twoWay.layout.h, twoWay.layout.cnom)).toContain(`H${y.dia} @ ${y.spacing} B2`);

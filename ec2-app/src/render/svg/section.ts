@@ -20,7 +20,7 @@ function vDim(x: number, y1: number, y2: number): string {
   return `<line x1="${c(x)}" y1="${c(y1)}" x2="${c(x)}" y2="${c(y2)}" stroke="${GREY}" stroke-width="1"/>${t(y1)}${t(y2)}`;
 }
 
-export function sectionSvg(s: SectionDesign, h: number, cnom: number): string {
+export function sectionSvg(s: SectionDesign, h: number, cnom: number, opts: { crossBars?: 'distribution' | 'other-direction' } = {}): string {
   const xa = LEFT;
   const x0 = xa + EXT * K; // start of the 1 m strip
   const xb = x0 + (1000 + EXT) * K;
@@ -39,7 +39,8 @@ export function sectionSvg(s: SectionDesign, h: number, cnom: number): string {
   // titles
   out.push(text(LEFT, 24, s.name, { size: 17, weight: 700 }));
   out.push(text(LEFT, 50, label, { size: 16, weight: 700 }));
-  if (s.secondary.dia > 0) out.push(text(LEFT + 150, 50, `Distribution bars H${s.secondary.dia} @ ${s.secondary.spacing}`, { size: 15, fill: GREY }));
+  const crossName = opts.crossBars === 'other-direction' ? 'Bars in the other direction' : 'Distribution bars';
+  if (s.secondary.dia > 0) out.push(text(LEFT + 150, 50, `${crossName} H${s.secondary.dia} @ ${s.secondary.spacing}`, { size: 15, fill: GREY }));
 
   // concrete with break lines at both ends
   const zig = (x: number, down: boolean) => {

@@ -36,14 +36,15 @@ function SectionPanel({ result }: { result: SlabResult }) {
   const [pick, setPick] = useState(0);
   const i = Math.min(pick, result.sections.length - 1);
   const s = result.sections[i];
-  const svg = useMemo(() => (s ? sectionSvg(s, result.layout.h, result.layout.cnom) : ''), [s, result.layout.h, result.layout.cnom]);
+  const crossBars = result.kind === 'two-way' ? 'other-direction' : 'distribution';
+  const svg = useMemo(() => (s ? sectionSvg(s, result.layout.h, result.layout.cnom, { crossBars }) : ''), [s, result.layout.h, result.layout.cnom, crossBars]);
   if (!s) return <p className="ec2-empty">No sections to draw.</p>;
   return (
     <>
       {result.sections.length > 1 && (
         <Chips label="Section" value={i} options={result.sections.map((x, k) => ({ value: k, label: x.name }))} onChange={setPick} />
       )}
-      <Figure svg={svg} caption={`A 1 m wide strip cut across the ${s.face} bars, drawn to scale. Circles are the main bars at their spacing; the line is the distribution steel.`} />
+      <Figure svg={svg} caption={`A 1 m wide strip cut across the ${s.face} bars, drawn to scale. Circles are the main bars at their spacing; ${crossBars === 'other-direction' ? 'the line is the bottom steel spanning the other way' : 'the line is the distribution steel'}.`} />
     </>
   );
 }
