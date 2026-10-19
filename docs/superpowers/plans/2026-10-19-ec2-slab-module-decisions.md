@@ -65,17 +65,20 @@ A fresh reviewer (Opus) reviewed 413d72a..8348c5e and answered "not ready to mer
 - C2 free-edge panels got a deflection PASS on the wrong span and steel (deflection follows how the panel spans: both x edges supported → one-way l_x with x bars; both y edges → one-way l_y with y bars; one continuous edge → cantilever with its top bars; otherwise a failing "must be calculated (7.4.3)" step; the same rule drives the automatic bar choice) — review.test "C2 …" (3) RED→GREEN, suite 234/234
 - C1 wind uplift did not design the top face while saying it did (one-way: a full-length top layer designed for the largest span hogging from the net-upward cases, uplift sagging over supports already in the bottom layer; two-way: every plate moment reversed by f = |w_d,min|/w_d,max — a top mesh in both directions for the span hogging, and the edge sagging included in the bottom bars; reversal steel shown in sections, 3D, PDF and checks, excluded from crack control as wind has ψ₂ = 0; the old "check top reinforcement" warning removed) — review.test "C1 …" (3) and slabScene.test "wind uplift adds the full-length top layer" RED→GREEN, suite 239/239
 
-## Deferred minors (not fixed; owner to decide)
+## Deferred minors — done at the owner's request (2026-10-20)
 
-- the Sri Lanka NA.3 note 5 cap of 1.5 is applied to 310/σ_s rather than to A_s,prov/A_s,req (identical at f_yk = 500, conservative below it)
-- very large (l/d)_lim values from Expression 7.16a at very low ρ (e.g. 273.67, 2486) are shown without a note that the expression is being extrapolated; the recommended profile leaves 310/σ_s uncapped
-- wind-leading combinations are not pattern-loaded, and category H roofs combine imposed load with wind although EN 1991-1-1 3.3.2(1) excludes it (conservative)
-- plate stiffness unit shown as "kNm²/m · 10⁻³" (MNm²/m would be clearer)
-- corner reinforcement is silently omitted if no bars are found, and corner bars never appear in the layout, 3D view or drawings
-- plate design moments do not add twisting moments (no Wood–Armer) away from the corners — matters most for panels with free edges
-- two-way shear uses the peak nodal line reaction (conservative; near free corners about twice the mean)
-- when no bar arrangement is found, the result shows only the message, not the governing failing numbers
-- spec §6 asks for a `verified` flag on each NDP; NdpProfile has none (plan gap)
+All nine were carried out on the branch, each test-first:
+
+- **Sri Lanka Table NA.3 note 5:** the 1.5 limit now applies to A_s,prov/A_s,req, as the NA states, before the 500/f_yk factor (it was applied to 310/σ_s). Cost if wrong: none.
+- **Large l/d limits:** when the basic l/d from Expression 7.16a is more than twice the "lightly stressed" Table 7.4N value, the calc sheet explains that the expression rises steeply at very low ρ and suggests a calculated check (7.4.3); the CEN profile notes that EN 1992-1-1 sets no upper limit on 310/σ_s. Cost if wrong: none (notes only).
+- **Wind-leading cases:** wind now acts on every span at once and only the imposed part of each combination is pattern-loaded (wind-leading cases were not patterned at all). Ruling: wind is uniform rather than patterned — a gust loads the whole roof; cost if wrong: span moments in wind-leading cases slightly lower than with patterned wind.
+- **Roofs (category H):** EN 1991-1-1 3.3.2(1) says imposed loads *need not* be combined with wind on roofs (an allowance, not a prohibition, as the review had it). Ruling: the tool takes the allowance, so imposed load and wind are applied separately (6.10a/b adds a wind-only 6.10a case) — the usual practice; cost if wrong: roof designs are less conservative than before by the ψ₀ terms.
+- **Plate stiffness unit:** shown in MNm²/m.
+- **Corner bars:** recorded in the layout and drawn in the 3D view (top and bottom, both directions, over 0.2·l_x at each held corner); if no arrangement fits, a failing step says so instead of omitting them.
+- **Twisting moments (Wood–Armer):** bottom bars are designed for m ± |m_xy| (Wood–Armer) everywhere outside the held-corner zones, top bars at continuous edges for the Wood–Armer top moments, and free edges get U-bar top steel for the twisting along them (9.3.1.4). Ruling: corner zones (0.2·l_x squares at held corners) are left to the corner bars, consistent with the corner ruling of Task 16; deflection uses the same design moments as the bars, crack control and the BS 8110 cross-check use the elastic moments. Cost if wrong: two-way bars slightly heavier than before.
+- **Two-way shear:** the edge reaction is averaged over a 1 m width along the edge (the same 1 m design strip as everywhere else) instead of taking the peak nodal value, which spiked near free corners. Cost if wrong: shear near free corners is less conservative than the peak.
+- **No bars found:** the message now names the closest arrangement tried and the check it failed, with numbers.
+- **NDP `verified` flag (spec §6):** every NDP source carries `verified: true` (all were checked against the page images, VERIFIED-EQUATIONS.md NDP-* entries) and the calc-sheet badge shows it as a tooltip.
 
 ## Browser checks recorded
 
