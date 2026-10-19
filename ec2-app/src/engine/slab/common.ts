@@ -1,0 +1,178 @@
+// Building blocks shared by the one-way and two-way slab orchestrators.
+import { imposedLoad, selfWeight } from '../actions/imposed';
+import { slsLoads, ulsCases, type UlsCase } from '../actions/combinations';
+import { barArea, minClearSpacing, spacingFor } from '../design/bars';
+import { designFlexure, type FlexureResult } from '../design/flexure';
+import { slabMaxSpacing, slabSteelLimits } from '../design/reinforcement';
+import { nominalCover } from '../durability/cover';
+import { concrete, concreteDesign, type Concrete } from '../materials/concrete';
+import { steel } from '../materials/steel';
+import type { Exposure, NdpProfile, PsiGroup } from '../ndp/types';
+import { fmt, texNum } from '../report/format';
+import { step } from '../report/step';
+import type { Calc, Step } from '../report/types';
+import type { SlabCommonInput } from './types';
+
+export const AUTO_DIAMETERS = [8, 10, 12, 16, 20];
+export const NO_BARS_MESSAGE = 'No bar arrangement up to H20 satisfies all checks — increase the slab thickness.';
+
+export function materialsBlock(input: SlabCommonInput, p: NdpProfile) {
+  const cc = concrete(input.concrete);
+  const cd = concreteDesign(cc.value, p);
+  const st = steel(input.fyk, p);
+  return {
+    c: cc.value, fcd: cd.value.fcd, fctd: cd.value.fctd, fyd: st.value.fyd,
+    steps: [...cc.steps, ...cd.steps, ...st.steps],
+  };
+}
+
+export interface LoadsBlock {
+  Gk: number;
+  Qk: number;
+  psiGroup: PsiGroup;
+  uls: UlsCase[];
+  sls: { characteristic: number; frequent: number; quasiPermanent: number };
+  steps: Step[];
+  reversal: boolean;
+}
+
+export function loadsBlock(input: SlabCommonInput, p: NdpProfile): LoadsBlock {
+  const sw = selfWeight(input.h);
+  const imp = imposedLoad(input.loads.category);
+  const Gk = sw.value + input.loads.superimposedG;
+  const Qk = input.loads.qk + input.loads.partitions;
+  const psiGroup = imp.value.psiGroup;
+  const wk = input.loads.wk === null || input.loads.wk === 0 ? null : input.loads.wk;
+  const uls = ulsCases({ gk: Gk, qk: Qk, psiGroup, wk, expression: input.expression }, p);
+  const sls = slsLoads({ gk: Gk, qk: Qk, psiGroup, wk }, p);
+  const steps: Step[] = [
+    ...sw.steps,
+    step({
+      id: 'Gk', title: 'Characteristic permanent load', refs: [{ doc: 'EN1991-1-1', clause: '5.2.1' }],
+      latexSymbolic: 'G_k = g_{sw} + g_{sup}',
+      latexSubstituted: `G_k = ${texNum(sw.value, 3)} + ${texNum(input.loads.superimposedG, 2)}`,
+      result: { symbol: 'G_k', value: Gk, unit: 'kN/m²', digits: 3 },
+    }),
+    ...imp.steps,
+    step({
+      id: 'Qk', title: 'Characteristic imposed load', refs: [{ doc: 'EN1991-1-1', clause: '6.3.1.2(8)' }],
+      latexSymbolic: input.loads.partitions ? 'Q_k = q_k + q_{k,partitions}' : 'Q_k = q_k',
+      latexSubstituted: input.loads.partitions
+        ? `Q_k = ${texNum(input.loads.qk, 2)} + ${texNum(input.loads.partitions, 1)}`
+        : `Q_k = ${texNum(input.loads.qk, 2)}`,
+      result: { symbol: 'Q_k', value: Qk, unit: 'kN/m²', digits: 2 },
+      note: input.loads.qk !== imp.value.qk ? `You entered ${fmt(input.loads.qk, 2)} kN/m² (recommended ${fmt(imp.value.qk, 2)}).` : undefined,
+    }),
+    ...(wk !== null
+      ? [step({
+          id: 'Wk', title: 'Characteristic wind pressure on the slab', refs: [{ doc: 'EN1990', clause: '4.1.1' }],
+          result: { symbol: 'W_k', value: wk, unit: 'kN/m²', digits: 2 },
+          note: wk > 0 ? 'Acts downwards.' : 'Acts upwards (uplift). The value is your input; EN 1991-1-4 wind calculations are outside this tool.',
+        })]
+      : []),
+    ...uls.steps,
+    ...sls.steps,
+  ];
+  const reversal = uls.value.some((c) => c.wd < 0);
+  if (reversal)
+    steps.push(step({
+      id: 'reversal', title: 'Load reversal under wind uplift', refs: [{ doc: 'EN1990', clause: '6.4.3.2(3)', table: 'A1.2(B)' }], status: 'warn',
+      note: 'The uplift combination gives a net upward load, so the opposite face of the slab is also designed.',
+    }));
+  return { Gk, Qk, psiGroup, uls: uls.value, sls: sls.value, steps, reversal };
+}
+
+export interface BarChoice {
+  dia: number;
+  spacing: number;
+  AsProv: number;
+  d: number;
+  cnom: number;
+  AsReq: number;
+  AsMin: number;
+  AsMax: number;
+  smax: number;
+  flex: Calc<FlexureResult>;
+  coverSteps: Step[];
+  limitSteps: Step[];
+}
+
+export interface ChooseArgs {
+  MEd: number;
+  h: number;
+  p: NdpProfile;
+  c: Concrete;
+  fcd: number;
+  fyd: number;
+  fyk: number;
+  exposure: Exposure;
+  sClass: number;
+  aggregate: number;
+  fireCover?: number;
+  delta: number;
+  /** extra depth lost to an outer bar layer (two-way inner layer), mm */
+  dOffset?: number;
+  manual?: { dia: number; spacing: number };
+  accept?: (c: BarChoice) => boolean;
+}
+
+function candidate(a: ChooseArgs, dia: number, spacing: number | null): BarChoice | null {
+  const cover = nominalCover({ exposure: a.exposure, sClass: a.sClass, barDia: dia, aggregateOver32: a.aggregate > 32, fireCover: a.fireCover }, a.p);
+  const cnom = cover.value.cnom;
+  const d = a.h - cnom - dia / 2 - (a.dOffset ?? 0);
+  if (d <= 0) return null;
+  const flex = designFlexure({ MEd: a.MEd, b: 1000, d, fcd: a.fcd, fyd: a.fyd, c: a.c, delta: a.delta }, a.p);
+  const limits = slabSteelLimits({ b: 1000, d, h: a.h, fctm: a.c.fctm, fyk: a.fyk });
+  const smaxCalc = slabMaxSpacing(a.h, 'main', a.p);
+  const AsReq = flex.value.ok ? flex.value.AsReq : limits.value.AsMax;
+  const AsNeed = Math.max(AsReq, limits.value.AsMin);
+  let s = spacing;
+  if (s === null) {
+    if (!flex.value.ok) return null;
+    s = spacingFor(AsNeed, dia, smaxCalc.value, minClearSpacing(dia, a.aggregate, a.p));
+    if (s === null) return null;
+  }
+  return {
+    dia, spacing: s, AsProv: (1000 * barArea(dia)) / s, d, cnom, AsReq, AsMin: limits.value.AsMin, AsMax: limits.value.AsMax,
+    smax: smaxCalc.value, flex, coverSteps: cover.steps, limitSteps: [...limits.steps, ...smaxCalc.steps],
+  };
+}
+
+/** Lightest bar arrangement that passes (auto), or the student's arrangement evaluated (manual). */
+export function chooseBars(a: ChooseArgs): { best: BarChoice | null; tried: BarChoice[] } {
+  if (a.manual) {
+    const c = candidate(a, a.manual.dia, a.manual.spacing);
+    return { best: c, tried: c ? [c] : [] };
+  }
+  const tried: BarChoice[] = [];
+  for (const dia of AUTO_DIAMETERS) {
+    let c = candidate(a, dia, null);
+    const sMin = Math.max(75, dia + minClearSpacing(dia, a.aggregate, a.p));
+    while (c && c.spacing >= sMin && c.AsProv <= c.AsMax) {
+      if (!a.accept || a.accept(c)) { tried.push(c); break; }
+      const s = c.spacing - 25;
+      c = s >= sMin ? { ...c, spacing: s, AsProv: (1000 * barArea(dia)) / s } : null;
+    }
+  }
+  const best = tried.reduce<BarChoice | null>(
+    (b, c) => (!b || c.AsProv < b.AsProv - 1e-6 || (Math.abs(c.AsProv - b.AsProv) <= 1e-6 && c.spacing > b.spacing) ? c : b),
+    null,
+  );
+  return { best, tried };
+}
+
+export function barsStep(id: string, title: string, best: BarChoice, tried: BarChoice[], auto: boolean): Step {
+  const ok = best.AsProv >= Math.max(best.AsReq, best.AsMin) - 1e-6 && best.spacing <= best.smax;
+  return step({
+    id, title, refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.1(3)' }, { doc: 'EN1992-1-1', clause: '9.2.1.1(1)', expression: '9.1N' }],
+    latexSymbolic: 'A_{s,prov} = \\dfrac{1000\\,\\pi\\phi^2/4}{s} \\ge \\max(A_{s,req};\\ A_{s,min})',
+    latexSubstituted: `A_{s,prov} = \\dfrac{1000 \\times \\pi \\times ${best.dia}^2/4}{${best.spacing}} = ${texNum(best.AsProv, 1)} ${ok ? '\\ge' : '<'} ${texNum(Math.max(best.AsReq, best.AsMin), 1)}\\ \\text{mm}^2/\\text{m}`,
+    result: { symbol: `\\text{H${best.dia} @ ${best.spacing}}`, value: best.AsProv, unit: 'mm²/m', digits: 1 },
+    status: ok ? 'pass' : 'fail',
+    note: auto
+      ? `Lightest arrangement that passes the checks. Considered: ${tried.map((t) => `H${t.dia} @ ${t.spacing} (${fmt(t.AsProv, 0)})`).join(', ')}.`
+      : 'Bars chosen by you.',
+  });
+}
+
+export const supportLetter = (i: number) => String.fromCharCode(65 + i);

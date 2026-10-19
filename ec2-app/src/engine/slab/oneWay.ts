@@ -1,0 +1,398 @@
+// One-way slab design (single span, continuous, cantilever) on a 1 m strip.
+// Never throws: input errors come back as status 'fail' with a message.
+import { arrangements, envelope, type Envelope } from '../analysis/arrangements';
+import { analyseBeam, type BeamResult } from '../analysis/beam';
+import { anchorage, goodBondTop, lapLength } from '../design/anchorage';
+import { barArea, minClearSpacing, spacingFor } from '../design/bars';
+import { crackControl, crackedSteelStress } from '../design/cracking';
+import { creepCoefficient } from '../design/creep';
+import { spanDepthCheck } from '../design/deflection';
+import { partialFixityTop, secondarySteel, topBarExtension } from '../design/detailing';
+import { designFlexure } from '../design/flexure';
+import { slabMaxSpacing } from '../design/reinforcement';
+import { shearNoLinks } from '../design/shear';
+import { structuralClass } from '../durability/cover';
+import { InputError } from '../errors';
+import { getProfile, listProfiles } from '../ndp';
+import type { NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
+import { fmt, texNum } from '../report/format';
+import { makeCheck, step } from '../report/step';
+import type { Check, DocId, Step, StepGroup } from '../report/types';
+import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, supportLetter, type BarChoice } from './common';
+import type { OneWaySlabInput, SectionDesign, SlabResult, TopBarLayout } from './types';
+
+const q = (symbol: string, value: number, unit: string, digits = 2) => ({ symbol, value, unit, digits });
+
+export function docsFor(na: NaId): DocId[] {
+  return na === 'sri-lanka' ? ['EN1990', 'EN1991-1-1', 'EN1992-1-1', 'NA-SL-EN1992-1-1'] : ['EN1990', 'EN1991-1-1', 'EN1992-1-1'];
+}
+
+export function profileLabel(na: NaId): string {
+  return listProfiles().find((p) => p.id === na)?.label ?? na;
+}
+
+function failResult(input: OneWaySlabInput, message: string, groups: StepGroup[] = [], warnings: string[] = []): SlabResult {
+  return {
+    kind: 'one-way', input, profileLabel: profileLabel(input.na), status: 'fail', message, groups, checks: [], sections: [],
+    layout: { spans: [], supportWidths: [...(input.supportWidths ?? [])], h: input.h, cnom: 0, bottom: { dia: 0, spacing: 0 }, top: [] },
+    docs: docsFor(input.na), warnings,
+  };
+}
+
+export function designOneWaySlab(input: OneWaySlabInput): SlabResult {
+  try {
+    return run(input);
+  } catch (e) {
+    return failResult(input, e instanceof Error ? e.message : String(e));
+  }
+}
+
+function validate(i: OneWaySlabInput): void {
+  const n = i.clearSpans?.length ?? 0;
+  if (!(i.h >= 60 && i.h <= 600)) throw new InputError('Thickness h must be between 60 and 600 mm.');
+  if (n < 1 || n > 6) throw new InputError('Enter between 1 and 6 spans.');
+  i.clearSpans.forEach((l, k) => {
+    if (!(l > 0)) throw new InputError(`Span ${k + 1}: the clear span must be greater than 0 mm.`);
+  });
+  if (i.supportWidths.length !== n + 1) throw new InputError(`Enter ${n + 1} support widths (one per support).`);
+  i.supportWidths.forEach((t, k) => {
+    if (!(t >= 0)) throw new InputError(`Support ${supportLetter(k)}: the width must be 0 mm or more.`);
+  });
+  if (!(i.slabWidth > 0)) throw new InputError('The slab width across the span must be greater than 0 mm.');
+  if (i.kind === 'single' && (n !== 1 || i.ends.left === 'free' || i.ends.right === 'free'))
+    throw new InputError('A single-span slab has one span with pinned or fixed ends.');
+  if (i.kind === 'cantilever' && !(n === 1 && ((i.ends.left === 'fixed' && i.ends.right === 'free') || (i.ends.left === 'free' && i.ends.right === 'fixed'))))
+    throw new InputError('A cantilever slab has one span, fixed at one end and free at the other.');
+  if (i.ends.left === 'free' && i.ends.right === 'free') throw new InputError('Both ends cannot be free.');
+  if (i.loads.wk !== null && !Number.isFinite(i.loads.wk)) throw new InputError('Wind pressure must be a number.');
+  if (!(i.loads.qk >= 0) || !(i.loads.superimposedG >= 0)) throw new InputError('Loads must be 0 or more.');
+  if (i.bars.mode === 'manual' && !(i.bars.dia > 0 && i.bars.spacing >= 50 && i.bars.topDia > 0 && i.bars.topSpacing >= 50))
+    throw new InputError('Manual bars: enter bar diameters and spacings of at least 50 mm.');
+}
+
+/** shear at position x (mm) inside span i of a case, by linear interpolation between stations */
+function shearAt(r: BeamResult, n: number, i: number, x: number): number {
+  const st = r.x.length / n - 1;
+  const base = i * (st + 1);
+  for (let k = base; k < base + st; k++)
+    if (x <= r.x[k + 1] + 1e-9) {
+      const t = (x - r.x[k]) / (r.x[k + 1] - r.x[k] || 1);
+      return r.V[k] + t * (r.V[k + 1] - r.V[k]);
+    }
+  return r.V[base + st];
+}
+
+function run(input: OneWaySlabInput): SlabResult {
+  validate(input);
+  const p: NdpProfile = getProfile(input.na);
+  const n = input.clearSpans.length;
+  const { ends, h } = input;
+  const mat = materialsBlock(input, p);
+  const { c, fcd, fctd, fyd } = mat;
+  const sc = structuralClass({ exposure: input.exposure, workingLife: input.workingLife, cls: input.concrete, slabGeometry: true, qualityControl: input.qualityControl });
+  const sClass = sc.value.sClass;
+  const loads = loadsBlock(input, p);
+  const warnings: string[] = [];
+  const groups: StepGroup[] = [
+    { id: 'materials', title: 'Materials', steps: mat.steps },
+    { id: 'cover', title: 'Durability and cover', steps: [...sc.steps] },
+    { id: 'actions', title: 'Actions and combinations', steps: loads.steps },
+  ];
+  if (loads.reversal) warnings.push('Wind uplift reverses the load: both faces are designed.');
+
+  // ---------- analysis ----------
+  const isFree = (s: number) => (s === 0 && ends.left === 'free') || (s === n && ends.right === 'free');
+  const isCant = (i: number) => (i === 0 && ends.left === 'free') || (i === n - 1 && ends.right === 'free');
+  const aSup = input.supportWidths.map((t, s) => (isFree(s) ? 0 : Math.min(h / 2, t / 2)));
+  const leff = input.clearSpans.map((ln, i) => ln + aSup[i] + aSup[i + 1]);
+  const analysisSteps: Step[] = [
+    step({
+      id: 'method', title: 'Method of analysis', refs: [{ doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
+      note: 'Linear elastic analysis of a 1 m wide strip by the stiffness method (uniform EI). Support moments are taken at the support centrelines (conservative).',
+    }),
+    ...leff.map((l, i) => step({
+      id: `leff-${i + 1}`, title: `Effective span ${i + 1}${isCant(i) ? ' (cantilever)' : ''}`,
+      refs: [{ doc: 'EN1992-1-1', clause: '5.3.2.2(1)', expression: '5.8' }, { doc: 'EN1992-1-1', clause: '5.3.2.2(1)', figure: '5.4' }],
+      latexSymbolic: 'l_{eff} = l_n + a_1 + a_2,\\quad a_i = \\min\\{h/2;\\ t/2\\}',
+      latexSubstituted: `l_{eff} = ${input.clearSpans[i]} + ${texNum(aSup[i], 1)} + ${texNum(aSup[i + 1], 1)}`,
+      result: q('l_{eff}', l, 'mm', 0),
+    })),
+  ];
+  const bayArea = (Math.min(...leff) * input.slabWidth) / 1e6;
+  const arr = arrangements(n, p, { slOption: input.slOption, bayArea, qk: loads.Qk, gk: loads.Gk, delta: input.delta, spans: leff });
+  analysisSteps.push(...arr.steps);
+  if (arr.value.optionCRefused) warnings.push(`Sri Lanka option (c) not used: ${arr.value.optionCRefused.join('; ')}.`);
+  const loadCases = loads.uls.map((u) => ({ id: u.id, gd: u.gd, qd: u.qd, patterned: u.leading !== 'W' }));
+  if (loadCases.some((lc) => !lc.patterned) && n > 1)
+    analysisSteps.push(step({ id: 'unpatterned', title: 'Wind combinations', refs: [{ doc: 'EN1992-1-1', clause: '5.1.3(1)P' }], status: 'info',
+      note: 'Wind-leading and uplift combinations load every span; pattern loading is applied to the imposed-load combinations.' }));
+  const env: Envelope = envelope(leff, ends, loadCases, arr.value.list);
+  const supportX = env.cases[0].result.supportX;
+  const reducible = (s: number) => !((s > 0 && isCant(s - 1)) || (s < n && isCant(s)));
+  analysisSteps.push(step({
+    id: 'governing', title: 'Governing design moments', refs: [{ doc: 'EN1992-1-1', clause: '5.1.3(1)P' }], status: 'info',
+    note: [
+      ...env.spanSagging.map((g) => `Span ${g.span + 1}: M_Ed,max = ${fmt(g.M / 1e6, 2)} kNm/m (${g.caseId || '—'})`),
+      ...env.supportHogging.filter((g) => g.M < 0).map((g) => `Support ${supportLetter(g.support)}: M_Ed = ${fmt(g.M / 1e6, 2)} kNm/m (${g.caseId})`),
+    ].join('; ') + '.',
+  }));
+  groups.push({ id: 'analysis', title: 'Analysis', steps: analysisSteps });
+
+  const manual = input.bars.mode === 'manual' ? input.bars : null;
+  const choose = { h, p, c, fcd, fyd, fyk: input.fyk, exposure: input.exposure, sClass, aggregate: input.aggregate, fireCover: input.fireCover };
+
+  // ---------- deflection systems ----------
+  const systemFor = (i: number): SpanDepthSystem => {
+    if (isCant(i)) return 'cantilever';
+    const left = i > 0 ? !isCant(i - 1) : ends.left === 'fixed';
+    const right = i < n - 1 ? !isCant(i + 1) : ends.right === 'fixed';
+    return left && right ? 'interior-span' : left || right ? 'end-span' : 'simply-supported';
+  };
+
+  // ---------- bottom (sagging) reinforcement: one uniform layer ----------
+  const Mbot = env.spanSagging.map((g) => Math.max(g.M, 0));
+  const MbotMax = Math.max(...Mbot);
+  const deflectionSpans = [...Array(n).keys()].filter((i) => !isCant(i) && Mbot[i] > 0);
+  const deflectionOk = (cand: BarChoice) =>
+    deflectionSpans.every((i) => {
+      const f = designFlexure({ MEd: Mbot[i], b: 1000, d: cand.d, fcd, fyd, c, delta: 1 }, p).value;
+      if (!f.ok) return false;
+      return spanDepthCheck({ system: systemFor(i), leff: leff[i], d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
+    });
+  const bottomPick = chooseBars({ ...choose, MEd: MbotMax, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: deflectionSpans.length ? deflectionOk : undefined });
+  const bottom = bottomPick.best;
+  if (!bottom) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+
+  // ---------- top (hogging) reinforcement per support ----------
+  interface TopDesign { s: number; M: number; choice: BarChoice; tried: BarChoice[]; partial: boolean; delta: number }
+  const tops: TopDesign[] = [];
+  const partialSteps: Step[] = [];
+  for (let s = 0; s <= n; s++) {
+    if (isFree(s)) continue;
+    let M = -env.supportHogging[s].M;
+    let partial = false;
+    if (M <= 0 && input.endFixityNotModelled && ((s === 0 && ends.left === 'pin') || (s === n && ends.right === 'pin'))) {
+      const adj = s === 0 ? 0 : n - 1;
+      const pf = partialFixityTop({ MspanMax: Mbot[adj], adjacentSpan: leff[adj], atEnd: true });
+      partialSteps.push(...pf.steps);
+      M = pf.value.M;
+      partial = true;
+    }
+    if (M <= 0) continue;
+    const delta = reducible(s) && !partial ? arr.value.deltaSupports : 1;
+    const cantRoot = (s > 0 && isCant(s - 1)) || (s < n && isCant(s));
+    const cantSpan = s > 0 && isCant(s - 1) ? s - 1 : s;
+    const accept = cantRoot
+      ? (cand: BarChoice) => {
+          const f = designFlexure({ MEd: M, b: 1000, d: cand.d, fcd, fyd, c, delta }, p).value;
+          return f.ok && spanDepthCheck({ system: 'cantilever', leff: leff[cantSpan], d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
+        }
+      : undefined;
+    const pick = chooseBars({ ...choose, MEd: M, delta, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept });
+    if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
+    tops.push({ s, M, choice: pick.best, tried: pick.tried, partial, delta });
+  }
+
+  // ---------- secondary bars ----------
+  const sec = secondarySteel(bottom.AsProv);
+  const smaxSec = slabMaxSpacing(h, 'secondary', p);
+  let secBars = { dia: 8, spacing: 0, AsProv: 0 };
+  for (const dia of [8, 10, 12]) {
+    const s = spacingFor(sec.value, dia, smaxSec.value, minClearSpacing(dia, input.aggregate, p));
+    if (s !== null) {
+      const As = (1000 * barArea(dia)) / s;
+      if (secBars.spacing === 0 || As < secBars.AsProv - 1e-6) secBars = { dia, spacing: s, AsProv: As };
+    }
+  }
+
+  // ---------- sections and bending groups ----------
+  const sections: SectionDesign[] = [];
+  const checks: Check[] = [];
+  let allFlexOk = true;
+  groups[1].steps.push(...bottom.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${bottom.dia})` })));
+  for (let i = 0; i < n; i++) {
+    const f = designFlexure({ MEd: Mbot[i], b: 1000, d: bottom.d, fcd, fyd, c, delta: 1 }, p);
+    allFlexOk &&= f.value.ok;
+    const AsReq = f.value.ok ? f.value.AsReq : bottom.AsMax;
+    sections.push({ name: `Span ${i + 1}`, face: 'bottom', MEd: Mbot[i], d: bottom.d, dia: bottom.dia, spacing: bottom.spacing, AsReq, AsProv: bottom.AsProv, secondary: secBars });
+    groups.push({
+      id: `bending-span-${i + 1}`, title: `Bending — span ${i + 1} (bottom bars)`,
+      steps: [...f.steps, barsStep('bars', 'Bottom bars provided', { ...bottom, AsReq: Math.max(AsReq, 0) }, bottomPick.tried, !manual)],
+    });
+  }
+  const AsReqBottomMax = Math.max(...sections.map((s) => s.AsReq));
+  checks.push(makeCheck('flexure-bottom', 'Bending — bottom bars (A_s,req / A_s,prov)', q('A_{s,req}', AsReqBottomMax, 'mm²/m', 1), q('A_{s,prov}', bottom.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
+  for (const t of tops) {
+    const letter = supportLetter(t.s);
+    const f = designFlexure({ MEd: t.M, b: 1000, d: t.choice.d, fcd, fyd, c, delta: t.delta }, p);
+    allFlexOk &&= f.value.ok;
+    const AsReq = f.value.ok ? f.value.AsReq : t.choice.AsMax;
+    sections.push({ name: `Support ${letter}`, face: 'top', MEd: t.M, d: t.choice.d, dia: t.choice.dia, spacing: t.choice.spacing, AsReq, AsProv: t.choice.AsProv, secondary: { dia: 0, spacing: 0, AsProv: 0 } });
+    groups.push({
+      id: `bending-support-${letter}`, title: `Bending — support ${letter} (top bars${t.partial ? ', partial fixity' : ''})`,
+      steps: [...f.steps, barsStep('bars', 'Top bars provided', { ...t.choice, AsReq }, t.tried, !manual)],
+    });
+    groups[1].steps.push(...t.choice.coverSteps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} (top bars at ${letter}, H${t.choice.dia})` })));
+    checks.push(makeCheck(`flexure-support-${letter}`, `Bending — support ${letter} (A_s,req / A_s,prov)`, q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', t.choice.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
+  }
+
+  // ---------- limits ----------
+  const clear = minClearSpacing(bottom.dia, input.aggregate, p);
+  groups.push({
+    id: 'limits', title: 'Minimum and maximum reinforcement, bar spacing',
+    steps: [
+      ...bottom.limitSteps,
+      ...smaxSec.steps,
+      step({
+        id: 'clear-spacing', title: 'Minimum clear distance between bars', refs: [{ doc: 'EN1992-1-1', clause: '8.2(2)' }],
+        latexSymbolic: 's_{clear} \\ge \\max(k_1\\phi;\\ d_g + k_2;\\ 20)',
+        latexSubstituted: `${bottom.spacing - bottom.dia} \\ge \\max(${p.clearSpacing.k1} \\times ${bottom.dia};\\ ${input.aggregate} + ${p.clearSpacing.k2};\\ 20) = ${clear}`,
+        result: q('s_{clear,min}', clear, 'mm', 0),
+        status: bottom.spacing - bottom.dia >= clear ? 'pass' : 'fail',
+      }),
+    ],
+  });
+  checks.push(makeCheck('min-steel', 'Minimum reinforcement', q('A_{s,min}', bottom.AsMin, 'mm²/m', 1), q('A_{s,prov}', bottom.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '9.2.1.1(1)', expression: '9.1N' }]));
+  checks.push(makeCheck('spacing', 'Bar spacing', q('s', bottom.spacing, 'mm', 0), q('s_{max}', bottom.smax, 'mm', 0), [{ doc: 'EN1992-1-1', clause: '9.3.1.1(3)' }]));
+
+  // ---------- shear at the support faces ----------
+  const topAt = (s: number) => tops.find((t) => t.s === s);
+  interface Face { s: number; side: 'left' | 'right'; span: number; x: number; VEd: number; VEdD: number; AsL: number; d: number }
+  const faces: Face[] = [];
+  for (let s = 0; s <= n; s++) {
+    if (isFree(s)) continue;
+    for (const side of ['left', 'right'] as const) {
+      const span = side === 'left' ? s - 1 : s;
+      if (span < 0 || span >= n) continue;
+      const top = topAt(s);
+      const d = top ? top.choice.d : bottom.d;
+      const AsL = top ? top.choice.AsProv : bottom.AsProv;
+      const sign = side === 'left' ? -1 : 1;
+      const x = supportX[s] + sign * aSup[s];
+      const xd = supportX[s] + sign * (aSup[s] + d);
+      const VEd = Math.max(...env.cases.map((cs) => Math.abs(shearAt(cs.result, n, span, x))));
+      const VEdD = Math.max(...env.cases.map((cs) => Math.abs(shearAt(cs.result, n, span, xd))));
+      faces.push({ s, side, span, x, VEd, VEdD, AsL, d });
+    }
+  }
+  const shearCalcs = faces.map((fc) => ({ fc, calc: shearNoLinks({ VEd: fc.VEd, bw: 1000, d: fc.d, AsL: fc.AsL, fck: c.fck, gammaC: p.gammaC }, p) }));
+  const gov = shearCalcs.reduce((a, b) => (b.fc.VEd / b.calc.value.VRdc > a.fc.VEd / a.calc.value.VRdc ? b : a));
+  groups.push({
+    id: 'shear', title: 'Shear',
+    steps: [
+      step({
+        id: 'VEd', title: `Design shear at the ${gov.fc.side} face of support ${supportLetter(gov.fc.s)}`, refs: [{ doc: 'EN1992-1-1', clause: '6.2.1(1)' }],
+        result: q('V_{Ed}', gov.fc.VEd / 1000, 'kN/m', 3),
+        note: 'Taken at the face of the support (governs the check).',
+      }),
+      step({
+        id: 'VEd-d', title: 'Design shear at distance d from the face (optional refinement)', refs: [{ doc: 'EN1992-1-1', clause: '6.2.1(8)' }], status: 'info',
+        result: q('V_{Ed,d}', gov.fc.VEdD / 1000, 'kN/m', 3),
+        note: '6.2.1(8) allows checking at d from the face for uniformly loaded members; this tool uses the face value.',
+      }),
+      ...gov.calc.steps,
+      step({
+        id: 'shear-all', title: 'All support faces', refs: [], status: 'info',
+        note: shearCalcs.map(({ fc, calc }) => `${supportLetter(fc.s)} ${fc.side}: V_Ed = ${fmt(fc.VEd / 1000, 2)} ≤? V_Rd,c = ${fmt(calc.value.VRdc / 1000, 2)} kN/m`).join('; ') + '.',
+      }),
+    ],
+  });
+  checks.push(makeCheck('shear', 'Shear (no shear reinforcement)', q('V_{Ed}', gov.fc.VEd / 1000, 'kN/m'), q('V_{Rd,c}', gov.calc.value.VRdc / 1000, 'kN/m'), [{ doc: 'EN1992-1-1', clause: '6.2.2(1)', expression: '6.2.a' }]));
+
+  // ---------- deflection ----------
+  const defl = [...Array(n).keys()].flatMap((i) => {
+    if (isCant(i)) {
+      const root = topAt(i === 0 ? 0 : n);
+      if (!root) return [];
+      const f = designFlexure({ MEd: root.M, b: 1000, d: root.choice.d, fcd, fyd, c, delta: 1 }, p).value;
+      if (!f.ok) return [];
+      return [{ i, calc: spanDepthCheck({ system: 'cantilever', leff: leff[i], d: root.choice.d, fck: c.fck, rhoReq: f.AsReq / (1000 * root.choice.d), AsReq: f.AsReq, AsProv: root.choice.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p) }];
+    }
+    const sct = sections[i];
+    if (sct.MEd <= 0) return [];
+    return [{ i, calc: spanDepthCheck({ system: systemFor(i), leff: leff[i], d: sct.d, fck: c.fck, rhoReq: sct.AsReq / (1000 * sct.d), AsReq: sct.AsReq, AsProv: sct.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p) }];
+  });
+  if (defl.length) {
+    const g = defl.reduce((a, b) => (b.calc.value.actual / b.calc.value.allowable > a.calc.value.actual / a.calc.value.allowable ? b : a));
+    groups.push({
+      id: 'deflection', title: `Deflection — span ${g.i + 1} governs`,
+      steps: [...g.calc.steps, ...(defl.length > 1 ? [step({ id: 'defl-all', title: 'All spans', refs: [], status: 'info',
+        note: defl.map((d) => `Span ${d.i + 1}: l/d = ${fmt(d.calc.value.actual, 1)} ≤? ${fmt(d.calc.value.allowable, 1)}`).join('; ') + '.' })] : [])],
+    });
+    checks.push(makeCheck('deflection', 'Deflection (span/effective depth)', q('l/d', g.calc.value.actual, ''), q('(l/d)_{lim}', g.calc.value.allowable, ''), [{ doc: 'EN1992-1-1', clause: '7.4.2(2)' }]));
+  }
+
+  // ---------- cracking ----------
+  const crackSteps: Step[] = [];
+  if (h <= 200) {
+    crackSteps.push(...crackControl({ h, d: bottom.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: 0, barDia: bottom.dia, spacing: bottom.spacing, AsProv: bottom.AsProv, exposure: input.exposure }, p).steps);
+  } else {
+    const creep = creepCoefficient({ fcm: c.fcm, h0: h, RH: input.creep.RH, t0: input.creep.t0 });
+    const qp = analyseBeam({ spans: leff, ends, loads: leff.map(() => loads.sls.quasiPermanent) });
+    const st = qp.x.length / n - 1;
+    const crackSections = sections.map((sct, k) => {
+      const Mqp = sct.face === 'bottom'
+        ? Math.max(0, ...qp.M.slice(k * (st + 1), k * (st + 1) + st + 1))
+        : Math.max(0, -qp.M[Math.min(tops[k - n].s * (st + 1), qp.M.length - 1)]);
+      return { sct, Mqp };
+    }).filter((x) => x.Mqp > 0);
+    crackSteps.push(...creep.steps);
+    let worst: { ok: boolean; steps: Step[]; util: number; AsMin: number; AsProv: number } | null = null;
+    for (const { sct, Mqp } of crackSections) {
+      const ss = crackedSteelStress({ M: Mqp, As: sct.AsProv, b: 1000, d: sct.d, Ecm: c.Ecm, phi: creep.value.phi });
+      const cc = crackControl({ h, d: sct.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv, exposure: input.exposure }, p);
+      const util = cc.value.ok ? cc.value.AsMin / sct.AsProv : Math.max(1.01, cc.value.AsMin / sct.AsProv);
+      if (!worst || util > worst.util)
+        worst = { ok: cc.value.ok, util, AsMin: cc.value.AsMin, AsProv: sct.AsProv, steps: [step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info', result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }), ...ss.steps, ...cc.steps] };
+    }
+    if (worst) {
+      crackSteps.push(...worst.steps);
+      checks.push(makeCheck('cracking', 'Crack control', q('A_{s,min}', worst.util * worst.AsProv, 'mm²/m', 1), q('A_{s,prov}', worst.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '7.3.3(2)' }]));
+    }
+  }
+  groups.push({ id: 'cracking', title: 'Cracking', steps: crackSteps });
+
+  // ---------- detailing ----------
+  const anc = anchorage({ dia: bottom.dia, fctd, sigmaSd: fyd, goodBond: true });
+  const lap = lapLength({ dia: bottom.dia, lbRqd: anc.value.lbRqd, alpha6: 1.5 });
+  const detail: Step[] = [
+    step({
+      id: 'bottom-continue', title: 'Bottom bars at the supports', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.2(1)' }], status: 'pass',
+      note: 'At least half of the span reinforcement must continue to the support and be anchored; this tool runs every bottom bar into the supports (no curtailment).',
+    }),
+    ...anc.steps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} — bottom bars` })),
+    ...lap.steps,
+  ];
+  const layoutTop: TopBarLayout[] = [];
+  for (const t of tops) {
+    const letter = supportLetter(t.s);
+    const ancTop = anchorage({ dia: t.choice.dia, fctd, sigmaSd: fyd, goodBond: goodBondTop(h) });
+    detail.push(...ancTop.steps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} — top bars at ${letter}` })));
+    const sideLen = (side: 'left' | 'right'): number => {
+      const span = side === 'left' ? t.s - 1 : t.s;
+      if (span < 0 || span >= n) return Math.ceil(ancTop.value.lbd / 25) * 25; // anchored into the end support
+      if (isCant(span)) return input.clearSpans[span] - bottom.cnom; // runs to the free end
+      if (t.partial) return Math.ceil((0.2 * leff[span]) / 25) * 25;
+      const ext = topBarExtension({ supportX: supportX[t.s], supportWidth: 2 * aSup[t.s], envelopeX: env.x, Mmin: env.Mmin, d: t.choice.d, lbd: ancTop.value.lbd, side });
+      detail.push(...ext.steps.map((s) => ({ ...s, id: `${s.id}-${letter}`, title: `${s.title} ${letter}` })));
+      return ext.value;
+    };
+    layoutTop.push({ atSupport: t.s, dia: t.choice.dia, spacing: t.choice.spacing, lengthLeft: sideLen('left'), lengthRight: sideLen('right') });
+  }
+  detail.push(...partialSteps, ...sec.steps, step({
+    id: 'secondary-bars', title: 'Secondary bars provided', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.1(3)' }],
+    result: q(`\\text{H${secBars.dia} @ ${secBars.spacing}}`, secBars.AsProv, 'mm²/m', 1),
+    status: secBars.AsProv >= sec.value - 1e-6 ? 'pass' : 'fail',
+    note: 'Placed on the inside of the main bars. Transverse bars over supports are not needed where there is no transverse moment (9.3.1.1(2)).',
+  }));
+  groups.push({ id: 'detailing', title: 'Detailing', steps: detail });
+
+  const status = allFlexOk && checks.every((k) => k.status === 'pass') ? 'pass' : 'fail';
+  return {
+    kind: 'one-way', input, profileLabel: p.label, status,
+    message: status === 'fail' ? 'One or more checks fail — see the results summary.' : undefined,
+    groups, checks, sections, envelope: env,
+    layout: { spans: leff, supportWidths: [...input.supportWidths], h, cnom: bottom.cnom, bottom: { dia: bottom.dia, spacing: bottom.spacing }, top: layoutTop },
+    docs: docsFor(input.na), warnings,
+  };
+}

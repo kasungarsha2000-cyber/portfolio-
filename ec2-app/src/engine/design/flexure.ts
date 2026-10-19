@@ -28,7 +28,8 @@ export function designFlexure(
   const k1 = p.redistribution.k1;
   const k2 = p.redistribution.k2(ecu2);
   const xdLimit = (delta - k1) / k2;
-  const M = Math.max(MEd, 0);
+  // round-off moments (e.g. 1e-10 Nmm at a cantilever tip) count as zero
+  const M = MEd > 1e-6 ? MEd : 0;
   const steps: Step[] = [
     step({
       id: 'MEd', title: 'Design bending moment (per metre width)', refs: [],
@@ -76,7 +77,7 @@ export function designFlexure(
       status: ok ? 'pass' : 'fail',
       ndp: ndpBadge(p, 'redistribution', 'k_1,\\ k_2', `${k1}, ${texNum(k2, 3)}`),
       note: ok
-        ? `δ = ${delta} (${delta === 1 ? 'no redistribution' : 'redistributed support moment'}). The steel yields: ε_s = ε_cu2(1 − x/d)/(x/d) = ${(ecu2 * (1 - xd) / xd * 1000).toFixed(2)} ‰.`
+        ? `δ = ${delta} (${delta === 1 ? 'no redistribution' : 'redistributed support moment'}). The steel yields: ε_s = ε_cu2(1 − x/d)/(x/d)${xd > 1e-9 ? ` = ${((ecu2 * (1 - xd)) / xd * 1000).toFixed(2)} ‰` : ' is very large'}.`
         : REASON,
     }),
     step({
