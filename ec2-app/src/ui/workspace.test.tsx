@@ -39,6 +39,15 @@ describe('slab workspace', () => {
     expect(screen.getByRole('alert').textContent).toContain('Thickness h must be between 60 and 600 mm.');
   });
 
+  test('the visuals open on the section and switch to the diagrams', () => {
+    render(<App />);
+    expect(screen.getByRole('tab', { name: 'Section' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').innerHTML).toContain('H10 @ 225 B1');
+    fireEvent.click(screen.getByRole('tab', { name: 'Diagrams' }));
+    expect(screen.getByRole('tabpanel').innerHTML).toContain('kNm/m');
+    expect(screen.getByRole('img', { name: /Utilisation of/ })).toBeTruthy();
+  });
+
   test('switching to a two-way panel designs a plate', () => {
     render(<App />);
     fireEvent.click(screen.getByLabelText('Two-way panel'));

@@ -5,6 +5,7 @@ import { ResultsSummary } from './ResultsSummary';
 import { KIND_LABELS } from './slab/form';
 import { SlabWorkspace } from './slab/SlabWorkspace';
 import { useSlabDesign } from './slab/useSlabDesign';
+import { VisualTabs } from './VisualTabs';
 
 export function App() {
   const { form, setForm, result } = useSlabDesign();
@@ -14,7 +15,7 @@ export function App() {
     <div className="ec2-shell">
       <MemberSelector />
       <SlabWorkspace form={form} result={result} onChange={setForm}>
-        <div data-slot="visuals" className="ec2-visuals" />
+        <div data-slot="visuals" className="ec2-visuals">{!inputError && <VisualTabs result={result} />}</div>
         {inputError ? (
           <div className="ec2-banner" role="alert">
             <strong>Cannot design this slab yet</strong>
