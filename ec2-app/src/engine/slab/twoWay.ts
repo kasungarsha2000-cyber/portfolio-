@@ -1,5 +1,6 @@
 // Two-way rectangular panel: linear elastic plate analysis (EC2 5.4) + EC2 section design per direction.
 // Never throws: input errors come back as status 'fail' with a message.
+import { bs8110Coefficients } from '../analysis/bs8110';
 import { analysePlate, type PlateEdge } from '../analysis/plate';
 import { anchorage, goodBondTop, lapLength } from '../design/anchorage';
 import { crackControl, crackedSteelStress } from '../design/cracking';
@@ -264,6 +265,48 @@ function run(original: TwoWaySlabInput): SlabResult {
   detail.push(step({ id: 'no-secondary', title: 'Secondary reinforcement', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.1(2)' }], status: 'info', note: 'Both directions are designed for their own moments, so no separate secondary reinforcement is needed.' }));
   groups.push({ id: 'detailing', title: 'Detailing', steps: detail });
 
+  // ---------- BS 8110 cross-check (information only, never a design check) ----------
+  const cross: Step[] = [];
+  let usedBs = false;
+  try {
+    const bs = bs8110Coefficients({ lx, ly, edges, cornersRestrained: true });
+    usedBs = true;
+    const lxm = lx / 1000;
+    const compare = (id: string, title: string, sym: string, betaSym: string, beta: number, plateNmmPerMm: number, eq: '14' | '15') => {
+      const bsM = beta * wdMax * lxm ** 2;
+      const plateM = Math.abs(plateNmmPerMm) / 1000;
+      return step({
+        id, title, refs: [{ doc: 'BS8110-1', clause: '3.5.3.4', expression: eq }], status: 'info',
+        latexSymbolic: `${sym} = ${betaSym}\\,n\\,l_x^2`,
+        latexSubstituted: `${sym} = ${texNum(beta, 4)} \\times ${texNum(wdMax, 3)} \\times ${texNum(lxm, 3)}^2`,
+        result: q(sym, bsM, 'kNm/m', 2),
+        note: `plate ${fmt(plateM, 2)} kNm/m; difference ${fmt(((plateM - bsM) / bsM) * 100, 1)} % (plate relative to BS 8110).`,
+      });
+    };
+    cross.push(
+      ...bs.steps,
+      step({
+        id: 'bs-n', title: 'Load used for the comparison', refs: [{ doc: 'BS8110-1', clause: '3.5.3.2' }], status: 'info',
+        note: 'BS 8110 defines n = 1.4G_k + 1.6Q_k. To compare like with like, its coefficients are applied here to the EC2 design load w_d used for the plate.',
+        result: q('n = w_d', wdMax, 'kN/m²', 3),
+      }),
+      compare('bs-msx', 'Short span, mid-span', 'm_{sx}', '\\beta_{sx}', bs.value.msx, S.mxSpan, '14'),
+    );
+    if (bs.value.mxSupport !== undefined)
+      cross.push(compare('bs-msx-sup', 'Short span, over the continuous long edges', 'm_{sx,sup}', '\\beta_{sx,sup}', bs.value.mxSupport, Math.max(Math.abs(S.mxEdge.left), Math.abs(S.mxEdge.right)), '14'));
+    cross.push(compare('bs-msy', 'Long span, mid-span', 'm_{sy}', '\\beta_{sy}', bs.value.msy, S.mySpan, '15'));
+    if (bs.value.mySupport !== undefined)
+      cross.push(compare('bs-msy-sup', 'Long span, over the continuous short edges', 'm_{sy,sup}', '\\beta_{sy,sup}', bs.value.mySupport, Math.max(Math.abs(S.myEdge.bottom), Math.abs(S.myEdge.top)), '15'));
+    cross.push(step({
+      id: 'bs-reading', title: 'Reading the comparison', refs: [{ doc: 'BS8110-1', clause: '3.5.3.5' }], status: 'info',
+      note: 'The design above uses the plate analysis. Expect the plate to give lower span moments and higher continuous-edge moments than BS 8110: the plate is elastic, treats a continuous edge as fully fixed and reports peak values, while Table 3.14 sets each continuous-edge moment at 4/3 of the span moment (equations 16 to 18) and applies to the middle three-quarters of each strip.',
+    }));
+  } catch (e) {
+    if (!(e instanceof InputError)) throw e;
+    cross.push(step({ id: 'bs-none', title: 'BS 8110 cross-check', refs: [], status: 'info', note: e.message }));
+  }
+  groups.push({ id: 'cross-check', title: 'Cross-check: BS 8110 coefficients', steps: cross });
+
   // ---------- uplift ----------
   if (wdMin < 0) {
     const f = Math.abs(wdMin / wdMax);
@@ -282,6 +325,6 @@ function run(original: TwoWaySlabInput): SlabResult {
       bottom: { dia: X.dia, spacing: X.spacing }, top: [],
       twoWay: { lx, ly, bottomY: { dia: Y.dia, spacing: Y.spacing }, edges: { ...edges }, topEdges: topEdgesOut },
     },
-    docs: docsFor(input.na), warnings,
+    docs: usedBs ? [...docsFor(input.na), 'BS8110-1'] : docsFor(input.na), warnings,
   };
 }

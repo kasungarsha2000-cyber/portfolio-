@@ -1,6 +1,7 @@
 // Two-way slab regression: centre moments checked against the Navier series (ν = 0.2) during planning.
 import { expectRel } from '../../test/expectRel';
 import { TWO_WAY_EXAMPLE } from './examples';
+import { texToSvg } from '../../render/tex';
 import { designTwoWaySlab, suggestSpanType } from './twoWay';
 import type { SlabResult } from './types';
 
@@ -53,5 +54,41 @@ describe('two-way special cases', () => {
     const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, lxClear: 5800, lyClear: 3800 });
     expect(stepIn(r, 'analysis', 'leff-x')!.result!.value).toBe(4000);
     expect(r.warnings.some((w) => w.includes('swapped'))).toBe(true);
+  });
+});
+
+describe('BS 8110 cross-check', () => {
+  const r = designTwoWaySlab(TWO_WAY_EXAMPLE);
+  const g = r.groups.find((x) => x.id === 'cross-check');
+  const stepOf = (id: string) => g?.steps.find((s) => s.id === id);
+
+  test('a cross-check group sets the plate moments beside BS 8110 Table 3.14', () => {
+    expect(g).toBeTruthy();
+    expect(g!.steps.every((s) => s.status === 'info')).toBe(true);
+    expect(r.docs).toContain('BS8110-1');
+    expect(r.checks.some((c) => /bs|8110/i.test(c.id))).toBe(false);
+  });
+
+  test('m_sx = β_sx n l_x² with the design load and l_y/l_x = 6000/4000 = 1.5 (case 9, β_sx = 0.092)', () => {
+    const n = stepOf('bs-n')!.result!.value;
+    expect(stepOf('bs-msx')!.result!.value).toBeCloseTo(0.092 * n * 4.0 ** 2, 6);
+    expect(stepOf('bs-msx')!.note).toMatch(/plate .* kNm\/m; difference [−-]?\d+(\.\d)? %/);
+  });
+
+  test('every cross-check equation is clean TeX that typesets', () => {
+    const panel = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'continuous', right: 'simple', bottom: 'continuous', top: 'simple' } });
+    const steps = panel.groups.find((x) => x.id === 'cross-check')!.steps;
+    for (const t of steps.flatMap((s) => [s.latexSymbolic, s.latexSubstituted]).filter((t): t is string => !!t)) {
+      expect(t).not.toMatch(/[\u0000-\u001f]/);
+      expect(() => texToSvg(t, true)).not.toThrow();
+    }
+  });
+
+  test('a panel with a free edge explains that there is no cross-check', () => {
+    const f = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { ...TWO_WAY_EXAMPLE.edges, top: 'free' } });
+    const fg = f.groups.find((x) => x.id === 'cross-check')!;
+    expect(fg.steps).toHaveLength(1);
+    expect(fg.steps[0].note).toContain('free edge');
+    expect(f.docs).not.toContain('BS8110-1');
   });
 });
