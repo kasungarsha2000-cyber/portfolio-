@@ -1,0 +1,48 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { App } from './App';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  try { localStorage.clear(); } catch { /* storage may be blocked */ }
+});
+afterEach(() => vi.useRealTimers());
+
+const flexRow = () => screen.getByText('Bending — bottom bars (A_s,req / A_s,prov)').closest('tr')!.textContent;
+
+describe('slab workspace', () => {
+  test('changing the thickness recalculates the summary', () => {
+    render(<App />);
+    const before = flexRow();
+    const h = screen.getByLabelText('Thickness h (mm)');
+    fireEvent.change(h, { target: { value: '200' } });
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(flexRow()).not.toBe(before);
+  });
+
+  test('the UK annex is listed but cannot be chosen', () => {
+    render(<App />);
+    const uk = screen.getByRole('option', { name: 'United Kingdom — awaiting National Annex' }) as HTMLOptionElement;
+    expect(uk.disabled).toBe(true);
+  });
+
+  test('other members are shown as coming soon', () => {
+    render(<App />);
+    const beam = screen.getByRole('button', { name: /Beam/ }) as HTMLButtonElement;
+    expect(beam.disabled).toBe(true);
+    expect(beam.textContent).toContain('Coming soon');
+  });
+
+  test('an input error shows a banner instead of results', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Thickness h (mm)'), { target: { value: '20' } });
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.getByRole('alert').textContent).toContain('Thickness h must be between 60 and 600 mm.');
+  });
+
+  test('switching to a two-way panel designs a plate', () => {
+    render(<App />);
+    fireEvent.click(screen.getByLabelText('Two-way panel'));
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.getByText('Bending — short span (A_s,req / A_s,prov)')).toBeTruthy();
+  });
+});

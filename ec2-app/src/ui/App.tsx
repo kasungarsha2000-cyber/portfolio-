@@ -1,7 +1,46 @@
+import { CalcSheet } from './CalcSheet';
+import { MemberSelector } from './MemberSelector';
+import { References } from './References';
+import { ResultsSummary } from './ResultsSummary';
+import { KIND_LABELS } from './slab/form';
+import { SlabWorkspace } from './slab/SlabWorkspace';
+import { useSlabDesign } from './slab/useSlabDesign';
+
 export function App() {
+  const { form, setForm, result } = useSlabDesign();
+  const inputError = result.status === 'fail' && result.checks.length === 0;
+
   return (
     <div className="ec2-shell">
-      <h2 className="ec2-title">EC2 RC Design Studio</h2>
+      <MemberSelector />
+      <SlabWorkspace form={form} result={result} onChange={setForm}>
+        <div data-slot="visuals" className="ec2-visuals" />
+        {inputError ? (
+          <div className="ec2-banner" role="alert">
+            <strong>Cannot design this slab yet</strong>
+            <span>{result.message}</span>
+          </div>
+        ) : (
+          <ResultsSummary checks={result.checks} status={result.status} message={result.message}>
+            <div data-slot="pdf" className="ec2-pdf-slot" />
+          </ResultsSummary>
+        )}
+        {result.warnings.length > 0 && (
+          <ul className="ec2-warnings">
+            {result.warnings.map((w) => <li key={w}>{w}</li>)}
+          </ul>
+        )}
+      </SlabWorkspace>
+      {result.groups.length > 0 && (
+        <section className="ec2-sheet" aria-labelledby="ec2-sheet-title">
+          <div className="ec2-sheet-head">
+            <h2 id="ec2-sheet-title">Calculation sheet</h2>
+            <p>{KIND_LABELS[form.kind]} slab, {result.profileLabel}. Open a section to see each step: the expression, the numbers put in, and the clause it comes from.</p>
+          </div>
+          <CalcSheet groups={result.groups} />
+        </section>
+      )}
+      <References docs={result.docs} />
     </div>
   );
 }
