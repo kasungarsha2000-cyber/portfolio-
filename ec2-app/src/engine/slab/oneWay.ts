@@ -18,7 +18,7 @@ import type { NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, DocId, Step, StepGroup } from '../report/types';
-import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, verdict, supportLetter, type BarChoice } from './common';
+import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, validateCommon, verdict, supportLetter, type BarChoice } from './common';
 import type { OneWaySlabInput, SectionDesign, SlabResult, TopBarLayout } from './types';
 
 const q = (symbol: string, value: number, unit: string, digits = 2) => ({ symbol, value, unit, digits });
@@ -64,10 +64,7 @@ function validate(i: OneWaySlabInput): void {
   if (i.kind === 'cantilever' && !(n === 1 && ((i.ends.left === 'fixed' && i.ends.right === 'free') || (i.ends.left === 'free' && i.ends.right === 'fixed'))))
     throw new InputError('A cantilever slab has one span, fixed at one end and free at the other.');
   if (i.ends.left === 'free' && i.ends.right === 'free') throw new InputError('Both ends cannot be free.');
-  if (i.loads.wk !== null && !Number.isFinite(i.loads.wk)) throw new InputError('Wind pressure must be a number.');
-  if (!(i.loads.qk >= 0) || !(i.loads.superimposedG >= 0)) throw new InputError('Loads must be 0 or more.');
-  if (i.bars.mode === 'manual' && !(i.bars.dia > 0 && i.bars.spacing >= 50 && i.bars.topDia > 0 && i.bars.topSpacing >= 50))
-    throw new InputError('Manual bars: enter bar diameters and spacings of at least 50 mm.');
+  validateCommon(i);
 }
 
 /** shear at position x (mm) inside span i of a case, by linear interpolation between stations */

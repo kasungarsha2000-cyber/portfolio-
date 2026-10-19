@@ -2,6 +2,7 @@
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../../engine/slab/examples';
 import { designOneWaySlab, docsFor, profileLabel } from '../../engine/slab/oneWay';
 import { designTwoWaySlab } from '../../engine/slab/twoWay';
+import type { NaId } from '../../engine/ndp/types';
 import type { OneWaySlabInput, SlabCommonInput, SlabResult, TwoWaySlabInput } from '../../engine/slab/types';
 
 export type SlabKind = 'single' | 'continuous' | 'cantilever' | 'two-way';
@@ -65,14 +66,37 @@ export function switchKind(f: SlabForm, kind: SlabKind): SlabForm {
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Does a saved value have the same shape as the example's? (null in the example = number or null, e.g. wind) */
+function sameShape(base: unknown, v: unknown): boolean {
+  if (base === null) return v === null || typeof v === 'number';
+  if (Array.isArray(base)) return Array.isArray(v) && v.every((x) => typeof x === 'number');
+  if (isObj(base)) return isObj(v);
+  return typeof v === typeof base;
+}
+
+const validBars = (b: unknown) =>
+  isObj(b) && (b.mode === 'auto' || (b.mode === 'manual' && ['dia', 'spacing', 'topDia', 'topSpacing'].every((k) => typeof b[k] === 'number')));
+
+const OPTIONAL: Record<string, 'number' | 'string'> = { fireCover: 'number', slOption: 'string', delta: 'number' };
+
+/** The example with every saved field of the right shape laid over it; anything else keeps the example value. */
 function merge<T>(base: T, saved: unknown): T {
   if (!isObj(saved)) return base;
-  const out = { ...base } as Record<string, unknown>;
-  for (const [k, v] of Object.entries(base as Record<string, unknown>)) {
-    if (!(k in saved)) continue;
-    out[k] = isObj(v) && k !== 'bars' ? { ...v, ...(isObj(saved[k]) ? saved[k] : {}) } : saved[k];
+  const b = base as Record<string, unknown>;
+  const out = { ...b };
+  for (const [k, v] of Object.entries(b)) {
+    if (!(k in saved) || !sameShape(v, saved[k])) continue;
+    if (k === 'bars') out[k] = validBars(saved[k]) ? saved[k] : v;
+    else out[k] = isObj(v) ? merge(v, saved[k]) : saved[k];
   }
-  for (const k of ['fireCover', 'slOption', 'delta']) if (k in saved && !(k in out)) out[k] = saved[k];
+  for (const [k, t] of Object.entries(OPTIONAL)) if (k in saved && typeof saved[k] === t) out[k] = saved[k];
+  if (Array.isArray(out.clearSpans) && Array.isArray(out.supportWidths)) {
+    const n = out.clearSpans.length;
+    if (n < 1 || n > 6 || out.supportWidths.length !== n + 1) {
+      out.clearSpans = b.clearSpans;
+      out.supportWidths = b.supportWidths;
+    }
+  }
   return out as T;
 }
 
@@ -116,17 +140,27 @@ function emptyNumberField(f: SlabForm): string | null {
   return bad ? bad[1] : null;
 }
 
+const safeNa = (na: unknown): NaId => (['recommended', 'sri-lanka', 'india', 'uk'].includes(na as string) ? (na as NaId) : 'sri-lanka');
+
+function failure(f: SlabForm, message: string): SlabResult {
+  const input = activeInput(f) ?? DEFAULT_FORM.byKind.single;
+  const na = safeNa(input.na);
+  return {
+    kind: f.kind === 'two-way' ? 'two-way' : 'one-way', input, profileLabel: profileLabel(na), status: 'fail',
+    message, groups: [], checks: [], sections: [],
+    layout: { spans: [], supportWidths: [], h: input.h, cnom: 0, bottom: { dia: 0, spacing: 0 }, top: [] },
+    docs: docsFor(na), warnings: [],
+  };
+}
+
 /** Run the engine for the active slab type. Never throws. */
 export function runDesign(f: SlabForm): SlabResult {
-  const input = activeInput(f);
-  const missing = emptyNumberField(f);
-  if (missing) {
-    return {
-      kind: f.kind === 'two-way' ? 'two-way' : 'one-way', input, profileLabel: profileLabel(input.na), status: 'fail',
-      message: `${missing}: enter a number.`, groups: [], checks: [], sections: [],
-      layout: { spans: [], supportWidths: [], h: input.h, cnom: 0, bottom: { dia: 0, spacing: 0 }, top: [] },
-      docs: docsFor(input.na), warnings: [],
-    };
+  try {
+    const missing = emptyNumberField(f);
+    if (missing) return failure(f, `${missing}: enter a number.`);
+    const input = activeInput(f);
+    return f.kind === 'two-way' ? designTwoWaySlab(input as TwoWaySlabInput) : designOneWaySlab(input as OneWaySlabInput);
+  } catch (e) {
+    return failure(f, `The inputs could not be designed: ${e instanceof Error ? e.message : String(e)}`);
   }
-  return f.kind === 'two-way' ? designTwoWaySlab(input as TwoWaySlabInput) : designOneWaySlab(input as OneWaySlabInput);
 }

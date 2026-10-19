@@ -87,3 +87,27 @@ describe('step ids are unique within every group', () => {
     expect(titles[1]).toMatch(/support B/);
   });
 });
+
+describe('I5: inputs outside the standard are refused with a plain message', () => {
+  const one = (patch: Partial<OneWaySlabInput>) => designOneWaySlab({ ...EXAMPLES.singleSpan, ...patch });
+  test.each([
+    [{ fyk: 250 }, 'f_yk = 250 MPa is below 400 MPa'],
+    [{ creep: { RH: 120, t0: 28 } }, 'Relative humidity RH must be between 20 and 100 %.'],
+    [{ creep: { RH: 50, t0: 0 } }, 'Age at first loading t₀ must be at least 1 day.'],
+    [{ aggregate: 0 }, 'Maximum aggregate size d_g must be between 5 and 40 mm.'],
+    [{ concrete: 'C90/105' as never }, 'Concrete class C90/105 is not available'],
+    [{ exposure: 'XA1' as never }, 'Exposure class XA1 is not available'],
+    [{ fireCover: -5 }, 'The cover for fire must be 0 mm or more.'],
+  ] as [Partial<OneWaySlabInput>, string][])('%j', (patch, message) => {
+    const r = one(patch);
+    expect(r.status).toBe('fail');
+    expect(r.checks).toEqual([]);
+    expect(r.message).toContain(message);
+  });
+
+  test('two-way panels validate their loads too', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, loads: { ...TWO_WAY_EXAMPLE.loads, qk: -1 } });
+    expect(r.status).toBe('fail');
+    expect(r.message).toBe('Loads must be 0 or more.');
+  });
+});

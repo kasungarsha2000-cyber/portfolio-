@@ -13,6 +13,23 @@ export function loadInputs<T>(key: string, fallback: T): T {
   }
 }
 
+/** What is stored under `key`: nothing, usable data, something unreadable, or storage blocked by the browser. */
+export function readSaved(key: string): { status: 'none' | 'corrupt' | 'blocked' } | { status: 'ok'; data: unknown } {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    return { status: 'blocked' };
+  }
+  if (!raw) return { status: 'none' };
+  try {
+    const v = JSON.parse(raw);
+    return v && v.version === SAVE_VERSION ? { status: 'ok', data: v.data } : { status: 'corrupt' };
+  } catch {
+    return { status: 'corrupt' };
+  }
+}
+
 export function saveInputs(key: string, data: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify({ version: SAVE_VERSION, data }));

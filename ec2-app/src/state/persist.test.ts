@@ -1,4 +1,4 @@
-import { exportInputs, importInputs, loadInputs, saveInputs, SAVE_VERSION } from './persist';
+import { exportInputs, importInputs, loadInputs, readSaved, saveInputs, SAVE_VERSION } from './persist';
 
 const fileOf = (obj: unknown) => new File([typeof obj === 'string' ? obj : JSON.stringify(obj)], 'inputs.json', { type: 'application/json' });
 
@@ -48,5 +48,22 @@ describe('export / import', () => {
   test('import rejects files that are not saved inputs', async () => {
     expect(await importInputs(fileOf('not json'))).toEqual({ ok: false, message: 'This file could not be read as saved inputs.' });
     expect(await importInputs(fileOf({ hello: 1 }))).toEqual({ ok: false, message: 'This file was not saved by EC2 RC Design Studio.' });
+  });
+});
+
+describe('readSaved', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  test('says whether saved inputs are missing, usable, unreadable or blocked', () => {
+    const m = new MemoryStorage();
+    vi.stubGlobal('localStorage', m);
+    expect(readSaved('k')).toEqual({ status: 'none' });
+    saveInputs('k', { a: 1 });
+    expect(readSaved('k')).toEqual({ status: 'ok', data: { a: 1 } });
+    m.setItem('k', '{bad');
+    expect(readSaved('k').status).toBe('corrupt');
+    m.setItem('k', JSON.stringify({ version: 9, data: {} }));
+    expect(readSaved('k').status).toBe('corrupt');
+    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
+    expect(readSaved('k').status).toBe('blocked');
   });
 });

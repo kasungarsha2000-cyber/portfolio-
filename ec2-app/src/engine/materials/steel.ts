@@ -6,6 +6,8 @@ import { step } from '../report/step';
 import type { Calc } from '../report/types';
 
 export function steel(fyk: number, p: NdpProfile): Calc<{ fyk: number; fyd: number; Es: 200000 }> {
+  if (!(fyk >= 400))
+    throw new InputError(`f_yk = ${fyk} MPa is below 400 MPa; the EC2 rules apply to f_yk from 400 to 600 MPa (3.2.2(3)P)`);
   if (fyk > p.fykMax)
     throw new InputError(`f_yk = ${fyk} MPa exceeds the National Annex limit of ${p.fykMax} MPa (3.2.2(3)P)`);
   const fyd = fyk / p.gammaS;

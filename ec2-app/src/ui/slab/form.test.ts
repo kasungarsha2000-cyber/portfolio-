@@ -45,4 +45,30 @@ describe('slab form', () => {
     expect(runDesign(DEFAULT_FORM).kind).toBe('one-way');
     expect(runDesign(switchKind(DEFAULT_FORM, 'two-way')).kind).toBe('two-way');
   });
+
+  test('normaliseForm keeps the example value wherever a saved field has the wrong shape', () => {
+    const f = normaliseForm({ kind: 'continuous', byKind: { continuous: { clearSpans: 5, bars: null, loads: 'x', h: '200', concrete: 'C35/45' } } })!;
+    const c = f.byKind.continuous;
+    expect(c.clearSpans).toEqual(DEFAULT_FORM.byKind.continuous.clearSpans);
+    expect(c.supportWidths).toEqual(DEFAULT_FORM.byKind.continuous.supportWidths);
+    expect(c.bars).toEqual({ mode: 'auto' });
+    expect(c.loads).toEqual(DEFAULT_FORM.byKind.continuous.loads);
+    expect(c.h).toBe(175);
+    expect(c.concrete).toBe('C35/45');
+  });
+
+  test('spans and support widths that do not match are both reset', () => {
+    const f = normaliseForm({ kind: 'continuous', byKind: { continuous: { clearSpans: [3000, 3000], supportWidths: [200, 200] } } })!;
+    expect(f.byKind.continuous.clearSpans).toEqual(DEFAULT_FORM.byKind.continuous.clearSpans);
+    expect(f.byKind.continuous.supportWidths).toEqual(DEFAULT_FORM.byKind.continuous.supportWidths);
+    const ok = normaliseForm({ kind: 'continuous', byKind: { continuous: { clearSpans: [3000, 3000], supportWidths: [200, 200, 200] } } })!;
+    expect(ok.byKind.continuous.clearSpans).toEqual([3000, 3000]);
+  });
+
+  test('runDesign never throws, even for a malformed form', () => {
+    const bad = { kind: 'single', byKind: { ...DEFAULT_FORM.byKind, single: { ...DEFAULT_FORM.byKind.single, loads: undefined } } } as unknown as SlabForm;
+    const r = runDesign(bad);
+    expect(r.status).toBe('fail');
+    expect(r.message).toContain('could not be designed');
+  });
 });

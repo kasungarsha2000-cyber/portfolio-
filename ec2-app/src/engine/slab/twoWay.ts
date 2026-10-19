@@ -16,7 +16,7 @@ import type { SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, Step, StepGroup } from '../report/types';
-import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, verdict, type BarChoice } from './common';
+import { barsStep, chooseBars, loadsBlock, materialsBlock, NO_BARS_MESSAGE, validateCommon, verdict, type BarChoice } from './common';
 import { docsFor, profileLabel } from './oneWay';
 import type { PanelEdge, SectionDesign, SlabResult, TwoWaySlabInput } from './types';
 
@@ -54,6 +54,7 @@ function run(original: TwoWaySlabInput): SlabResult {
   if (!(original.h >= 60 && original.h <= 600)) throw new InputError('Thickness h must be between 60 and 600 mm.');
   if (!(original.lxClear > 0 && original.lyClear > 0)) throw new InputError('Both clear spans must be greater than 0 mm.');
   if (!(original.supportWidth >= 0)) throw new InputError('The support width must be 0 mm or more.');
+  validateCommon(original);
   const warnings: string[] = [];
   let input = original;
   if (original.lxClear > original.lyClear) {

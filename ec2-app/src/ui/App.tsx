@@ -11,14 +11,14 @@ import type { Viewer3DHandle } from './Viewer3D';
 import { VisualTabs } from './VisualTabs';
 
 export function App() {
-  const { form, setForm, result } = useSlabDesign();
+  const { form, setForm, result, notice } = useSlabDesign();
   const inputError = result.status === 'fail' && result.checks.length === 0;
   const viewerRef = useRef<Viewer3DHandle>(null);
 
   return (
     <div className="ec2-shell">
       <MemberSelector />
-      <SlabWorkspace form={form} result={result} onChange={setForm}>
+      <SlabWorkspace form={form} result={result} onChange={setForm} storageNotice={notice}>
         <div data-slot="visuals" className="ec2-visuals">{!inputError && <VisualTabs result={result} viewerRef={viewerRef} />}</div>
         {inputError ? (
           <div className="ec2-banner" role="alert">

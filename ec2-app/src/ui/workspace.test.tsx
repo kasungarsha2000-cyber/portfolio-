@@ -5,7 +5,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   try { localStorage.clear(); } catch { /* storage may be blocked */ }
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const flexRow = () => screen.getByText('Bending — bottom bars (A_s,req / A_s,prov)').closest('tr')!.textContent;
 
@@ -60,5 +63,18 @@ describe('slab workspace', () => {
     fireEvent.click(screen.getByLabelText('Two-way panel'));
     act(() => { vi.advanceTimersByTime(200); });
     expect(screen.getByText('Bending — short span (A_s,req / A_s,prov)')).toBeTruthy();
+  });
+
+  test('unreadable saved inputs load the example and say so', () => {
+    localStorage.setItem('ec2-design-studio:slab', '{bad');
+    render(<App />);
+    expect(screen.getByRole('status').textContent).toContain('could not be read');
+    expect((screen.getByLabelText('Thickness h (mm)') as HTMLInputElement).value).toBe('175');
+  });
+
+  test('blocked storage still loads the tool and says inputs will not be kept', () => {
+    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
+    render(<App />);
+    expect(screen.getByRole('status').textContent).toContain('blocking storage');
   });
 });

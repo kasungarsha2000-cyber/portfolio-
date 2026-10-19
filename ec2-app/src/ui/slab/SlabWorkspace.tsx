@@ -5,8 +5,10 @@ import { DEFAULT_FORM, normaliseForm, type SlabForm } from './form';
 import { SlabInputs } from './SlabInputs';
 
 /** Inputs on the left; the visuals and results (passed as children) on the right. */
-export function SlabWorkspace({ form, result, onChange, children }: {
+export function SlabWorkspace({ form, result, onChange, storageNotice = '', children }: {
   form: SlabForm;
+  /** a message about saved inputs (unreadable, or storage blocked) */
+  storageNotice?: string;
   result: SlabResult;
   onChange: (f: SlabForm) => void;
   children: ReactNode;
@@ -65,7 +67,7 @@ export function SlabWorkspace({ form, result, onChange, children }: {
               }}
             />
           </div>
-          <p className="ec2-notice" role="status">{notice}</p>
+          <p className="ec2-notice" role="status">{notice || storageNotice}</p>
         </div>
         <SlabInputs form={form} result={result} onChange={onChange} />
       </div>
