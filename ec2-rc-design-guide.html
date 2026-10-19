@@ -3,17 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eurocode 2 (EN 1992-1-1) Structural Concrete Design Guide &amp; Reactive Sandbox | Kasun Samarasinghe</title>
-    <meta name="description" content="Comprehensive Eurocode 2 (EN 1992-1-1) reinforced concrete structural design guide, micro-step clause verification, decision-tree pathways, LaTeX formulas, CAD diagrams, and reactive sandboxes by Kasun Samarasinghe, Structural Engineer &amp; BIM Specialist.">
+    <title>EC2 RC Design Studio — Eurocode 2 Slab Design | Kasun Samarasinghe</title>
+    <meta name="description" content="Design reinforced concrete slabs to Eurocode 2 step by step — load combinations, analysis, bending, shear, deflection and cracking with clause references, 3D views and a PDF calc sheet.">
     <link rel="canonical" href="https://kasunsamarasinghe.com/ec2-rc-design-guide.html">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://kasunsamarasinghe.com/ec2-rc-design-guide.html">
-    <meta property="og:title" content="Eurocode 2 (EN 1992-1-1) RC Design Guide &amp; Sandbox — Kasun Samarasinghe">
-    <meta property="og:description" content="Interactive Eurocode 2 structural concrete design reference, step-by-step clause verification, micro-steps, decision-tree paths, CAD diagrams, and reactive sandboxes.">
+    <meta property="og:title" content="EC2 RC Design Studio — Eurocode 2 Slab Design">
+    <meta property="og:description" content="Design reinforced concrete slabs to Eurocode 2 step by step — load combinations, analysis, bending, shear, deflection and cracking with clause references, 3D views and a PDF calc sheet.">
     <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/logo/ks-og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Eurocode 2 RC Structural Design Guide">
-    <meta name="twitter:description" content="Interactive Eurocode 2 concrete design formulas, micro-step clause verifications, decision-tree logic, CAD drawings, and real-time design sandboxes.">
+    <meta name="twitter:title" content="EC2 RC Design Studio — Eurocode 2 Slab Design">
+    <meta name="twitter:description" content="Design reinforced concrete slabs to Eurocode 2 step by step, with clause references, 3D views and a PDF calc sheet.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/logo/ks-og.png">
+    <meta name="twitter:image:alt" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
     <link rel="icon" type="image/svg+xml" href="images/logo/ks-favicon.svg">
     <link rel="alternate icon" type="image/png" sizes="32x32" href="images/logo/ks-icon-32.png">
     <link rel="apple-touch-icon" href="images/logo/ks-apple-touch-icon.png">
@@ -23,6 +29,28 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261019">
+    <style>
+        .page-hero {
+            padding: 130px 16px 44px;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-bottom: 1px solid var(--border);
+        }
+        .page-hero-inner { max-width: 1248px; margin: 0 auto; }
+        .page-hero .section-h2 { margin-top: 8px; font-size: clamp(32px, 4vw, 46px); font-weight: 800; letter-spacing: -0.02em; }
+        .page-hero p.lead { max-width: 720px; margin-top: 14px; font-size: 16px; color: var(--gray); line-height: 1.65; }
+        .page-crumb { font-size: 13px; color: var(--gray); margin-bottom: 10px; }
+        .page-crumb a { color: var(--gray); text-decoration: none; transition: color .2s; }
+        .page-crumb a:hover { color: var(--green); }
+        .page-crumb .sep { margin: 0 8px; opacity: 0.5; }
+        .standard-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+        .std-badge { font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--black); }
+        .ec2-main { background: #fff; }
+        .ec2-disclaimer { max-width: 1248px; margin: 0 auto; padding: 0 16px 72px; font-size: 13.5px; color: var(--gray); }
+        .ec2-noscript { max-width: 1248px; margin: 0 auto; padding: 32px 16px; font-weight: 600; }
+        @media (max-width: 768px) {
+            .page-hero { padding: 100px 16px 30px; }
+        }
+    </style>
 
 </head>
 <body>
@@ -62,28 +90,32 @@
     </div>
 
     <!-- PAGE HERO -->
-    <header class="guide-hero">
-        <div class="page-crumb">
-            <a href="index.html">Home</a>
-            <span class="sep">/</span>
-            <a href="tools.html">Tools</a>
-            <span class="sep">/</span>
-            <span>EC2 Design Guide</span>
+    <section class="page-hero">
+        <div class="page-hero-inner">
+            <div class="page-crumb">
+                <a href="index.html">Home</a>
+                <span class="sep">/</span>
+                <a href="tools.html">Tools</a>
+                <span class="sep">/</span>
+                <span>EC2 Design Studio</span>
+            </div>
+            <h1 class="section-h2">EC2 RC Design Studio</h1>
+            <p class="lead">Design a reinforced concrete slab to Eurocode 2 and see every step worked out: load combinations, analysis, bending, shear, deflection and cracking, each with its clause and edition. Everything is calculated in your browser, and the whole calculation downloads as a PDF.</p>
+            <div class="standard-tags">
+                <span class="std-badge">EN 1992-1-1:2004</span>
+                <span class="std-badge">EN 1990:2002+A1:2005</span>
+                <span class="std-badge">EN 1991-1-1:2002</span>
+                <span class="std-badge">Sri Lanka NA (SLS EN 1992-1-1:2013)</span>
+            </div>
         </div>
-        <h1>Eurocode 2 (EN 1992-1-1) <em>Structural Concrete Design Hub</em></h1>
-        <p class="lead">Step-by-step Eurocode 2 reinforced concrete design guide, detailed clause derivations, micro-step decision trees, and live reactive sandboxes for structural engineers.</p>
-
-        <div class="standard-tags">
-            <span class="std-badge">EN 1992-1-1:2004</span>
-            <span class="std-badge">EN 1990 (Basis of Design)</span>
-            <span class="std-badge">EN 1997-1 (Geotechnical)</span>
-            <span class="std-badge">UK National Annex</span>
-        </div>
-    </header>
+    </section>
 
     <!-- EC2 RC DESIGN STUDIO (built from ec2-app/) -->
     <main class="ec2-main">
-        <div id="ec2-app" class="ec2-app"></div>
+        <div id="ec2-app" class="ec2-app">
+            <noscript><p class="ec2-noscript">This tool needs JavaScript.</p></noscript>
+        </div>
+        <p class="ec2-disclaimer">Educational tool for learning Eurocode 2 design. Results must be checked by a qualified engineer before use in any real project.</p>
     </main>
 
     <!-- MOBILE NAVIGATION DOCK -->
@@ -139,7 +171,6 @@
         </div>
     </footer>
 
-    <!-- MAIN INTERACTIVE CALCULATOR JAVASCRIPT -->
     <script src="main.js"></script>
     <!-- ec2-app:assets:start --><link rel="stylesheet" href="ec2-design/assets/main-B8C35vnI.css"><script type="module" src="ec2-design/assets/main-J9mGnTkF.js"></script><!-- ec2-app:assets:end -->
 </body>
