@@ -41,7 +41,7 @@ describe('two-way special cases', () => {
   });
   test('a panel with a free edge warns about Table 7.4N', () => {
     const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'continuous', right: 'continuous', bottom: 'simple', top: 'free' } });
-    expect(r.warnings).toContain('Table 7.4N is not intended for panels with a free edge; check deflection by calculation.');
+    expect(r.warnings).toContain('Table 7.4N is not intended for panels with a free edge, so deflection is checked the way the panel actually spans (one way, or as a cantilever); a calculated check (7.4.3) is more accurate.');
     expect(r.groups.flatMap((g) => g.steps).some((s) => s.refs.some((ref) => ref.clause === '9.3.1.4(1)'))).toBe(true);
     expect(JSON.stringify(r)).not.toMatch(/NaN|Infinity/);
   });

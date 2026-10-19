@@ -23,7 +23,7 @@ import type { PanelEdge, SectionDesign, SlabResult, TwoWaySlabInput } from './ty
 type EdgeName = 'left' | 'right' | 'bottom' | 'top';
 const EDGES: EdgeName[] = ['left', 'right', 'bottom', 'top'];
 const q = (symbol: string, value: number, unit: string, digits = 2) => ({ symbol, value, unit, digits });
-const FREE_EDGE_WARNING = 'Table 7.4N is not intended for panels with a free edge; check deflection by calculation.';
+const FREE_EDGE_WARNING = 'Table 7.4N is not intended for panels with a free edge, so deflection is checked the way the panel actually spans (one way, or as a cantilever); a calculated check (7.4.3) is more accurate.';
 
 export function suggestSpanType(lx: number, ly: number): { type: 'one-way' | 'two-way'; reason: string } {
   const a = Math.min(lx, ly);
@@ -114,8 +114,27 @@ function run(original: TwoWaySlabInput): SlabResult {
   const choose = { h, p, c, fcd, fyd, fyk: input.fyk, exposure: input.exposure, sClass: sc.value.sClass, aggregate: input.aggregate, fireCover: input.fireCover };
   const anyFree = EDGES.some((e) => edges[e] === 'free');
   if (anyFree) warnings.push(FREE_EDGE_WARNING);
-  const longCont = [edges.left, edges.right].filter((e) => e === 'continuous').length;
-  const system: SpanDepthSystem = anyFree ? 'simply-supported' : longCont === 2 ? 'interior-span' : longCont === 1 ? 'end-span' : 'simply-supported';
+  // How the deflection check sees the panel (Table 7.4N covers two-way panels supported on all four edges only):
+  // with a free edge it spans one way between two supported opposite edges, or cantilevers from a single continuous edge.
+  const systemOf = (a: PanelEdge, b: PanelEdge): SpanDepthSystem => {
+    const cont = [a, b].filter((e) => e === 'continuous').length;
+    return cont === 2 ? 'interior-span' : cont === 1 ? 'end-span' : 'simply-supported';
+  };
+  const supported = EDGES.filter((e) => edges[e] !== 'free');
+  type DeflMode = { kind: 'two-way' | 'x' | 'y'; system: SpanDepthSystem } | { kind: 'cantilever'; edge: EdgeName; leff: number } | { kind: 'none' };
+  const deflMode: DeflMode = !anyFree
+    ? { kind: 'two-way', system: systemOf(edges.left, edges.right) }
+    : edges.left !== 'free' && edges.right !== 'free'
+      ? { kind: 'x', system: systemOf(edges.left, edges.right) }
+      : edges.bottom !== 'free' && edges.top !== 'free'
+        ? { kind: 'y', system: systemOf(edges.bottom, edges.top) }
+        : supported.length === 1 && edges[supported[0]] === 'continuous'
+          ? { kind: 'cantilever', edge: supported[0], leff: supported[0] === 'left' || supported[0] === 'right' ? lx : ly }
+          : { kind: 'none' };
+  const spanDepthOk = (system: SpanDepthSystem, leff: number, M: number) => (cand: BarChoice) => {
+    const f = designFlexure({ MEd: M, b: 1000, d: cand.d, fcd, fyd, c, delta: 1 }, p).value;
+    return f.ok && spanDepthCheck({ system, leff, d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
+  };
 
   // ---------- bottom bars, short span (outer layer) ----------
   const MxSpan = S.mxSpan * 1000;
@@ -128,14 +147,12 @@ function run(original: TwoWaySlabInput): SlabResult {
     const ss = crackedSteelStress({ M: Mqp, As: cand.AsProv, b: 1000, d: cand.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
     return crackControl({ h, d: cand.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: cand.dia, spacing: cand.spacing, AsProv: cand.AsProv, exposure: input.exposure }, p).value.ok;
   };
-  const deflOk = (cand: BarChoice) => {
-    const f = designFlexure({ MEd: MxSpan, b: 1000, d: cand.d, fcd, fyd, c, delta: 1 }, p).value;
-    return f.ok && spanDepthCheck({ system, leff: lx, d: cand.d, fck: c.fck, rhoReq: f.AsReq / (1000 * cand.d), AsReq: f.AsReq, AsProv: cand.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p).value.ok;
-  };
-  const bx = chooseBars({ ...choose, MEd: MxSpan, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (MxSpan > 0 ? deflOk(cand) : true) && crackOk(MxSpan * kqp)(cand) });
+  const deflX = (deflMode.kind === 'two-way' || deflMode.kind === 'x') && MxSpan > 0 ? spanDepthOk(deflMode.system, lx, MxSpan) : null;
+  const deflY = deflMode.kind === 'y' && MySpan > 0 ? spanDepthOk(deflMode.system, ly, MySpan) : null;
+  const bx = chooseBars({ ...choose, MEd: MxSpan, delta: 1, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflX ? deflX(cand) : true) && crackOk(MxSpan * kqp)(cand) });
   if (!bx.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
   const X = bx.best;
-  const by = chooseBars({ ...choose, MEd: MySpan, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: crackOk(MySpan * kqp) });
+  const by = chooseBars({ ...choose, MEd: MySpan, delta: 1, dFor: (dia) => X.d - X.dia / 2 - dia / 2, manual: manual ? { dia: manual.dia, spacing: manual.spacing } : undefined, accept: (cand) => (deflY ? deflY(cand) : true) && crackOk(MySpan * kqp)(cand) });
   if (!by.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
   const Y = by.best;
 
@@ -160,18 +177,19 @@ function run(original: TwoWaySlabInput): SlabResult {
 
   // ---------- top bars along continuous edges ----------
   const edgeMoment: Record<EdgeName, number> = { left: S.mxEdge.left, right: S.mxEdge.right, bottom: S.myEdge.bottom, top: S.myEdge.top };
-  const topEdges: Partial<Record<EdgeName, { dia: number; spacing: number; length: number; choice: BarChoice }>> = {};
+  const topEdges: Partial<Record<EdgeName, { dia: number; spacing: number; length: number; choice: BarChoice; AsReq: number }>> = {};
   for (const e of EDGES) {
     if (edges[e] !== 'continuous') continue;
     const M = Math.max(0, -edgeMoment[e]) * 1000;
     if (M <= 0) continue;
-    const pick = chooseBars({ ...choose, MEd: M, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept: crackOk(M * kqp) });
+    const cantilever = deflMode.kind === 'cantilever' && deflMode.edge === e ? spanDepthOk('cantilever', deflMode.leff, M) : null;
+    const pick = chooseBars({ ...choose, MEd: M, delta: 1, manual: manual ? { dia: manual.topDia, spacing: manual.topSpacing } : undefined, accept: (cand) => (cantilever ? cantilever(cand) : true) && crackOk(M * kqp)(cand) });
     if (!pick.best) return failResult(input, NO_BARS_MESSAGE, groups, warnings);
     const T = pick.best;
     const AsReq = flexGroup(`bending-edge-${e}`, `Bending — ${e} edge (top bars)`, M, T, pick.tried, `Top bars along the ${e} edge provided`);
     sections.push({ name: `Edge ${e}`, face: 'top', MEd: M, d: T.d, dia: T.dia, spacing: T.spacing, AsReq, AsProv: T.AsProv, secondary: noSec });
     checks.push(makeCheck(`flexure-edge-${e}`, `Bending — ${e} edge (A_s,req / A_s,prov)`, q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', T.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
-    topEdges[e] = { dia: T.dia, spacing: T.spacing, length: 0, choice: T };
+    topEdges[e] = { dia: T.dia, spacing: T.spacing, length: 0, choice: T, AsReq };
   }
 
   // ---------- corners (9.3.1.3) ----------
@@ -221,17 +239,36 @@ function run(original: TwoWaySlabInput): SlabResult {
   });
   checks.push(makeCheck('shear', 'Shear (no shear reinforcement)', q('V_{Ed}', gov.VEd / 1000, 'kN/m'), q('V_{Rd,c}', gov.calc.value.VRdc / 1000, 'kN/m'), [{ doc: 'EN1992-1-1', clause: '6.2.2(1)', expression: '6.2.a' }]));
 
-  // ---------- deflection (short span, Table 7.4N note 2) ----------
-  const defl = spanDepthCheck({ system, leff: lx, d: X.d, fck: c.fck, rhoReq: AsX / (1000 * X.d), AsReq: AsX, AsProv: X.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p);
-  groups.push({
-    id: 'deflection', title: 'Deflection — short span',
-    steps: [
-      step({ id: 'defl-basis', title: 'Basis of the check', refs: [{ doc: 'EN1992-1-1', clause: '7.4.2(2)', table: '7.4N' }], status: anyFree ? 'warn' : 'info',
-        note: anyFree ? FREE_EDGE_WARNING : 'For two-way slabs the check uses the shorter span (Table 7.4N, note 2).' }),
-      ...defl.steps,
-    ],
-  });
-  checks.push(makeCheck('deflection', 'Deflection (span/effective depth)', q('l/d', defl.value.actual, ''), q('(l/d)_{lim}', defl.value.allowable, ''), [{ doc: 'EN1992-1-1', clause: '7.4.2(2)' }]));
+  // ---------- deflection (Table 7.4N; how the panel spans decides the span and the steel) ----------
+  const deflRef = { doc: 'EN1992-1-1' as const, clause: '7.4.2(2)', table: '7.4N' };
+  const cantTop = deflMode.kind === 'cantilever' ? topEdges[deflMode.edge] : undefined;
+  const deflInput =
+    deflMode.kind === 'two-way' || deflMode.kind === 'x'
+      ? { system: deflMode.system, leff: lx, d: X.d, AsReq: AsX, AsProv: X.AsProv, title: deflMode.kind === 'x' ? 'Deflection — one-way span l_x' : 'Deflection — short span',
+          note: deflMode.kind === 'x' ? 'With a free edge the panel is checked as a one-way slab spanning l_x between the left and right edges, with the x bars.' : 'For two-way slabs the check uses the shorter span (Table 7.4N, note 2).' }
+      : deflMode.kind === 'y'
+        ? { system: deflMode.system, leff: ly, d: Y.d, AsReq: AsY, AsProv: Y.AsProv, title: 'Deflection — one-way span l_y',
+            note: 'With free left and right edges the panel spans one way, l_y between the bottom and top edges, so it is checked as a one-way slab with the y bars.' }
+        : cantTop && deflMode.kind === 'cantilever'
+          ? { system: 'cantilever' as SpanDepthSystem, leff: deflMode.leff, d: cantTop.choice.d, AsReq: cantTop.AsReq, AsProv: cantTop.choice.AsProv, title: `Deflection — cantilever from the ${deflMode.edge} edge`,
+              note: `Only the ${deflMode.edge} edge is supported, so the panel is checked as a cantilever (K for cantilevers) with the top bars at that edge.` }
+          : null;
+  if (deflInput) {
+    const defl = spanDepthCheck({ system: deflInput.system, leff: deflInput.leff, d: deflInput.d, fck: c.fck, rhoReq: deflInput.AsReq / (1000 * deflInput.d), AsReq: deflInput.AsReq, AsProv: deflInput.AsProv, fyk: input.fyk, brittlePartitions: input.brittlePartitions }, p);
+    groups.push({
+      id: 'deflection', title: deflInput.title,
+      steps: [step({ id: 'defl-basis', title: 'Basis of the check', refs: [deflRef], status: 'info', note: deflInput.note }), ...defl.steps],
+    });
+    checks.push(makeCheck('deflection', 'Deflection (span/effective depth)', q('l/d', defl.value.actual, ''), q('(l/d)_{lim}', defl.value.allowable, ''), [{ doc: 'EN1992-1-1', clause: '7.4.2(2)' }]));
+  } else {
+    groups.push({
+      id: 'deflection', title: 'Deflection — not covered by span/depth ratios',
+      steps: [step({
+        id: 'defl-basis', title: 'Deflection must be calculated', refs: [deflRef, { doc: 'EN1992-1-1', clause: '7.4.3' }], status: 'fail',
+        note: 'Table 7.4N does not cover a panel supported like this (for example on two adjacent edges only). Its deflection has to be checked by calculation (EC2 7.4.3), which this tool does not do yet, so the design cannot be shown as passing.',
+      })],
+    });
+  }
 
   // ---------- cracking ----------
   const crackSteps: Step[] = [];

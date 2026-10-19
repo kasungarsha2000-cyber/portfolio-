@@ -145,3 +145,29 @@ describe('I2/I4: crack control drives the bar choice and reports real quantities
     expect(crackRow(r).status).toBe('pass');
   });
 });
+
+describe('C2: two-way panels with free edges are checked for deflection the way they actually span', () => {
+  test('long edges free: the panel spans l_y one way and a 7 m span at h = 180 cannot pass', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 180, lxClear: 5000, lyClear: 7000, edges: { left: 'free', right: 'free', bottom: 'simple', top: 'simple' } });
+    expect(r.status).toBe('fail');
+  });
+
+  test('one continuous edge, three free: checked as a cantilever and fails', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'continuous', right: 'free', bottom: 'free', top: 'free' } });
+    expect(r.status).toBe('fail');
+  });
+
+  test('two adjacent supported edges: deflection is marked for calculation, never a pass', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'continuous', right: 'free', bottom: 'continuous', top: 'free' } });
+    expect(r.status).toBe('fail');
+    const steps = r.groups.find((g) => g.id === 'deflection')!.steps;
+    expect(steps.some((s) => s.status === 'fail' && (s.note ?? '').includes('7.4.3'))).toBe(true);
+  });
+
+  test('one free edge with both x edges supported: one-way check over l_x with the x steel', () => {
+    const r = designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'simple', right: 'simple', bottom: 'simple', top: 'free' } });
+    const d = r.checks.find((c) => c.id === 'deflection')!;
+    const x = r.sections.find((s) => s.name === 'Short span (x)')!;
+    expect(d.demand.value).toBeCloseTo(r.layout.twoWay!.lx / x.d, 6);
+  });
+});
