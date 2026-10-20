@@ -1,23 +1,45 @@
+import type { BeamResult } from '../engine/beam/types';
+import type { MemberResult } from '../engine/member';
 import { fmt } from '../engine/report/format';
 import type { SlabResult } from '../engine/slab/types';
 import { barLabel, isInnerLayer } from '../render/svg/section';
 import { Rich } from './Rich';
 import { percent } from './format';
 
+const SHAPE: Record<BeamResult['layout']['section']['shape'], string> = { rect: 'rectangular beam', T: 'T-beam', L: 'L-beam' };
+
+/** One line on what was designed. */
+function describe(r: MemberResult, kindLabel: string) {
+  if (r.kind !== 'beam') return <>{kindLabel} slab, h = {r.layout.h} mm, {r.input.concrete}, f<sub>yk</sub> = {r.input.fyk} MPa. {r.profileLabel}.</>;
+  const s = r.input.section;
+  return (
+    <>
+      {kindLabel}, {SHAPE[s.shape]}, b<sub>w</sub> × h = {s.bw} × {s.h} mm{s.shape !== 'rect' && <>, h<sub>f</sub> = {s.hf} mm</>}, {r.input.concrete}, f<sub>yk</sub> = {r.input.fyk} MPa. {r.profileLabel}.
+    </>
+  );
+}
+
+/** The bar marks of a beam section: the tension bars, and the compression bars when the design uses them. */
+const beamBars = (s: BeamResult['sections'][number]) =>
+  `${s.bars.n}H${s.bars.dia} ${s.face === 'bottom' ? 'B' : 'T'}${s.bars.layers === 2 ? ' (2 layers)' : ''}${s.comp.used ? ` + ${s.comp.n}H${s.comp.dia} ${s.face === 'bottom' ? 'T' : 'B'} (compression)` : ''}`;
+
 /**
- * The answer first: does the slab work, which bars, and which check governs. The bar schedule lists every designed
+ * The answer first: does the member work, which bars, and which check governs. The bar schedule lists every designed
  * section with its marks, the steel needed and the steel provided.
  */
-export function ResultHeader({ result: r, kindLabel }: { result: SlabResult; kindLabel: string }) {
+export function ResultHeader({ result: r, kindLabel }: { result: MemberResult; kindLabel: string }) {
   const governing = r.checks.reduce<SlabResult['checks'][number] | null>((g, c) => (!g || c.utilisation > g.utilisation ? c : g), null);
   const pass = r.status === 'pass';
+  const rows = r.kind === 'beam'
+    ? r.sections.map((s) => ({ name: s.name, bars: beamBars(s), d: s.d, req: s.AsReq, prov: s.AsProv }))
+    : r.sections.map((s) => ({ name: s.name, bars: barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1), d: s.d, req: s.AsReq, prov: s.AsProv }));
   return (
     <section className={`ec2-result is-${r.status}`} aria-label="Design result">
       <div className="ec2-result-head">
         <span className={`ec2-result-badge is-${r.status}`}>{pass ? 'Passes' : 'Does not pass'}</span>
         <div className="ec2-result-title">
           <h2>{pass ? 'Every check passes' : 'The design needs changes'}</h2>
-          <p>{kindLabel} slab, h = {r.layout.h} mm, {r.input.concrete}, f<sub>yk</sub> = {r.input.fyk} MPa. {r.profileLabel}.</p>
+          <p>{describe(r, kindLabel)}</p>
           {r.message && <p className="ec2-result-msg"><Rich text={r.message} /></p>}
         </div>
         {governing && (
@@ -27,7 +49,7 @@ export function ResultHeader({ result: r, kindLabel }: { result: SlabResult; kin
           </div>
         )}
       </div>
-      {r.sections.length > 0 && (
+      {rows.length > 0 && (
         <div className="ec2-schedule-wrap">
           <table className="ec2-schedule">
             <caption>Reinforcement</caption>
@@ -41,18 +63,28 @@ export function ResultHeader({ result: r, kindLabel }: { result: SlabResult; kin
               </tr>
             </thead>
             <tbody>
-              {r.sections.map((s) => (
+              {rows.map((s) => (
                 <tr key={s.name}>
                   <th scope="row">{s.name}</th>
-                  <td className="ec2-schedule-bars">{barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1)}</td>
+                  <td className="ec2-schedule-bars">{s.bars}</td>
                   <td>{fmt(s.d, 0)}</td>
-                  <td>{fmt(s.AsReq, 1)}</td>
-                  <td>{fmt(s.AsProv, 1)}</td>
+                  <td>{fmt(s.req, 1)}</td>
+                  <td>{fmt(s.prov, 1)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="ec2-hint">Areas in mm² per metre width. B = bottom, T = top; 1 is the outer layer. Cover c<sub>nom</sub> = {r.layout.cnom} mm.</p>
+          {r.kind === 'beam' ? (
+            <>
+              <p className="ec2-schedule-links">
+                Links: {r.layout.links.map((l, i) => `${r.layout.links.length > 1 ? `span ${i + 1} ` : ''}H${l.dia} @ ${l.spacing}, ${l.legs} legs`).join('; ')}.
+                {' '}Top bars over the full length: {r.layout.topFull.n}H{r.layout.topFull.dia}.
+              </p>
+              <p className="ec2-hint">Areas in mm². B = bottom, T = top. Cover to the links c<sub>nom</sub> = {fmt(r.layout.cnom, 0)} mm.</p>
+            </>
+          ) : (
+            <p className="ec2-hint">Areas in mm² per metre width. B = bottom, T = top; 1 is the outer layer. Cover c<sub>nom</sub> = {r.layout.cnom} mm.</p>
+          )}
         </div>
       )}
     </section>

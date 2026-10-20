@@ -1,8 +1,13 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { MemberResult } from '../engine/member';
 import { DOCS } from '../engine/report/docs';
 import { groupFigures } from '../render/figures';
+import { loadInputs, saveInputs } from '../state/persist';
+import { BeamWorkspace } from './beam/BeamWorkspace';
+import { BEAM_KIND_LABELS } from './beam/form';
+import { useBeamDesign } from './beam/useBeamDesign';
 import { CalcSheet } from './CalcSheet';
-import { MemberSelector } from './MemberSelector';
+import { MemberSelector, type MemberId } from './MemberSelector';
 import { PdfButton } from './PdfButton';
 import { References } from './References';
 import { ResultHeader } from './ResultHeader';
@@ -14,40 +19,68 @@ import { useSlabDesign } from './slab/useSlabDesign';
 import type { Viewer3DHandle } from './Viewer3D';
 import { VisualTabs } from './VisualTabs';
 
+export const MEMBER_KEY = 'ec2-design-studio:member';
+
+/** The member line of the calc sheet header. */
+function memberLine(r: MemberResult, kind: string): string {
+  if (r.kind !== 'beam') return `${kind} slab, h = ${r.layout.h} mm`;
+  const s = r.input.section;
+  return `${kind} beam, ${s.shape === 'rect' ? 'rectangular' : `${s.shape}-section`}, ${s.bw} × ${s.h} mm`;
+}
+
 export function App() {
-  const { form, setForm, result, notice } = useSlabDesign();
+  // both members keep their inputs while the other is shown
+  const slab = useSlabDesign();
+  const beam = useBeamDesign();
+  const [member, setMemberState] = useState<MemberId>(() => (loadInputs<MemberId>(MEMBER_KEY, 'slab') === 'beam' ? 'beam' : 'slab'));
+  const setMember = (m: MemberId) => {
+    setMemberState(m);
+    saveInputs(MEMBER_KEY, m);
+  };
+  const result: MemberResult = member === 'beam' ? beam.result : slab.result;
   const inputError = result.status === 'fail' && result.checks.length === 0;
   const viewerRef = useRef<Viewer3DHandle>(null);
   const figures = useMemo(() => groupFigures(result), [result]);
-  const kind = KIND_LABELS[form.kind];
+  const kind = member === 'beam' ? BEAM_KIND_LABELS[beam.form.kind] : KIND_LABELS[slab.form.kind];
+  const noun = member === 'beam' ? 'beam' : 'slab';
 
-  return (
-    <div className="ec2-shell">
-      <MemberSelector />
-      <SlabWorkspace form={form} result={result} onChange={setForm} storageNotice={notice}>
-        {inputError ? (
-          <div className="ec2-banner" role="alert">
-            <strong>Cannot design this slab yet</strong>
-            <span><Rich text={result.message ?? ''} /></span>
-          </div>
-        ) : (
-          <ResultHeader result={result} kindLabel={kind} />
-        )}
-        {result.warnings.length > 0 && (
-          <ul className="ec2-warnings" aria-label="Notes on this design">
-            {result.warnings.map((w) => <li key={w}><Rich text={w} /></li>)}
-          </ul>
-        )}
-        <div data-slot="visuals" className="ec2-visuals">{!inputError && <VisualTabs result={result} viewerRef={viewerRef} />}</div>
-        {!inputError && (
-          <>
-            <ResultsSummary checks={result.checks} status={result.status} />
+  const results = (
+    <>
+      {inputError ? (
+        <div className="ec2-banner" role="alert">
+          <strong>Cannot design this {noun} yet</strong>
+          <span><Rich text={result.message ?? ''} /></span>
+        </div>
+      ) : (
+        <ResultHeader result={result} kindLabel={kind} />
+      )}
+      {result.warnings.length > 0 && (
+        <ul className="ec2-warnings" aria-label="Notes on this design">
+          {result.warnings.map((w) => <li key={w}><Rich text={w} /></li>)}
+        </ul>
+      )}
+      <div data-slot="visuals" className="ec2-visuals">{!inputError && <VisualTabs result={result} viewerRef={viewerRef} />}</div>
+      {!inputError && (
+        <>
+          <ResultsSummary checks={result.checks} status={result.status} />
+          {result.kind !== 'beam' && (
             <div data-slot="pdf" className="ec2-pdf-slot">
               <PdfButton result={result} viewerRef={viewerRef} />
             </div>
-          </>
-        )}
-      </SlabWorkspace>
+          )}
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <div className="ec2-shell">
+      <MemberSelector value={member} onSelect={setMember} />
+      {member === 'beam' ? (
+        <BeamWorkspace form={beam.form} result={beam.result} onChange={beam.setForm} storageNotice={beam.notice}>{results}</BeamWorkspace>
+      ) : (
+        <SlabWorkspace form={slab.form} result={slab.result} onChange={slab.setForm} storageNotice={slab.notice}>{results}</SlabWorkspace>
+      )}
       {result.groups.length > 0 && (
         <section className="ec2-sheet" aria-labelledby="ec2-sheet-title">
           <div className="ec2-sheet-head">
@@ -62,7 +95,7 @@ export function App() {
                 <tbody>
                   <tr>
                     <th scope="row">Member</th>
-                    <td>{kind} slab, h = {result.layout.h} mm</td>
+                    <td>{memberLine(result, kind)}</td>
                     <th scope="row">Result</th>
                     <td className={`is-${result.status}`}>{result.status === 'pass' ? 'All checks pass' : 'Does not pass'}</td>
                   </tr>

@@ -1,5 +1,7 @@
 import { useId, useMemo, useState, type KeyboardEvent, type Ref } from 'react';
-import type { OneWaySlabInput, SlabResult } from '../engine/slab/types';
+import type { MemberResult } from '../engine/member';
+import type { OneWaySlabInput } from '../engine/slab/types';
+import { beamSectionSvg } from '../render/svg/beamSection';
 import { diagramSvg, plateStripSvg } from '../render/svg/diagrams';
 import { sectionSvg } from '../render/svg/section';
 import { utilisationSvg } from '../render/svg/utilisation';
@@ -32,13 +34,34 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
   );
 }
 
-function SectionPanel({ result }: { result: SlabResult }) {
+/** the links drawn in a beam section: its own span's, or the first span next to a support */
+function linksFor(r: Extract<MemberResult, { kind: 'beam' }>, name: string) {
+  const span = /^Span (\d+)$/.exec(name);
+  const sup = /^Support ([A-Z])$/.exec(name);
+  const k = span ? Number(span[1]) - 1 : sup ? Math.min(sup[1].charCodeAt(0) - 65, r.layout.links.length - 1) : 0;
+  return r.layout.links[k] ?? r.layout.links[0];
+}
+
+function SectionPanel({ result }: { result: MemberResult }) {
   const [pick, setPick] = useState(0);
   const i = Math.min(pick, result.sections.length - 1);
   const s = result.sections[i];
   const crossBars = result.kind === 'two-way' ? 'other-direction' : 'distribution';
-  const svg = useMemo(() => (s ? sectionSvg(s, result.layout.h, result.layout.cnom, { crossBars }) : ''), [s, result.layout.h, result.layout.cnom, crossBars]);
+  const svg = useMemo(() => {
+    if (!s) return '';
+    if (result.kind === 'beam') return beamSectionSvg(result.sections[i], result.layout.cnom, linksFor(result, s.name));
+    return sectionSvg(result.sections[i], result.layout.h, result.layout.cnom, { crossBars });
+  }, [result, s, i, crossBars]);
   if (!s) return <p className="ec2-empty">No sections to draw.</p>;
+  if (result.kind === 'beam')
+    return (
+      <>
+        {result.sections.length > 1 && (
+          <Chips label="Section" value={i} options={result.sections.map((x, k) => ({ value: k, label: x.name }))} onChange={setPick} />
+        )}
+        <Figure svg={svg} caption={`The beam cut across at ${s.name.toLowerCase()}, drawn to scale: the links with c_nom to their outer face, the main bars inside them and the bars on the other face.`} />
+      </>
+    );
   return (
     <>
       {result.sections.length > 1 && (
@@ -49,13 +72,13 @@ function SectionPanel({ result }: { result: SlabResult }) {
   );
 }
 
-function DiagramPanel({ result }: { result: SlabResult }) {
+function DiagramPanel({ result }: { result: MemberResult }) {
   const [mv, setMv] = useState<'M' | 'V'>('M');
   const diagram = useMemo(() => {
-    if (result.envelope) return diagramSvg(result.envelope, mv, { width: 640, height: 320, ends: (result.input as OneWaySlabInput).ends });
-    if (result.plate) return plateStripSvg(result.plate, { width: 640, height: 380 });
+    if (result.envelope) return diagramSvg(result.envelope, mv, { width: 640, height: 320, ends: (result.input as OneWaySlabInput).ends, units: result.kind === 'beam' ? 'member' : 'strip' });
+    if (result.kind !== 'beam' && result.plate) return plateStripSvg(result.plate, { width: 640, height: 380 });
     return '';
-  }, [result.envelope, result.plate, mv]);
+  }, [result, mv]);
   const util = useMemo(() => utilisationSvg(result.checks), [result.checks]);
   return (
     <>
@@ -76,7 +99,7 @@ function DiagramPanel({ result }: { result: SlabResult }) {
   );
 }
 
-export function VisualTabs({ result, viewerRef }: { result: SlabResult; viewerRef?: Ref<Viewer3DHandle> }) {
+export function VisualTabs({ result, viewerRef }: { result: MemberResult; viewerRef?: Ref<Viewer3DHandle> }) {
   const [tab, setTabState] = useState<Tab>('section');
   // once opened, the 3D view stays mounted (hidden) so it keeps its camera and can be captured for the PDF
   const [opened3d, setOpened3d] = useState(false);

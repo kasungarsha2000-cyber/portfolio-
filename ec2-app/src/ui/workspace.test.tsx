@@ -47,11 +47,11 @@ describe('slab workspace', () => {
     expect(groups[groups.length - 1]).toBe('National Annex values');
   });
 
-  test('other members are shown as coming soon', () => {
+  test('members not yet released are shown as coming soon', () => {
     render(<App />);
-    const beam = screen.getByRole('button', { name: /Beam/ }) as HTMLButtonElement;
-    expect(beam.disabled).toBe(true);
-    expect(beam.textContent).toContain('Coming soon');
+    const column = screen.getByRole('button', { name: /Column/ }) as HTMLButtonElement;
+    expect(column.disabled).toBe(true);
+    expect(column.textContent).toContain('Coming soon');
   });
 
   test('an input error shows a banner instead of results', () => {

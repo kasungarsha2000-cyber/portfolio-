@@ -30,7 +30,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function CustomNaInputs({ value: c, onChange }: { value: CustomNa; onChange: (c: CustomNa) => void }) {
+export function CustomNaInputs({ value: c, onChange, beam = false }: { value: CustomNa; onChange: (c: CustomNa) => void; beam?: boolean }) {
   const set = (patch: Partial<CustomNa>) => onChange({ ...c, ...patch });
   const num = (label: string, key: keyof CustomNa, step = 0.01) => (
     <NumberField compact label={label} value={c[key] as number} step={step} onChange={(v) => set({ [key]: v } as Partial<CustomNa>)} />
@@ -142,6 +142,13 @@ export function CustomNaInputs({ value: c, onChange }: { value: CustomNa; onChan
           <NumberField compact label="k_1, clear spacing" value={c.clearSpacing.k1} step={0.1} onChange={(k1) => set({ clearSpacing: { ...c.clearSpacing, k1 } })} />
           <NumberField compact label="k_2, clear spacing (mm)" value={c.clearSpacing.k2} step={1} onChange={(k2) => set({ clearSpacing: { ...c.clearSpacing, k2 } })} />
         </Block>
+
+        {beam && (
+          <Block title="Beams (9.2.1.2, 9.2.1.4)">
+            {num('β_1, support moment share', 'beta1', 0.05)}
+            {num('β_2, bottom steel at end supports', 'beta2', 0.05)}
+          </Block>
+        )}
       </div>
     </div>
   );
