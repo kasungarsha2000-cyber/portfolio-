@@ -17,7 +17,8 @@ const twoWay = designTwoWaySlab(TWO_WAY_EXAMPLE);
 describe('sectionSvg', () => {
   test('mid-span section of the single span: one circle per bar across the 1 m strip', () => {
     const svg = sectionSvg(single.sections[0], single.layout.h, single.layout.cnom);
-    expect(count(svg, 'circle')).toBe(Math.floor(1000 / 225) + 1);
+    // bars are the steel-coloured discs (the leader's small dot is r = 1.8)
+    expect((svg.match(/<circle[^>]*r="(?!1\.8")[\d.]+" fill="#1f2933"/g) ?? []).length).toBe(Math.floor(1000 / 225) + 1);
     expect(svg).toContain('H10 @ 225 B1');
     expect(svg).toContain('h = 175');
   });

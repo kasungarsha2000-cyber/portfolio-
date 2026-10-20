@@ -1,7 +1,7 @@
 // The diagrams each calc-sheet group shows before its steps: the analysis diagrams, the diagram with the design value
 // marked for bending and shear, and the cross-section for bending. Used by the screen and the PDF.
 import { fmt } from '../engine/report/format';
-import type { SlabResult } from '../engine/slab/types';
+import type { OneWaySlabInput, SlabResult } from '../engine/slab/types';
 import { diagramSvg, edgeReactionSvg, plateStripSvg } from './svg/diagrams';
 import { detailSvg, effectiveSpanSvg, loadingSvg } from './svg/members';
 import { sectionSvg } from './svg/section';
@@ -62,8 +62,9 @@ export function groupFigures(r: SlabResult): Record<string, GroupFigure[]> {
     if (g.id === 'cracking' && g.cracked) out[g.id] = [{ title: 'Cracked section', svg: crackedSvg(g.cracked), caption: CAP_CRACKED }];
     const highlight = f && f.x !== undefined ? { x: f.x, text: `Design value: ${fmt(f.value, 2)} ${f.unit} at x = ${fmt(f.x / 1000, 2)} m` } : undefined;
     if (r.envelope) {
-      const bmd = (h = highlight) => ({ title: 'Bending moment diagram', svg: diagramSvg(r.envelope!, 'M', { width: W, height: 340, highlight: h }), caption: CAP_M });
-      const sfd = (h = highlight) => ({ title: 'Shear force diagram', svg: diagramSvg(r.envelope!, 'V', { width: W, height: 340, highlight: h }), caption: CAP_V });
+      const ends = (r.input as OneWaySlabInput).ends;
+      const bmd = (h = highlight) => ({ title: 'Bending moment diagram', svg: diagramSvg(r.envelope!, 'M', { width: W, height: 350, highlight: h, ends }), caption: CAP_M });
+      const sfd = (h = highlight) => ({ title: 'Shear force diagram', svg: diagramSvg(r.envelope!, 'V', { width: W, height: 350, highlight: h, ends }), caption: CAP_V });
       if (g.id === 'analysis') out[g.id] = [{ title: 'Effective span', svg: effectiveSpanSvg(r), caption: CAP_LEFF }, bmd(undefined), sfd(undefined)];
       else if (g.id.startsWith('bending-')) out[g.id] = [bmd(), ...section(g.id), ...block(g.id)];
       else if (g.id === 'shear') out[g.id] = [sfd()];

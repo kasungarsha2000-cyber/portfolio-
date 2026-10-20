@@ -213,8 +213,9 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
   const crossBars = r.kind === 'two-way' ? 'other-direction' : 'distribution';
   for (const s of r.sections) content.push({ svg: sectionSvg(s, r.layout.h, r.layout.cnom, { crossBars }), width: W, margin: [0, 4, 0, 10] } as Content);
   if (r.envelope) {
-    content.push(figure('Bending moment (all cases and envelope)', { svg: diagramSvg(r.envelope, 'M', { width: 640, height: 300 }), width: W } as Content));
-    content.push(figure('Shear force (all cases and envelope)', { svg: diagramSvg(r.envelope, 'V', { width: 640, height: 300 }), width: W } as Content));
+    const ends = (r.input as OneWaySlabInput).ends;
+    content.push(figure('Bending moment (all cases and envelope)', { svg: diagramSvg(r.envelope, 'M', { width: 640, height: 320, ends }), width: W } as Content));
+    content.push(figure('Shear force (all cases and envelope)', { svg: diagramSvg(r.envelope, 'V', { width: 640, height: 320, ends }), width: W } as Content));
   }
   if (r.plate) content.push(figure('Design moments along the panel centre lines', { svg: plateStripSvg(r.plate, { width: 640, height: 380 }), width: W } as Content));
   content.push(figure('3D view', assets.snapshotPng

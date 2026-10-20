@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type KeyboardEvent, type Ref } from 'react';
-import type { SlabResult } from '../engine/slab/types';
+import type { OneWaySlabInput, SlabResult } from '../engine/slab/types';
 import { diagramSvg, plateStripSvg } from '../render/svg/diagrams';
 import { sectionSvg } from '../render/svg/section';
 import { utilisationSvg } from '../render/svg/utilisation';
@@ -52,7 +52,7 @@ function SectionPanel({ result }: { result: SlabResult }) {
 function DiagramPanel({ result }: { result: SlabResult }) {
   const [mv, setMv] = useState<'M' | 'V'>('M');
   const diagram = useMemo(() => {
-    if (result.envelope) return diagramSvg(result.envelope, mv, { width: 640, height: 300 });
+    if (result.envelope) return diagramSvg(result.envelope, mv, { width: 640, height: 320, ends: (result.input as OneWaySlabInput).ends });
     if (result.plate) return plateStripSvg(result.plate, { width: 640, height: 380 });
     return '';
   }, [result.envelope, result.plate, mv]);
