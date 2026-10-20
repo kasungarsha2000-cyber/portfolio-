@@ -232,9 +232,12 @@ export function disposeScene(o: Object3D): void {
   o.traverse((n) => {
     const m = n as Mesh;
     m.geometry?.dispose();
-    const mat = m.material as Material | Material[] | undefined;
+    const mat = m.material as (Material & { map?: { dispose(): void } | null }) | Material[] | undefined;
     if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
-    else mat?.dispose();
+    else {
+      mat?.map?.dispose(); // label sprites carry a canvas texture
+      mat?.dispose();
+    }
   });
 }
 
@@ -257,10 +260,10 @@ export function labelSpecs(r: SlabResult): LabelSpec[] {
     const ly = Math.max(inp.lxClear, inp.lyClear);
     out.push(
       { text: `l_x = ${fmt(tw.lx / 1000, 2)} m`, at: [lx / 2, h + 160, ly + 80], tone: 'dim' },
-      { text: `l_y = ${fmt(tw.ly / 1000, 2)} m`, at: [lx + 80, h + 160, ly / 2], tone: 'dim' },
+      { text: `l_y = ${fmt(tw.ly / 1000, 2)} m`, at: [lx + 80, h + 160, ly * 0.72], tone: 'dim' },
       { text: `h = ${h} mm`, at: [-120, h / 2, ly], tone: 'dim' },
-      { text: `H${r.layout.bottom.dia} @ ${r.layout.bottom.spacing} B1`, at: [lx * 0.3, -160, ly], tone: 'bar' },
-      { text: `H${tw.bottomY.dia} @ ${tw.bottomY.spacing} B2`, at: [lx, -160, ly * 0.4], tone: 'bar' },
+      { text: `H${r.layout.bottom.dia} @ ${r.layout.bottom.spacing} B1`, at: [lx * 0.8, -420, ly + 200], tone: 'bar' },
+      { text: `H${tw.bottomY.dia} @ ${tw.bottomY.spacing} B2`, at: [lx + 250, -450, ly * 0.1], tone: 'bar' },
     );
     for (const [e, t] of Object.entries(tw.topEdges) as [string, { dia: number; spacing: number }][]) {
       const at: [number, number, number] = e === 'left' ? [0, h + 380, ly / 2] : e === 'right' ? [lx, h + 380, ly / 2] : e === 'bottom' ? [lx / 2, h + 380, 0] : [lx / 2, h + 380, ly];

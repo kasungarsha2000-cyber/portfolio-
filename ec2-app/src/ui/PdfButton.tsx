@@ -28,7 +28,16 @@ export function PdfButton({ result, viewerRef }: { result: SlabResult; viewerRef
         import('../pdf/calcSheet'),
         import('../../../images/logo/ks-logo-green-black.svg?raw'),
       ]);
-      const snapshotPng = viewerRef?.current?.snapshot() || undefined;
+      // the student's own 3D view if it is open, otherwise a 3D view drawn off screen for the report
+      let snapshotPng = viewerRef?.current?.snapshot() || undefined;
+      if (!snapshotPng) {
+        try {
+          const { renderSnapshot } = await import('../three/stage');
+          snapshotPng = renderSnapshot(result) || undefined;
+        } catch {
+          snapshotPng = undefined;
+        }
+      }
       await downloadPdf(result, { project: meta.project.trim() || undefined, student: meta.student.trim() || undefined, date: today() }, { logoSvg: logo.default, snapshotPng, tex: texToSvg });
     } catch (e) {
       setError(`The PDF could not be made: ${e instanceof Error ? e.message : String(e)}`);
@@ -53,7 +62,7 @@ export function PdfButton({ result, viewerRef }: { result: SlabResult; viewerRef
         <button type="button" className="ec2-btn ec2-btn--primary ec2-pdf-btn" onClick={download} disabled={busy} aria-busy={busy}>
           {busy ? 'Preparing PDF…' : 'Download PDF'}
         </button>
-        <p className="ec2-hint">A4 calc sheet with every step, the drawings and the references. Open the 3D tab first to include the 3D view.</p>
+        <p className="ec2-hint">A4 report: cover, contents, input data with a 3D view, results, every calculation step with its sketches, and references.</p>
       </div>
       {error && <p className="ec2-pdf-error" role="status">{error}</p>}
     </div>

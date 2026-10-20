@@ -1,4 +1,5 @@
-// A4 calc sheet as a pdfmake document: cover block, inputs, results, every calc step (vector equations), drawings, references.
+// The A4 calculation report as a pdfmake document: cover, disclaimer, about the tool, contents, list of figures, input data
+// with the 3D view, results summary, every calculation step (vector equations, numbered sketches) and references.
 import type { Content, ContentTable, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { imposedLabel } from '../engine/actions/imposed';
 import { EXPOSURE_LABELS } from '../engine/durability/cover';
@@ -7,21 +8,20 @@ import { DOCS, refText } from '../engine/report/docs';
 import { fmt } from '../engine/report/format';
 import type { Quantity, Status, Step, StepGroup } from '../engine/report/types';
 import type { OneWaySlabInput, SlabResult, TwoWaySlabInput } from '../engine/slab/types';
-import { diagramSvg, plateStripSvg } from '../render/svg/diagrams';
-import { sectionSvg } from '../render/svg/section';
+import { barLabel, isInnerLayer } from '../render/svg/section';
 import { groupFigures, type GroupFigure } from '../render/figures';
 import { richParts } from '../render/richText';
 import { workingTex } from '../render/working';
 import { utilisationSvg } from '../render/svg/utilisation';
+import { aboutPage, contentsPages, coverFooter, coverPage, disclaimerPage, heading, kindLabel, PAGE_W } from './frontMatter';
 
 export const DISCLAIMER = 'Educational tool for learning Eurocode 2 design. Results must be checked by a qualified engineer before use in any real project.';
 
 export interface PdfMeta { student?: string; project?: string; date: string }
 export interface PdfAssets { logoSvg: string; snapshotPng?: string; tex: (s: string, display: boolean) => string }
 
-const W = 515; // A4 width 595 pt − 2 × 40 pt
 const COL = { ref: 74, out: 112 };
-const CALC_W = W - COL.ref - COL.out - 16; // less cell padding
+const CALC_W = PAGE_W - COL.ref - COL.out - 16; // less cell padding
 const EX_PT = 4.3; // MathJax ex at 10 pt text
 const INK = '#111111';
 const GREY = '#6b7280';
@@ -75,23 +75,36 @@ export const pdfSvg = (svg: string) =>
       return `<text${attrs}>${runs}</text>`;
     });
 
+/** Numbers the figures in order and lists each in the list of figures. */
+class Figures {
+  private n = 0;
+  title(t: string): Content {
+    this.n += 1;
+    return { text: `Figure ${this.n}: ${t}`, tocItem: 'figures', bold: true, fontSize: 9.5, margin: [0, 2, 0, 3] } as Content;
+  }
+}
+
 /** A diagram across the full width of a group's table, before its steps. */
-const figureRow = (f: GroupFigure): Content[] => [
+const figureRow = (f: GroupFigure, figs: Figures): Content[] => [
   {
     colSpan: 3,
     unbreakable: true,
     stack: [
-      { text: f.title, bold: true, fontSize: 9.5, margin: [0, 2, 0, 3] },
+      figs.title(f.title),
       { svg: pdfSvg(f.svg), width: 440, alignment: 'center' },
-      { text: rich(f.caption), fontSize: 7.5, color: GREY, margin: [0, 3, 0, 2] },
+      { text: rich(f.caption), fontSize: 8, color: GREY, margin: [0, 3, 0, 2], lineHeight: 1.3 },
     ],
   } as Content,
   {} as Content,
   {} as Content,
 ];
 
-/** A heading kept on the same page as its drawing. */
-const figure = (title: string, body: Content): Content => ({ stack: [{ text: title, style: 'h3' }, body], unbreakable: true });
+/** A figure on the page (not in a calculation table), kept with its title and caption. */
+const figureBlock = (figs: Figures, title: string, body: Content, caption?: string): Content => ({
+  stack: [figs.title(title), body, ...(caption ? [{ text: rich(caption), fontSize: 8, color: GREY, margin: [0, 4, 0, 0], lineHeight: 1.3 }] : [])],
+  unbreakable: true,
+  margin: [0, 6, 0, 12],
+}) as Content;
 
 /** An SVG as an auto-width column: pdfmake reads `width` as both the column and the SVG width, so the SVG goes in a stack. */
 const inlineCol = (node: Content): Content => ({ width: 'auto', stack: [node] }) as Content;
@@ -101,40 +114,58 @@ const logoWidth = (svg: string, height: number) => {
   return vb ? (height * Number(vb[1])) / Number(vb[2]) : height * 1.47;
 };
 
-function inputRows(r: SlabResult): [string, string][] {
+type Rows = [string, string][];
+
+/** The inputs, grouped as the input panel groups them. */
+function inputSections(r: SlabResult): { title: string; rows: Rows }[] {
   const i = r.input;
-  const rows: [string, string][] = [];
+  const geometry: Rows = [];
+  const options: Rows = [];
   if (r.kind === 'two-way') {
     const t = i as TwoWaySlabInput;
-    rows.push(['Slab type', 'Two-way panel'], ['Thickness h', `${t.h} mm`], ['Clear spans l_x × l_y', `${t.lxClear} × ${t.lyClear} mm`], ['Support width t', `${t.supportWidth} mm`],
+    geometry.push(['Slab type', 'Two-way panel'], ['Thickness h', `${t.h} mm`], ['Clear spans l_x × l_y', `${t.lxClear} × ${t.lyClear} mm`], ['Support width t', `${t.supportWidth} mm`],
       ['Edges (left, right, bottom, top)', [t.edges.left, t.edges.right, t.edges.bottom, t.edges.top].join(', ')]);
   } else {
     const o = i as OneWaySlabInput;
     const kind = { single: 'One-way, single span', continuous: 'One-way, continuous', cantilever: 'Cantilever' }[o.kind];
-    rows.push(['Slab type', kind], ['Thickness h', `${o.h} mm`], ['Clear spans l_n', `${o.clearSpans.join(', ')} mm`], ['Support widths t', `${o.supportWidths.join(', ')} mm`],
+    geometry.push(['Slab type', kind], ['Thickness h', `${o.h} mm`], ['Clear spans l_n', `${o.clearSpans.join(', ')} mm`], ['Support widths t', `${o.supportWidths.join(', ')} mm`],
       ['End supports (left / right)', `${o.ends.left} / ${o.ends.right}`]);
-    if (o.endFixityNotModelled) rows.push(['Pinned ends cast into supports', 'yes (9.3.1.2(2))']);
+    if (o.endFixityNotModelled) geometry.push(['Pinned ends cast into supports', 'yes (9.3.1.2(2))']);
     if (o.kind === 'continuous') {
-      if (o.na === 'sri-lanka') rows.push(['Load arrangement (Sri Lanka NA)', o.slOption ? `option (${o.slOption})` : '(c) when allowed, otherwise (b)'], ['Slab width across the spans', `${o.slabWidth} mm`]);
-      rows.push(['Redistribution δ', o.delta !== undefined ? fmt(o.delta, 2) : 'none']);
+      if (o.na === 'sri-lanka') options.push(['Load arrangement (Sri Lanka NA)', o.slOption ? `option (${o.slOption})` : '(c) when allowed, otherwise (b)'], ['Slab width across the spans', `${o.slabWidth} mm`]);
+      options.push(['Redistribution δ', o.delta !== undefined ? fmt(o.delta, 2) : 'none']);
     }
   }
-  rows.push(
-    ['Concrete', i.concrete], ['Steel f_yk', `${i.fyk} MPa`], ['Exposure class', EXPOSURE_LABELS[i.exposure]], ['Design working life', `${i.workingLife} years`],
-    ['Special quality control', i.qualityControl ? 'yes' : 'no'], ['Cover for fire', i.fireCover !== undefined ? `${i.fireCover} mm` : 'not given'], ['Maximum aggregate d_g', `${i.aggregate} mm`],
-    ['Superimposed dead load g_k', `${fmt(i.loads.superimposedG, 2)} kN/m²`], ['Use category', imposedLabel(i.loads.category)], ['Imposed load q_k', `${fmt(i.loads.qk, 2)} kN/m²`],
-    ['Movable partitions', i.loads.partitions ? `${fmt(i.loads.partitions, 1)} kN/m²` : 'none'], ['Wind pressure w_k', i.loads.wk ? `${fmt(i.loads.wk, 2)} kN/m²` : 'none'],
-    ['ULS combination', i.expression === '6.10' ? 'Expression 6.10' : 'Less favourable of 6.10a and 6.10b'],
+  options.push(
+    ['Bars', i.bars.mode === 'auto' ? 'chosen by the tool (lightest arrangement that passes)' : `bottom H${i.bars.dia} @ ${i.bars.spacing}, top H${i.bars.topDia} @ ${i.bars.topSpacing}`],
     ['Brittle partitions', i.brittlePartitions ? 'yes' : 'no'], ['Relative humidity RH', `${i.creep.RH} %`], ['Age at first loading t₀', `${i.creep.t0} days`],
-    ['Bars', i.bars.mode === 'auto' ? 'chosen by the tool' : `bottom H${i.bars.dia} @ ${i.bars.spacing}, top H${i.bars.topDia} @ ${i.bars.topSpacing}`],
   );
-  return rows;
+  return [
+    { title: 'Member and geometry', rows: geometry },
+    {
+      title: 'Materials and durability',
+      rows: [
+        ['Concrete', i.concrete], ['Steel f_yk', `${i.fyk} MPa`], ['Exposure class', EXPOSURE_LABELS[i.exposure]], ['Design working life', `${i.workingLife} years`],
+        ['Special quality control', i.qualityControl ? 'yes' : 'no'], ['Cover for fire', i.fireCover !== undefined ? `${i.fireCover} mm` : 'not given'], ['Maximum aggregate d_g', `${i.aggregate} mm`],
+      ],
+    },
+    {
+      title: 'Loads and combinations',
+      rows: [
+        ['Superimposed dead load g_k', `${fmt(i.loads.superimposedG, 2)} kN/m²`], ['Use category', imposedLabel(i.loads.category)], ['Imposed load q_k', `${fmt(i.loads.qk, 2)} kN/m²`],
+        ['Movable partitions', i.loads.partitions ? `${fmt(i.loads.partitions, 1)} kN/m²` : 'none'], ['Wind pressure w_k', i.loads.wk ? `${fmt(i.loads.wk, 2)} kN/m²` : 'none'],
+        ['ULS combination', i.expression === '6.10' ? 'Expression 6.10' : 'Less favourable of 6.10a and 6.10b'],
+      ],
+    },
+    { title: 'Analysis and design options', rows: options },
+  ];
 }
 
-const keyValueTable = (rows: [string, string][]): ContentTable => ({
-  table: { widths: [180, '*'], body: rows.map(([k, v]) => [{ text: k, color: GREY }, { text: v }]) },
-  layout: { hLineWidth: () => 0.5, vLineWidth: () => 0, hLineColor: () => RULE, paddingTop: () => 3, paddingBottom: () => 3 },
-  fontSize: 9,
+const keyValueTable = (rows: Rows, keyWidth = 190): ContentTable => ({
+  table: { widths: [keyWidth, '*'], body: rows.map(([k, v]) => [{ text: rich(k), color: GREY }, { text: rich(v) }]) },
+  layout: { hLineWidth: (i: number, node: ContentTable) => (i === 0 || i === node.table.body.length ? 0 : 0.5), vLineWidth: () => 0, hLineColor: () => RULE, paddingTop: () => 3, paddingBottom: () => 3 },
+  fontSize: 9.5,
+  margin: [0, 0, 0, 4],
 });
 
 function quantityCell(tex: PdfAssets['tex'], q: Quantity, maxWidth: number, right = false): Content {
@@ -148,67 +179,95 @@ function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
   if (working) calc.push(eq(tex, working, true, CALC_W, 0.95));
   if (s.ndp)
     calc.push({ columns: [{ text: `NDP — ${s.ndp.source}: `, width: 'auto' }, inlineCol(eq(tex, s.ndp.symbol, false, 80)), { text: ` = ${s.ndp.value}`, width: 'auto' }], columnGap: 0, fontSize: 8, color: GREEN_INK, margin: [0, 2, 0, 2] } as Content);
-  if (s.note) calc.push({ text: rich(s.note), fontSize: 8.5, color: '#374151', margin: [0, 2, 0, 0] });
+  if (s.note) calc.push({ text: rich(s.note), fontSize: 8.5, color: '#374151', margin: [0, 2, 0, 0], lineHeight: 1.35 });
   const status = s.status ? STATUS[s.status] : null;
   const out: Content[] = [];
   if (s.result) out.push(quantityCell(tex, s.result, COL.out - 8, true));
   if (status?.text) out.push({ text: status.text, bold: true, color: status.color, fontSize: 8, alignment: 'right', margin: [0, 3, 0, 0] });
   return [
-    { stack: s.refs.map((ref) => ({ text: refText(ref) })), fontSize: 7.5, color: GREEN_INK },
+    { stack: s.refs.map((ref) => ({ text: refText(ref) })), fontSize: 7.5, color: GREEN_INK, lineHeight: 1.25 },
     { stack: calc },
     { stack: out },
   ];
 }
 
-function groupBlock(g: StepGroup, index: number, tex: PdfAssets['tex'], figures: GroupFigure[] = []): Content[] {
+/** One calculation section: its numbered heading (in the contents), then the Ref. | Calculation | Output table. */
+function groupBlock(g: StepGroup, number: string, tex: PdfAssets['tex'], figs: Figures, figures: GroupFigure[] = []): Content[] {
   const head = ['Ref.', 'Calculation', 'Output'].map((t, k) => ({ text: t, bold: true, fontSize: 8, color: GREY, alignment: k === 2 ? 'right' : 'left' }));
-  // the group title is a header row: it repeats on continued pages and is never left alone at a page foot
-  const title = [{ text: [{ text: `${index + 1}. ` }, ...rich(g.title)], style: 'h2', colSpan: 3, border: [false, false, false, false], margin: [0, 12, 0, 2] }, {}, {}];
   return [
+    heading(`${number} ${richPlain(g.title)}`, 2),
     {
-      table: { widths: [COL.ref, '*', COL.out], headerRows: 2, keepWithHeaderRows: 1, dontBreakRows: true, body: [title, head, ...figures.map(figureRow), ...g.steps.map((s) => stepRow(s, tex))] },
+      table: { widths: [COL.ref, '*', COL.out], headerRows: 1, keepWithHeaderRows: 1, dontBreakRows: true, body: [head, ...figures.map((f) => figureRow(f, figs)), ...g.steps.map((s) => stepRow(s, tex))] },
       layout: {
-        hLineWidth: (i: number) => (i <= 1 ? 0 : i === 2 ? 0.8 : 0.5),
+        hLineWidth: (i: number) => (i === 0 ? 0 : i === 1 ? 0.8 : 0.5),
         vLineWidth: (i: number, node: ContentTable) => (i === 0 || i === node.table.widths!.length ? 0 : 0.5),
-        hLineColor: (i: number) => (i === 2 ? INK : RULE),
-        vLineColor: () => RULE,
+        hLineColor: (i: number) => (i === 1 ? INK : RULE),
+        vLineColor: (i: number) => (i === 1 ? '#bfe9cf' : RULE),
         paddingTop: () => 4,
         paddingBottom: () => 4,
       },
       fontSize: 9,
+      margin: [0, 0, 0, 10],
     } as Content,
   ];
 }
 
+/** Engineering shorthand as plain text for a heading (the contents list cannot hold subscripts): "l_x" → "lx". */
+const richPlain = (t: string) => richParts(t).map((p) => p.text).join('');
+
 export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAssets): TDocumentDefinitions {
   const { tex } = assets;
   const profile = resolveProfile(r.input);
+  const figs = new Figures();
   const content: Content[] = [];
 
-  // cover block
-  content.push(
-    { text: r.kind === 'two-way' ? 'Two-way slab panel' : 'One-way slab', style: 'title' },
-    { text: r.status === 'pass' ? 'All checks pass' : 'The design does not pass every check', color: r.status === 'pass' ? GREEN_INK : '#dc2626', bold: true, margin: [0, 2, 0, 10] },
-    keyValueTable([
-      ['Project', meta.project || '—'],
-      ['Student', meta.student || '—'],
-      ['Date', meta.date],
-      ['National Annex', r.profileLabel],
-      ['Basis of design', profile.en1990Label],
-    ]),
-    { text: 'Inputs', style: 'h2', margin: [0, 16, 0, 6] },
-    keyValueTable(inputRows(r).filter(([k]) => k !== 'National Annex')),
-  );
+  // front matter
+  content.push(...coverPage(r, meta, assets.logoSvg, profile), ...disclaimerPage(DISCLAIMER), ...aboutPage(r), ...contentsPages());
 
-  // results summary
-  content.push({ text: 'Results summary', style: 'h2', margin: [0, 16, 0, 6], pageBreak: 'before' });
+  // 1 input data, ending with the 3D view
+  content.push(heading('1 Input data', 1, { pageBreak: true }));
+  inputSections(r).forEach((s, k) => content.push(heading(`1.${k + 1} ${s.title}`, 2), keyValueTable(s.rows)));
+  const naRows: Rows = [['National Annex', r.profileLabel], ['Basis of design', profile.en1990Label]];
+  if (r.input.na === 'custom') naRows.push(['Values used', 'listed in section 3.1']);
+  content.push(heading('1.5 National Annex', 2), keyValueTable(naRows));
+  content.push(heading('1.6 3D view of the design', 2));
+  content.push(assets.snapshotPng
+    ? figureBlock(figs, '3D view of the design', { image: assets.snapshotPng, width: PAGE_W, margin: [0, 2, 0, 0] } as Content,
+      'The slab, its supports and the reinforcement as designed, with the concrete drawn see-through. Bottom bars dark grey, top bars green, corner bars orange.')
+    : { text: '3D view not available: this browser could not draw it (WebGL is turned off or not supported).', color: GREY, fontSize: 9.5 });
+
+  // 2 results summary
+  content.push(heading('2 Results summary', 1, { pageBreak: true }));
+  content.push({ text: r.status === 'pass' ? 'All checks pass.' : `The design does not pass every check. ${r.message ?? ''}`, bold: true, color: r.status === 'pass' ? GREEN_INK : '#dc2626', margin: [0, 0, 0, 8] });
+  if (r.sections.length) {
+    content.push(heading('2.1 Reinforcement', 2));
+    content.push({
+      table: {
+        widths: ['*', 110, 50, 70, 70], headerRows: 1,
+        body: [
+          ['Where', 'Bars', 'd (mm)', 'A_s,req', 'A_s,prov'].map((t, k) => ({ text: rich(t), bold: true, fontSize: 8.5, color: GREY, alignment: k >= 2 ? 'right' : 'left' })),
+          ...r.sections.map((s) => [
+            { text: s.name },
+            { text: barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1), bold: true },
+            { text: fmt(s.d, 0), alignment: 'right' },
+            { text: fmt(s.AsReq, 1), alignment: 'right' },
+            { text: fmt(s.AsProv, 1), alignment: 'right' },
+          ]),
+        ],
+      },
+      layout: { hLineWidth: (i: number) => (i === 1 ? 0.8 : i === 0 ? 0 : 0.5), vLineWidth: () => 0, hLineColor: (i: number) => (i === 1 ? INK : RULE), paddingTop: () => 3, paddingBottom: () => 3 },
+      fontSize: 9.5,
+    } as Content);
+    content.push({ text: rich(`Areas in mm² per metre width. B = bottom, T = top; 1 is the outer layer. Nominal cover c_nom = ${r.layout.cnom} mm.`), fontSize: 8.5, color: GREY, margin: [0, 4, 0, 4] });
+  }
+  content.push(heading('2.2 Checks', 2));
   if (r.checks.length === 0) content.push({ text: r.message ?? 'No checks were run.', color: '#dc2626' });
   else
     content.push({
       table: {
         widths: ['*', 105, 105, 46, 34], headerRows: 1,
         body: [
-          ['Check', 'Demand', 'Capacity', 'Use', ''].map((t) => ({ text: t, bold: true, fontSize: 8, color: GREY })),
+          ['Check', 'Demand', 'Capacity', 'Use', ''].map((t) => ({ text: t, bold: true, fontSize: 8.5, color: GREY })),
           ...r.checks.map((k) => [
             { text: rich(k.title) },
             quantityCell(tex, k.demand, 100),
@@ -218,68 +277,67 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
           ]),
         ],
       },
-      layout: { hLineWidth: (i: number) => (i === 1 ? 0.8 : 0.5), vLineWidth: () => 0, hLineColor: (i: number) => (i === 1 ? INK : RULE), paddingTop: () => 4, paddingBottom: () => 4 },
+      layout: { hLineWidth: (i: number) => (i === 1 ? 0.8 : i === 0 ? 0 : 0.5), vLineWidth: () => 0, hLineColor: (i: number) => (i === 1 ? INK : RULE), paddingTop: () => 4, paddingBottom: () => 4 },
       fontSize: 9,
     } as Content);
   if (r.warnings.length) content.push({ ul: r.warnings.map((w) => ({ text: rich(w) })), fontSize: 9, color: '#b45309', margin: [0, 8, 0, 0] } as Content);
-  if (r.checks.length) content.push({ svg: pdfSvg(utilisationSvg(r.checks)), width: W * 0.8, margin: [0, 10, 0, 0] } as Content);
+  if (r.checks.length) content.push(figureBlock(figs, 'Utilisation of each check', { svg: pdfSvg(utilisationSvg(r.checks)), width: PAGE_W * 0.82, alignment: 'center' } as Content));
 
-  // calculation
-  content.push({ text: 'Calculation', style: 'h1', pageBreak: 'before' });
-  const figs = groupFigures(r);
-  r.groups.forEach((g, i) => content.push(...groupBlock(g, i, tex, figs[g.id])));
+  // 3 calculation
+  content.push(heading('3 Calculation', 1, { pageBreak: true }));
+  content.push({ text: 'Each section opens with the sketches its steps use, then sets out every step: the clause in the Ref. column, the formula, the numbers and the value in the Calculation column, and the value carried forward in the Output column.', color: '#374151', margin: [0, 0, 0, 6] });
+  const groupFigs = groupFigures(r);
+  r.groups.forEach((g, i) => content.push(...groupBlock(g, `3.${i + 1}`, tex, figs, groupFigs[g.id])));
 
-  // drawings
-  content.push({ text: 'Drawings', style: 'h1', pageBreak: 'before' });
-  const crossBars = r.kind === 'two-way' ? 'other-direction' : 'distribution';
-  for (const s of r.sections) content.push({ svg: pdfSvg(sectionSvg(s, r.layout.h, r.layout.cnom, { crossBars })), width: W, margin: [0, 4, 0, 10] } as Content);
-  if (r.envelope) {
-    const ends = (r.input as OneWaySlabInput).ends;
-    content.push(figure('Bending moment (all cases and envelope)', { svg: pdfSvg(diagramSvg(r.envelope, 'M', { width: 640, height: 320, ends })), width: W } as Content));
-    content.push(figure('Shear force (all cases and envelope)', { svg: pdfSvg(diagramSvg(r.envelope, 'V', { width: 640, height: 320, ends })), width: W } as Content));
-  }
-  if (r.plate) content.push(figure('Design moments along the panel centre lines', { svg: pdfSvg(plateStripSvg(r.plate, { width: 640, height: 380 })), width: W } as Content));
-  content.push(figure('3D view', assets.snapshotPng
-    ? ({ image: assets.snapshotPng, width: W } as Content)
-    : { text: '3D view not included: open the 3D tab before downloading the PDF to add it.', color: GREY, fontSize: 9 }));
-
-  // references and disclaimer
+  // 4 references
   content.push(
-    { text: 'Standards used', style: 'h1', margin: [0, 18, 0, 6] },
-    { ul: r.docs.map((d) => DOCS[d].full), fontSize: 9.5 },
-    { text: 'Clause, expression and table numbers in the calculation refer to these editions.', fontSize: 9, color: GREY, margin: [0, 6, 0, 0] },
-    { text: DISCLAIMER, fontSize: 9.5, bold: true, margin: [0, 16, 0, 0] },
+    heading('4 References', 1, { pageBreak: true }),
+    { ul: r.docs.map((d) => ({ text: DOCS[d].full, margin: [0, 0, 0, 3] })), fontSize: 10 } as Content,
+    { text: 'Clause, expression and table numbers in the calculation refer to these editions.', fontSize: 9.5, color: GREY, margin: [0, 8, 0, 0] },
+    { text: DISCLAIMER, fontSize: 10, bold: true, margin: [0, 18, 0, 0] },
   );
 
-  const title = 'EC2 RC Design Studio — Slab design';
+  const title = 'EC2 RC Design Studio';
   return {
     pageSize: 'A4',
-    pageMargins: [40, 64, 40, 56],
-    info: { title: `${title}${meta.project ? ` — ${meta.project}` : ''}`, author: meta.student, creator: 'EC2 RC Design Studio, kasunsamarasinghe.com' },
-    header: () => ({
-      margin: [40, 22, 40, 0],
-      columns: [
-        { svg: assets.logoSvg, height: 22, width: logoWidth(assets.logoSvg, 22) },
-        { text: title, fontSize: 10, bold: true, margin: [10, 6, 0, 0], width: '*' },
-        { text: meta.project ?? '', fontSize: 8.5, color: GREY, alignment: 'right', margin: [0, 7, 0, 0], width: 'auto' },
+    pageMargins: [42, 72, 42, 64],
+    info: { title: `${title}: calculation report${meta.project ? `, ${meta.project}` : ''}`, author: meta.student, creator: 'EC2 RC Design Studio, kasunsamarasinghe.com' },
+    header: (page: number) => (page === 1 ? null : {
+      margin: [42, 24, 42, 0],
+      stack: [
+        {
+          columns: [
+            { svg: assets.logoSvg, height: 20, width: logoWidth(assets.logoSvg, 20) },
+            { text: [{ text: `${title} `, bold: true }, { text: `calculation report, ${kindLabel(r).toLowerCase()}`, color: GREY }], fontSize: 9, margin: [10, 5, 0, 0], width: '*' },
+            { text: meta.project ?? '', fontSize: 8.5, color: GREY, alignment: 'right', margin: [0, 6, 0, 0], width: 'auto' },
+          ],
+        },
+        { canvas: [{ type: 'line', x1: 0, y1: 8, x2: PAGE_W, y2: 8, lineWidth: 0.6, lineColor: RULE }] },
       ],
     }) as Content,
-    footer: (page: number, pages: number) => ({
-      margin: [40, 14, 40, 0],
-      columns: [
-        { text: DISCLAIMER, fontSize: 7, color: GREY, width: '*' },
-        { text: `Page ${page} of ${pages}`, fontSize: 8, alignment: 'right', width: 70 },
+    footer: (page: number, pages: number) => (page === 1 ? coverFooter() : {
+      margin: [42, 18, 42, 0],
+      stack: [
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE_W, y2: 0, lineWidth: 0.6, lineColor: RULE }] },
+        {
+          columns: [
+            { text: 'For learning. A qualified engineer must check this design before any real use.', fontSize: 7.5, color: GREY, width: '*' },
+            { text: `Page ${page} of ${pages}`, fontSize: 8.5, alignment: 'right', width: 80 },
+          ],
+          margin: [0, 6, 0, 0],
+        },
       ],
     }) as Content,
     content,
+    pageBreakBefore: (node: { headlineLevel?: number }, following: unknown[]) => node.headlineLevel === 1 && following.length === 0,
     styles: {
       title: { fontSize: 18, bold: true },
-      h1: { fontSize: 14, bold: true, margin: [0, 0, 0, 4] },
-      h2: { fontSize: 11.5, bold: true },
-      h3: { fontSize: 10, bold: true, margin: [0, 10, 0, 4] },
+      h1: { fontSize: 18, bold: true, margin: [0, 0, 0, 10], lineHeight: 1.2 },
+      h2: { fontSize: 12.5, bold: true, margin: [0, 12, 0, 6], lineHeight: 1.2 },
+      h3: { fontSize: 11, bold: true, color: GREEN_INK, margin: [0, 8, 0, 4], lineHeight: 1.2 },
     },
-    defaultStyle: { fontSize: 9.5, color: INK, lineHeight: 1.15 },
-  };
+    defaultStyle: { fontSize: 10, color: INK, lineHeight: 1.5 },
+  } as TDocumentDefinitions;
 }
 
 /**

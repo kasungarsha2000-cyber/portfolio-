@@ -1,0 +1,169 @@
+// The pages before the calculation: cover, disclaimer, about the tool, contents and the list of figures.
+import type { Content } from 'pdfmake/interfaces';
+import type { NdpProfile } from '../engine/ndp/types';
+import { DOCS } from '../engine/report/docs';
+import type { SlabResult } from '../engine/slab/types';
+import { barLabel, isInnerLayer } from '../render/svg/section';
+
+export const PAL = { ink: '#111111', grey: '#6b7280', green: '#15803d', greenBg: '#f0fdf4', red: '#dc2626', redBg: '#fef2f2', rule: '#e5e7eb' };
+
+/** Page width inside the margins (A4 595 pt less 2 × 42 pt). */
+export const PAGE_W = 511;
+
+/** A section heading that appears in the contents and is never left alone at the foot of a page. */
+export const heading = (text: string, level: 1 | 2, opts: { pageBreak?: boolean } = {}): Content => ({
+  text,
+  style: level === 1 ? 'h1' : 'h2',
+  tocItem: true,
+  tocStyle: level === 1 ? { bold: true } : { color: '#374151' },
+  tocMargin: level === 1 ? [0, 8, 0, 0] : [16, 2, 0, 0],
+  headlineLevel: 1,
+  ...(opts.pageBreak ? { pageBreak: 'before' } : {}),
+}) as Content;
+
+const para = (text: string | Content[], extra: Record<string, unknown> = {}): Content => ({ text, margin: [0, 0, 0, 8], ...extra }) as Content;
+
+const logoWidth = (svg: string, height: number) => {
+  const vb = /viewBox="[\d.\s-]*?([\d.]+)\s+([\d.]+)"/.exec(svg);
+  return vb ? (height * Number(vb[1])) / Number(vb[2]) : height * 1.47;
+};
+
+export function kindLabel(r: SlabResult): string {
+  if (r.kind === 'two-way') return 'Two-way slab panel';
+  const k = (r.input as { kind: string }).kind;
+  return k === 'continuous' ? 'One-way continuous slab' : k === 'cantilever' ? 'Cantilever slab' : 'One-way slab, single span';
+}
+
+/** Cover: the tool, the report title, the member, whether it passes, and who, what and when. */
+export function coverPage(r: SlabResult, meta: { project?: string; student?: string; date: string }, logoSvg: string, profile: NdpProfile): Content[] {
+  const pass = r.status === 'pass';
+  const governing = r.checks.reduce<SlabResult['checks'][number] | null>((g, c) => (!g || c.utilisation > g.utilisation ? c : g), null);
+  const bars = r.sections.map((s) => `${s.name}: ${barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1)}`).join('\n') || '—';
+  const row = (k: string, v: string): Content[] => [{ text: k, color: PAL.grey, fontSize: 10 }, { text: v, fontSize: 10.5 }];
+  return [
+    { canvas: [{ type: 'rect', x: -42, y: -60, w: 595, h: 8, color: '#22c55e' }] } as Content,
+    { svg: logoSvg, height: 40, width: logoWidth(logoSvg, 40), margin: [0, 24, 0, 0] } as Content,
+    { text: 'EC2 RC Design Studio', color: PAL.green, bold: true, fontSize: 12, margin: [0, 64, 0, 4] },
+    { text: 'Calculation report', fontSize: 32, bold: true, lineHeight: 1.1 },
+    { text: kindLabel(r), fontSize: 17, color: '#374151', margin: [0, 6, 0, 0] },
+    { text: `Reinforced concrete design to EN 1992-1-1:2004, ${r.profileLabel}`, fontSize: 11, color: PAL.grey, margin: [0, 4, 0, 26] },
+    {
+      table: {
+        widths: ['*'],
+        body: [[{
+          stack: [
+            { text: pass ? 'All checks pass' : 'The design does not pass every check', bold: true, fontSize: 13, color: pass ? PAL.green : PAL.red },
+            ...(governing ? [{ text: `Highest utilisation ${(governing.utilisation * 100).toFixed(1)} %: ${governing.title.replace(/\s*\([^)]*\)\s*$/, '')}`, fontSize: 10, color: '#374151' }] : []),
+            ...(r.message ? [{ text: r.message, fontSize: 10, color: PAL.red }] : []),
+          ],
+          fillColor: pass ? PAL.greenBg : PAL.redBg,
+          margin: [12, 10, 12, 10],
+        }]],
+      },
+      layout: { hLineWidth: () => 0, vLineWidth: (i: number) => (i === 0 ? 4 : 0), vLineColor: () => (pass ? '#22c55e' : PAL.red) },
+      margin: [0, 0, 0, 26],
+    } as Content,
+    {
+      table: {
+        widths: [130, '*'],
+        body: [
+          row('Project', meta.project || '—'),
+          row('Prepared by', meta.student || '—'),
+          row('Date', meta.date),
+          row('Member', `${kindLabel(r)}, h = ${r.layout.h} mm, ${r.input.concrete}`),
+          row('National Annex', r.profileLabel),
+          row('Basis of design', profile.en1990Label),
+          row('Reinforcement', bars),
+        ],
+      },
+      layout: { hLineWidth: (i: number, node: { table: { body: unknown[] } }) => (i === 0 || i === node.table.body.length ? 0 : 0.6), vLineWidth: () => 0, hLineColor: () => PAL.rule, paddingTop: () => 6, paddingBottom: () => 6 },
+    } as Content,
+  ];
+}
+
+/** The cover's foot line, drawn as the cover page's footer. */
+export const coverFooter = (): Content => ({
+  margin: [42, 4, 42, 0],
+  stack: [
+    { text: 'Prepared with EC2 RC Design Studio, a free learning tool by Kasun Samarasinghe', fontSize: 9, color: PAL.grey, lineHeight: 1.3 },
+    { text: 'kasunsamarasinghe.com/ec2-rc-design-guide.html', fontSize: 9, color: PAL.green, lineHeight: 1.3 },
+  ],
+}) as Content;
+
+/** Disclaimer: what the report is for, who must check it, what it does not cover, and the standards' copyright. */
+export function disclaimerPage(disclaimer: string): Content[] {
+  const li = (t: string) => ({ text: t, margin: [0, 0, 0, 4] });
+  return [
+    heading('Disclaimer', 1, { pageBreak: true }),
+    para(disclaimer, { bold: true, fontSize: 11 }),
+    para('This report was produced by EC2 RC Design Studio, a tool for learning reinforced concrete design to Eurocode 2. It sets out every step so that a student can follow, question and check the design. It does not replace the judgement of a qualified engineer.'),
+    para('The results have not been reviewed by an engineer. Before any part of this design is used for a real structure, a qualified engineer must check the inputs, the assumptions and every result, and take responsibility for the design.'),
+    { text: 'What the tool does not cover', style: 'h3' },
+    {
+      ul: [
+        li('Shear reinforcement and punching shear: slabs are checked for shear without shear reinforcement only.'),
+        li('Deflection by calculation (EN 1992-1-1 7.4.3): deflection is checked by span/effective depth ratios.'),
+        li('Crack widths by calculation (7.3.4): cracking is controlled by bar size or spacing (7.3.3).'),
+        li('Fire design (EN 1992-1-2): a cover for fire can be entered, but fire resistance is not checked.'),
+        li('Prestressing, axial load, seismic design, openings and concentrated loads.'),
+        li('Concrete above C50/60 and reinforcing steel outside 400 to 600 MPa.'),
+      ],
+      margin: [0, 0, 0, 8],
+    } as Content,
+    { text: 'Standards and National Annexes', style: 'h3' },
+    para('The Eurocodes and their National Annexes are copyright of CEN and the national standards bodies (BSI, SLSI and others). The clause summaries in this tool are written in its own words and the equations are given as the tool applies them; read the published standards for the exact wording. The Sri Lanka and recommended values were checked against the published documents. Values entered as another National Annex are the responsibility of the person who entered them.'),
+    { text: 'How the numbers are produced', style: 'h3' },
+    para('Every value comes from the formulas shown in the calculation, evaluated in the browser. No artificial intelligence is used to produce or check any result.'),
+    para('The tool and this report are provided as they are, without warranty of any kind. The author accepts no liability for any use made of them.', { color: PAL.grey }),
+  ];
+}
+
+/** About the tool: how the calculation is set out, the conventions, the methods and the editions used. */
+export function aboutPage(r: SlabResult): Content[] {
+  const li = (t: string) => ({ text: t, margin: [0, 0, 0, 4] });
+  const method = r.kind === 'two-way'
+    ? 'The panel is analysed as a linear elastic plate (finite elements, Poisson\'s ratio 0.2); the bars are designed for the Wood–Armer moments, which add the twisting moment to the bending moments.'
+    : 'The slab is analysed as a 1 m wide strip by the stiffness method (linear elastic, uniform stiffness), under every load arrangement the National Annex requires; the design moments and shears are the envelopes of all cases.';
+  return [
+    heading('About this tool', 1, { pageBreak: true }),
+    para('EC2 RC Design Studio designs reinforced concrete members to Eurocode 2 and writes the calculation out in full, the way it would be set out in an examination answer or a design office calculation. It was built by Kasun Samarasinghe, structural engineer, as a free learning resource.'),
+    { text: 'How to read the calculation', style: 'h3' },
+    {
+      ul: [
+        li('Ref. (left column): the clause, table, figure or expression of the standard that the step uses.'),
+        li('Calculation (middle): the formula, then the numbers put in, then the value, with one relation on each line and the equals signs lined up. Combined expressions are worked out term by term before the larger or smaller is taken.'),
+        li('Output (right): the value carried forward, and PASS or FAIL for every check.'),
+        li('Sketches before a set of steps show where the numbers come from: the loading, the effective span, the moment and shear diagrams, the stress block and the reinforcement.'),
+      ],
+      margin: [0, 0, 0, 8],
+    } as Content,
+    { text: 'Units and conventions', style: 'h3' },
+    {
+      ul: [
+        li('Lengths in mm, forces in kN, moments in kNm and stresses in MPa (N/mm²), all per metre width of slab unless stated.'),
+        li('Sagging moments are positive and plotted below the axis, on the tension side. Bars are described as H (high-yield) diameter @ spacing, with B for bottom, T for top and 1 for the outer layer.'),
+        li('NDP marks a Nationally Determined Parameter, with the National Annex row it comes from.'),
+      ],
+      margin: [0, 0, 0, 8],
+    } as Content,
+    { text: 'Method', style: 'h3' },
+    para(method),
+    para('Sections are designed with the rectangular stress block of EN 1992-1-1 3.1.7 and checked for the ductility limit on x/d and for yielding of the steel. Cover follows section 4, minimum and maximum steel and spacing section 9, shear 6.2.2, cracking 7.3 and deflection 7.4.2.'),
+    { text: 'Editions used', style: 'h3' },
+    { ul: r.docs.map((d) => li(DOCS[d].full)), margin: [0, 0, 0, 8] } as Content,
+  ];
+}
+
+/** The contents (every numbered heading) and the list of figures, each on its own page. */
+export function contentsPages(): Content[] {
+  return [
+    {
+      stack: [{ toc: { title: { text: 'Contents', style: 'h1' }, numberStyle: { bold: true } } }],
+      pageBreak: 'before',
+    } as Content,
+    {
+      stack: [{ toc: { id: 'figures', title: { text: 'List of figures', style: 'h1' } } }],
+      pageBreak: 'before',
+    } as Content,
+  ];
+}

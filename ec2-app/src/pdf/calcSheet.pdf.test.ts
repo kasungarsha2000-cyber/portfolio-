@@ -23,15 +23,50 @@ function svgNodes(n: unknown, out: string[] = []): string[] {
 }
 
 describe('PDF calc sheet', () => {
-  test('A4 with 40 pt side margins', () => {
+  test('A4 with 42 pt (15 mm) side margins', () => {
     expect(def.pageSize).toBe('A4');
     const m = def.pageMargins as number[];
-    expect([m[0], m[2]]).toEqual([40, 40]);
+    expect([m[0], m[2]]).toEqual([42, 42]);
   });
 
-  test('header names the tool and footer numbers the pages', () => {
-    expect(JSON.stringify((def.header as Fn)(1, 3))).toContain('EC2 RC Design Studio');
-    expect(JSON.stringify((def.footer as Fn)(1, 3))).toContain('Page 1 of 3');
+  test('header names the tool and footer numbers the pages, except on the cover', () => {
+    expect(JSON.stringify((def.header as Fn)(2, 3))).toContain('EC2 RC Design Studio');
+    expect(JSON.stringify((def.footer as Fn)(2, 3))).toContain('Page 2 of 3');
+    expect(JSON.stringify((def.header as Fn)(1, 3) ?? '')).not.toContain('EC2');
+    expect(JSON.stringify((def.footer as Fn)(1, 3))).not.toContain('Page');
+    expect(JSON.stringify((def.footer as Fn)(1, 3))).toContain('kasunsamarasinghe.com');
+  });
+
+  test('the report runs cover, disclaimer, about, contents, figures, inputs, results, calculation, references', () => {
+    const order = ['Calculation report', 'Disclaimer', 'About this tool', '"toc"', 'List of figures', '1 Input data', '2 Results summary', '3 Calculation', '4 References'];
+    let at = -1;
+    for (const k of order) {
+      const i = json.indexOf(k, at + 1);
+      expect(i, k).toBeGreaterThan(at);
+      at = i;
+    }
+  });
+
+  test('contents and the list of figures are generated from the headings and figure titles', () => {
+    const tocs: Record<string, unknown>[] = [];
+    const walk = (n: unknown) => {
+      if (Array.isArray(n)) n.forEach(walk);
+      else if (n && typeof n === 'object') {
+        const o = n as Record<string, unknown>;
+        if (o.toc) tocs.push(o.toc as Record<string, unknown>);
+        Object.values(o).forEach(walk);
+      }
+    };
+    walk(def.content);
+    expect(tocs.map((t) => t.id ?? 'main')).toEqual(['main', 'figures']);
+    expect(json).toContain('"text":"3.1 Materials"');
+    const shot = JSON.stringify(buildDocDefinition(r, { date: '2026-10-19' }, { logoSvg: LOGO, tex: texToSvg, snapshotPng: 'data:image/png;base64,AAAA' }).content);
+    expect(shot).toMatch(/"text":"Figure 1: 3D view of the design","tocItem":"figures"/);
+    expect(json).toMatch(/"text":"Figure \d+: Stress block, strains and forces","tocItem":"figures"/);
+  });
+
+  test('1.5 line spacing throughout', () => {
+    expect(def.defaultStyle).toMatchObject({ lineHeight: 1.5 });
   });
 
   test('cover block: project, student, date and both annex labels', () => {
@@ -80,8 +115,8 @@ describe('PDF calc sheet', () => {
     for (const n of nodes) expect(typeof n.width === 'number' || Array.isArray(n.fit)).toBe(true);
   });
 
-  test('without a 3D snapshot the PDF says how to add one', () => {
-    expect(json).toContain('3D view not included');
+  test('without a 3D snapshot the PDF says why, and with one it shows it after the inputs', () => {
+    expect(json).toContain('3D view not available');
     const withShot = buildDocDefinition(r, { date: '2026-10-19' }, { logoSvg: LOGO, tex: texToSvg, snapshotPng: 'data:image/png;base64,AAAA' });
     expect(JSON.stringify(withShot.content)).toContain('data:image/png;base64,AAAA');
   });
