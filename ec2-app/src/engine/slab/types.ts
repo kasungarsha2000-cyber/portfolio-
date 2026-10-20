@@ -2,7 +2,7 @@ import type { SlOption, Envelope } from '../analysis/arrangements';
 import type { EndSupport } from '../analysis/beam';
 import type { PlateResult } from '../analysis/plate';
 import type { ConcreteClass } from '../materials/concrete';
-import type { Exposure, ImposedCategory, NaId } from '../ndp/types';
+import type { CustomNa, Exposure, ImposedCategory, NaId } from '../ndp/types';
 import type { Check, DocId, StepGroup } from '../report/types';
 
 export type BarsInput =
@@ -11,6 +11,8 @@ export type BarsInput =
 
 export interface SlabCommonInput {
   na: NaId;
+  /** the student's own National Annex values, used when na is 'custom' */
+  customNa?: CustomNa;
   /** overall depth, mm */
   h: number;
   concrete: ConcreteClass;

@@ -13,8 +13,9 @@ import { slabMaxSpacing } from '../design/reinforcement';
 import { shearNoLinks } from '../design/shear';
 import { structuralClass } from '../durability/cover';
 import { InputError } from '../errors';
-import { getProfile, listProfiles, ndpBadge } from '../ndp';
-import type { NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
+import { listProfiles, ndpBadge, resolveProfile } from '../ndp';
+import { customValuesGroup } from '../ndp/custom';
+import type { CustomNa, NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, DocId, Quantity, Step, StepGroup, Working } from '../report/types';
@@ -27,13 +28,14 @@ export function docsFor(na: NaId): DocId[] {
   return na === 'sri-lanka' ? ['EN1990', 'EN1991-1-1', 'EN1992-1-1', 'NA-SL-EN1992-1-1'] : ['EN1990', 'EN1991-1-1', 'EN1992-1-1'];
 }
 
-export function profileLabel(na: NaId): string {
-  return listProfiles().find((p) => p.id === na)?.label ?? na;
+export function profileLabel(input: { na: NaId; customNa?: CustomNa }): string {
+  if (input.na === 'custom') return `Other National Annex: ${(typeof input.customNa?.name === 'string' && input.customNa.name.trim()) || 'values entered by you'}`;
+  return listProfiles().find((p) => p.id === input.na)?.label ?? input.na;
 }
 
 function failResult(input: OneWaySlabInput, message: string, groups: StepGroup[] = [], warnings: string[] = []): SlabResult {
   return {
-    kind: 'one-way', input, profileLabel: profileLabel(input.na), status: 'fail', message, groups, checks: [], sections: [],
+    kind: 'one-way', input, profileLabel: profileLabel(input), status: 'fail', message, groups, checks: [], sections: [],
     layout: { spans: [], supportWidths: [...(input.supportWidths ?? [])], h: input.h, cnom: 0, bottom: { dia: 0, spacing: 0 }, top: [] },
     docs: docsFor(input.na), warnings,
   };
@@ -81,7 +83,7 @@ function shearAt(r: BeamResult, n: number, i: number, x: number): number {
 
 function run(input: OneWaySlabInput): SlabResult {
   validate(input);
-  const p: NdpProfile = getProfile(input.na);
+  const p: NdpProfile = resolveProfile(input);
   const n = input.clearSpans.length;
   const { ends, h } = input;
   const mat = materialsBlock(input, p);
@@ -95,6 +97,7 @@ function run(input: OneWaySlabInput): SlabResult {
     { id: 'cover', title: 'Durability and cover', steps: [...sc.steps] },
     { id: 'actions', title: 'Actions and combinations', steps: loads.steps },
   ];
+  if (input.na === 'custom' && input.customNa) groups.unshift(customValuesGroup(input.customNa, loads.psiGroup));
   if (loads.reversal) warnings.push('Wind uplift reverses the load: both faces are designed.');
 
   // ---------- analysis ----------

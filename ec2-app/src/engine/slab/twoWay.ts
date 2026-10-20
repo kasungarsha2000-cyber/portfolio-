@@ -11,7 +11,8 @@ import { designFlexure } from '../design/flexure';
 import { shearNoLinks } from '../design/shear';
 import { structuralClass } from '../durability/cover';
 import { InputError } from '../errors';
-import { getProfile } from '../ndp';
+import { resolveProfile } from '../ndp';
+import { customValuesGroup } from '../ndp/custom';
 import type { SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
@@ -36,7 +37,7 @@ export function suggestSpanType(lx: number, ly: number): { type: 'one-way' | 'tw
 
 function failResult(input: TwoWaySlabInput, message: string, groups: StepGroup[] = [], warnings: string[] = []): SlabResult {
   return {
-    kind: 'two-way', input, profileLabel: profileLabel(input.na), status: 'fail', message, groups, checks: [], sections: [],
+    kind: 'two-way', input, profileLabel: profileLabel(input), status: 'fail', message, groups, checks: [], sections: [],
     layout: { spans: [], supportWidths: [], h: input.h, cnom: 0, bottom: { dia: 0, spacing: 0 }, top: [] },
     docs: docsFor(input.na), warnings,
   };
@@ -63,7 +64,7 @@ function run(original: TwoWaySlabInput): SlabResult {
     warnings.push('x and y were swapped so that l_x is the shorter span.');
   }
   const { h, edges } = input;
-  const p = getProfile(input.na);
+  const p = resolveProfile(input);
   const mat = materialsBlock(input, p);
   const { c, fcd, fctd, fyd } = mat;
   const sc = structuralClass({ exposure: input.exposure, workingLife: input.workingLife, cls: input.concrete, slabGeometry: true, qualityControl: input.qualityControl });
@@ -74,6 +75,7 @@ function run(original: TwoWaySlabInput): SlabResult {
     { id: 'cover', title: 'Durability and cover', steps: [...sc.steps] },
     { id: 'actions', title: 'Actions and combinations', steps: loads.steps },
   ];
+  if (input.na === 'custom' && input.customNa) groups.unshift(customValuesGroup(input.customNa, loads.psiGroup));
 
   // ---------- analysis ----------
   const a = Math.min(h / 2, input.supportWidth / 2);

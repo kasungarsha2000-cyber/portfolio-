@@ -2,6 +2,8 @@
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../../engine/slab/examples';
 import { designOneWaySlab, docsFor, profileLabel } from '../../engine/slab/oneWay';
 import { designTwoWaySlab } from '../../engine/slab/twoWay';
+import { customFrom } from '../../engine/ndp/custom';
+import { RECOMMENDED } from '../../engine/ndp/recommended';
 import type { NaId } from '../../engine/ndp/types';
 import type { OneWaySlabInput, SlabCommonInput, SlabResult, TwoWaySlabInput } from '../../engine/slab/types';
 
@@ -51,7 +53,7 @@ export const supportLabel = (s: number) => `Support ${String.fromCharCode(65 + s
 export const activeInput = (f: SlabForm): OneWaySlabInput | TwoWaySlabInput => f.byKind[f.kind];
 
 const SHARED: (keyof SlabCommonInput)[] = [
-  'na', 'concrete', 'fyk', 'exposure', 'workingLife', 'qualityControl', 'fireCover', 'aggregate',
+  'na', 'customNa', 'concrete', 'fyk', 'exposure', 'workingLife', 'qualityControl', 'fireCover', 'aggregate',
   'loads', 'expression', 'brittlePartitions', 'creep', 'bars',
 ];
 
@@ -90,6 +92,8 @@ function merge<T>(base: T, saved: unknown): T {
     else out[k] = isObj(v) ? merge(v, saved[k]) : saved[k];
   }
   for (const [k, t] of Object.entries(OPTIONAL)) if (k in saved && typeof saved[k] === t) out[k] = saved[k];
+  // a saved National Annex of the student's own: every value it has, the recommended value for any it lacks
+  if (isObj(saved.customNa)) out.customNa = merge(customFrom(RECOMMENDED, ''), saved.customNa);
   if (Array.isArray(out.clearSpans) && Array.isArray(out.supportWidths)) {
     const n = out.clearSpans.length;
     if (n < 1 || n > 6 || out.supportWidths.length !== n + 1) {
@@ -140,13 +144,13 @@ function emptyNumberField(f: SlabForm): string | null {
   return bad ? bad[1] : null;
 }
 
-const safeNa = (na: unknown): NaId => (['recommended', 'sri-lanka', 'india', 'uk'].includes(na as string) ? (na as NaId) : 'sri-lanka');
+const safeNa = (na: unknown): NaId => (['recommended', 'sri-lanka', 'india', 'uk', 'custom'].includes(na as string) ? (na as NaId) : 'sri-lanka');
 
 function failure(f: SlabForm, message: string): SlabResult {
   const input = activeInput(f) ?? DEFAULT_FORM.byKind.single;
   const na = safeNa(input.na);
   return {
-    kind: f.kind === 'two-way' ? 'two-way' : 'one-way', input, profileLabel: profileLabel(na), status: 'fail',
+    kind: f.kind === 'two-way' ? 'two-way' : 'one-way', input, profileLabel: profileLabel({ na, customNa: input.customNa }), status: 'fail',
     message, groups: [], checks: [], sections: [],
     layout: { spans: [], supportWidths: [], h: input.h, cnom: 0, bottom: { dia: 0, spacing: 0 }, top: [] },
     docs: docsFor(na), warnings: [],

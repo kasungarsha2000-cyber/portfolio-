@@ -1,6 +1,6 @@
 import type { Ref } from '../report/types';
 
-export type NaId = 'recommended' | 'sri-lanka' | 'india' | 'uk';
+export type NaId = 'recommended' | 'sri-lanka' | 'india' | 'uk' | 'custom';
 
 export type ImposedCategory =
   | 'A' | 'A-stairs' | 'A-balconies' | 'B'
@@ -60,4 +60,40 @@ export interface NdpProfile {
   clearSpacing: { k1: number; k2: number };
   /** One reference per NDP field, used by the NDP badges in the calc sheet. */
   sources: Record<string, NdpSource>;
+  /** shown before the reference on every NDP badge (a student-entered annex says so) */
+  sourcePrefix?: string;
+}
+
+/** A National Annex entered by the student: every NDP the tool uses, as numbers (k₂ for f_ck ≤ 50 MPa). */
+export interface CustomNa {
+  name: string;
+  gammaGsup: number;
+  gammaGinf: number;
+  gammaQ: number;
+  xi: number;
+  psi: Record<PsiGroup, { psi0: number; psi1: number; psi2: number }>;
+  gammaC: number;
+  gammaS: number;
+  alphaCC: number;
+  alphaCT: number;
+  fykMax: number;
+  deltaCdev: number;
+  deltaCdurGamma: number;
+  deltaCdurSt: number;
+  deltaCdurAdd: number;
+  k1: number;
+  k2: number;
+  k5: number;
+  loadArrangement: 'ec2-recommended' | 'sri-lanka';
+  /** C_Rd,c = CRdcCoef/γ_C */
+  CRdcCoef: number;
+  /** v_min = vminCoef·k^1.5·f_ck^0.5 */
+  vminCoef: number;
+  wmaxX0XC1: number;
+  wmaxOther: number;
+  K: Record<SpanDepthSystem, number>;
+  /** null = no limit on A_s,prov/A_s,req */
+  asProvRatioCap: number | null;
+  smax: { mainGeneral: SpacingRule; secondaryGeneral: SpacingRule; mainPeak: SpacingRule; secondaryPeak: SpacingRule };
+  clearSpacing: { k1: number; k2: number };
 }

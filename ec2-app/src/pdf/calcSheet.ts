@@ -2,7 +2,7 @@
 import type { Content, ContentTable, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { imposedLabel } from '../engine/actions/imposed';
 import { EXPOSURE_LABELS } from '../engine/durability/cover';
-import { getProfile } from '../engine/ndp';
+import { resolveProfile } from '../engine/ndp';
 import { DOCS, refText } from '../engine/report/docs';
 import { fmt } from '../engine/report/format';
 import type { Quantity, Status, Step, StepGroup } from '../engine/report/types';
@@ -161,7 +161,7 @@ function groupBlock(g: StepGroup, index: number, tex: PdfAssets['tex'], figures:
 
 export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAssets): TDocumentDefinitions {
   const { tex } = assets;
-  const profile = getProfile(r.input.na);
+  const profile = resolveProfile(r.input);
   const content: Content[] = [];
 
   // cover block

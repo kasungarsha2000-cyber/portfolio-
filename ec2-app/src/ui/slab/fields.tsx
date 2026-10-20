@@ -1,10 +1,19 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Rich } from '../Rich';
 
 const sameNumber = (text: string, value: number | undefined) =>
   text.trim() === '' ? value === undefined || Number.isNaN(value) : Number(text) === value;
 
+const UNIT = /^(.*?)\s*\((mm|m|MPa|GPa|kN\/m²|kN\/m|%|days|years)\)$/;
+
+/** "Thickness h (mm)" → the name shown as the label and the unit shown inside the box (still read out with the label). */
+function splitUnit(label: string): { name: string; unit?: string } {
+  const m = UNIT.exec(label);
+  return m ? { name: m[1], unit: m[2] } : { name: label };
+}
+
 /** A number input that keeps what the student typed; an empty field reports NaN (an optional field's owner maps that to "not given"). */
-export function NumberField({ label, value, onChange, optional = false, hint, min, max, step = 'any' }: {
+export function NumberField({ label, value, onChange, optional = false, hint, min, max, step = 'any', compact = false }: {
   label: string;
   value: number | undefined;
   onChange: (v: number) => void;
@@ -13,6 +22,8 @@ export function NumberField({ label, value, onChange, optional = false, hint, mi
   min?: number;
   max?: number;
   step?: number | 'any';
+  /** a narrow field in a dense grid (the National Annex values) */
+  compact?: boolean;
 }) {
   const id = useId();
   const [text, setText] = useState(value === undefined || Number.isNaN(value) ? '' : String(value));
@@ -20,25 +31,52 @@ export function NumberField({ label, value, onChange, optional = false, hint, mi
     setText((t) => (sameNumber(t, value) ? t : value === undefined || Number.isNaN(value) ? '' : String(value)));
   }, [value]);
   const empty = text.trim() === '';
+  const { name, unit } = splitUnit(label);
   return (
-    <div className="ec2-field">
+    <div className={compact ? 'ec2-field ec2-field--compact' : 'ec2-field'}>
+      <label htmlFor={id}>
+        <Rich text={name} />
+        {unit && <span className="ec2-visually-hidden"> ({unit})</span>}
+        {optional && <span className="ec2-optional">optional</span>}
+      </label>
+      <div className="ec2-input">
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          value={text}
+          min={min}
+          max={max}
+          step={step}
+          aria-invalid={!optional && empty ? true : undefined}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          onChange={(e) => {
+            setText(e.target.value);
+            const t = e.target.value.trim();
+            onChange(t === '' ? NaN : Number(t));
+          }}
+        />
+        {unit && <span className="ec2-unit" aria-hidden="true">{unit}</span>}
+      </div>
+      {hint && <p className="ec2-hint" id={`${id}-hint`}>{hint}</p>}
+    </div>
+  );
+}
+
+export function TextField({ label, value, onChange, placeholder, hint }: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  hint?: string;
+}) {
+  const id = useId();
+  return (
+    <div className="ec2-field ec2-span-all">
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="number"
-        inputMode="decimal"
-        value={text}
-        min={min}
-        max={max}
-        step={step}
-        aria-invalid={!optional && empty ? true : undefined}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        onChange={(e) => {
-          setText(e.target.value);
-          const t = e.target.value.trim();
-          onChange(t === '' ? NaN : Number(t));
-        }}
-      />
+      <div className="ec2-input">
+        <input id={id} type="text" value={value} placeholder={placeholder} maxLength={80} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(e) => onChange(e.target.value)} />
+      </div>
       {hint && <p className="ec2-hint" id={`${id}-hint`}>{hint}</p>}
     </div>
   );
@@ -56,20 +94,22 @@ export function SelectField<T extends string | number>({ label, value, options, 
   const id = useId();
   return (
     <div className={wide ? 'ec2-field ec2-span-all' : 'ec2-field'}>
-      <label htmlFor={id}>{label}</label>
-      <select
-        id={id}
-        value={String(value)}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        onChange={(e) => {
-          const o = options.find((x) => String(x.value) === e.target.value);
-          if (o) onChange(o.value);
-        }}
-      >
-        {options.map((o) => (
-          <option key={String(o.value)} value={String(o.value)} disabled={o.disabled}>{o.label}</option>
-        ))}
-      </select>
+      <label htmlFor={id}><Rich text={label} /></label>
+      <div className="ec2-input ec2-input--select">
+        <select
+          id={id}
+          value={String(value)}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          onChange={(e) => {
+            const o = options.find((x) => String(x.value) === e.target.value);
+            if (o) onChange(o.value);
+          }}
+        >
+          {options.map((o) => (
+            <option key={String(o.value)} value={String(o.value)} disabled={o.disabled}>{o.label}</option>
+          ))}
+        </select>
+      </div>
       {hint && <p className="ec2-hint" id={`${id}-hint`}>{hint}</p>}
     </div>
   );
@@ -80,7 +120,7 @@ export function CheckField({ label, checked, onChange }: { label: string; checke
   return (
     <div className="ec2-field ec2-field--check">
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}><Rich text={label} /></label>
     </div>
   );
 }
@@ -106,11 +146,18 @@ export function RadioGroup<T extends string>({ legend, value, options, onChange,
   );
 }
 
-export function FieldGroup({ title, children, open = true }: { title: string; children: ReactNode; open?: boolean }) {
+export function FieldGroup({ title, children, open = true, icon, note }: { title: string; children: ReactNode; open?: boolean; icon?: ReactNode; note?: string }) {
   return (
     <details className="ec2-fgroup" open={open}>
-      <summary>{title}</summary>
+      <summary>
+        {icon && <span className="ec2-fgroup-icon" aria-hidden="true">{icon}</span>}
+        <span className="ec2-fgroup-title">{title}</span>
+        {note && <span className="ec2-fgroup-note">{note}</span>}
+      </summary>
       <div className="ec2-fgroup-body">{children}</div>
     </details>
   );
 }
+
+/** A small heading inside a field group's grid. */
+export const SubHead = ({ children }: { children: ReactNode }) => <h4 className="ec2-subhead ec2-span-all">{children}</h4>;

@@ -29,6 +29,20 @@ describe('slab workspace', () => {
     expect(uk.disabled).toBe(true);
   });
 
+  test('another National Annex can be entered by hand and starts from the annex in use', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('National Annex'), { target: { value: 'custom' } });
+    act(() => { vi.advanceTimersByTime(200); });
+    const acc = screen.getByLabelText('αcc') as HTMLInputElement;
+    expect(acc.value).toBe('0.85');
+    const before = flexRow();
+    fireEvent.change(acc, { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Name of the annex'), { target: { value: 'My NA' } });
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(flexRow()).not.toBe(before);
+    expect(document.querySelector('[data-group="na-values"]')!.textContent).toContain('My NA');
+  });
+
   test('other members are shown as coming soon', () => {
     render(<App />);
     const beam = screen.getByRole('button', { name: /Beam/ }) as HTMLButtonElement;

@@ -5,10 +5,12 @@ import type { SlOption } from '../../engine/analysis/arrangements';
 import { DIAMETERS } from '../../engine/design/bars';
 import { EXPOSURE_LABELS } from '../../engine/durability/cover';
 import { CONCRETE_CLASSES } from '../../engine/materials/concrete';
-import { listProfiles } from '../../engine/ndp';
-import type { Exposure, ImposedCategory } from '../../engine/ndp/types';
+import { getProfile, listProfiles } from '../../engine/ndp';
+import { customFrom } from '../../engine/ndp/custom';
+import type { Exposure, ImposedCategory, NaId } from '../../engine/ndp/types';
 import { suggestSpanType } from '../../engine/slab/twoWay';
 import type { OneWaySlabInput, PanelEdge, SlabCommonInput, SlabResult, TwoWaySlabInput } from '../../engine/slab/types';
+import { CustomNaInputs } from './CustomNaInputs';
 import { CheckField, FieldGroup, NumberField, RadioGroup, SelectField } from './fields';
 import { activeInput, KIND_LABELS, LABELS, SLAB_KINDS, spanLabel, supportLabel, switchKind, type SlabForm, type SlabKind } from './form';
 
@@ -46,7 +48,10 @@ export function SlabInputs({ form, result, onChange }: Props) {
           wide
           value={input.na}
           options={listProfiles().map((p) => ({ value: p.id, label: p.label, disabled: !p.available }))}
-          onChange={(na) => set({ na })}
+          onChange={(na: NaId) => set(na === 'custom'
+            // the student's own annex starts from the one in use (or from what they entered before)
+            ? { na, customNa: input.customNa ?? customFrom(input.na === 'custom' || input.na === 'uk' ? getProfile('recommended') : getProfile(input.na), '') }
+            : { na })}
         />
         <RadioGroup<SlabKind>
           legend="Slab type"
@@ -56,6 +61,12 @@ export function SlabInputs({ form, result, onChange }: Props) {
           onChange={(k) => onChange(switchKind(form, k))}
         />
       </FieldGroup>
+
+      {input.na === 'custom' && input.customNa && (
+        <FieldGroup title="National Annex values" note="entered by you">
+          <CustomNaInputs value={input.customNa} onChange={(customNa) => set({ customNa })} />
+        </FieldGroup>
+      )}
 
       <FieldGroup title="Geometry">
         <NumberField label={LABELS.h} value={input.h} min={60} max={600} step={5} onChange={(h) => set({ h })} />
@@ -210,7 +221,7 @@ function OneWayGeometry({ kind, input, set }: { kind: SlabKind; input: OneWaySla
       )}
       {kind === 'continuous' && (
         <>
-          {input.na === 'sri-lanka' && (
+          {(input.na === 'sri-lanka' || (input.na === 'custom' && input.customNa?.loadArrangement === 'sri-lanka')) && (
             <>
               <SelectField<SlOption | 'auto'>
                 label="Load arrangement (Sri Lanka NA, 5.1.3)"

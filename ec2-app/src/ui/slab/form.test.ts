@@ -1,3 +1,5 @@
+import { customFrom } from '../../engine/ndp/custom';
+import { SRI_LANKA } from '../../engine/ndp/sriLanka';
 import type { OneWaySlabInput, TwoWaySlabInput } from '../../engine/slab/types';
 import { activeInput, DEFAULT_FORM, normaliseForm, runDesign, switchKind, type SlabForm } from './form';
 
@@ -17,6 +19,23 @@ describe('slab form', () => {
     expect(c.loads.qk).toBe(3);
     expect(c.h).toBe(200);
     expect(c.clearSpans).toEqual([1500]);
+  });
+
+  test('a custom National Annex is carried across slab types and kept by a save', () => {
+    const customNa = { ...customFrom(SRI_LANKA, 'Mine'), gammaC: 1.4 };
+    const f = withSingle({ na: 'custom', customNa });
+    const g = switchKind(f, 'two-way');
+    expect(activeInput(g).customNa).toEqual(customNa);
+    const saved = JSON.parse(JSON.stringify(g));
+    delete saved.byKind['two-way'].customNa.psi.wind;
+    delete saved.byKind['two-way'].customNa.k5;
+    const n = normaliseForm(saved)!;
+    const c = activeInput(n).customNa!;
+    expect(c.gammaC).toBe(1.4);
+    expect(c.alphaCC).toBe(0.85);
+    expect(c.k5).toBe(0.7);
+    expect(c.psi.wind).toEqual({ psi0: 0.6, psi1: 0.2, psi2: 0 });
+    expect(runDesign(n).status).toBe('pass');
   });
 
   test('normaliseForm rejects data that is not slab inputs', () => {
