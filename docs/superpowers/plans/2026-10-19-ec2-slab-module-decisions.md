@@ -140,3 +140,26 @@ Owner's brief: the calc sheet should read like a student's exam answer, step by 
   - smoother steel bars;
   - view presets (3D, plan, elevation);
   - dimension labels drawn into the canvas, so the PDF snapshot keeps them.
+
+### Carried out (2026-10-20)
+
+- **Working:** `render/working.ts` lays every step out as an aligned chain. The `parts`/`compare` fields are on `Step`. `engine/slab/exam.test.ts` checks the rules on eleven slab variants: no two equations on one line, the final max/min taken of numbers, and every chain ending in its value.
+- **New steps:**
+  - effective depth (d = h − c_nom − φ/2, and the inner-layer form);
+  - steel strain (ε_s ≥ ε_yd), which now also fails the design if the steel would not yield. Ruling: an unyielded design fails rather than passing with f_yd. Cost if wrong: none for the presets (x/d limits keep ε_s above ε_yd); it only bites with unusual custom k₁/k₂.
+- **Custom National Annex:** `engine/ndp/custom.ts` holds `customFrom`, `customProfile`, `validateCustom` and `customValuesGroup`. Ruling: k₂ is entered as a number for ε_cu2 = 3.5 ‰, since the tool stops at C50/60. Cost if wrong: none within the tool's range.
+- **Drawings in the PDF:** pdfmake's SVG renderer treats every `<tspan>` boundary as a space. The PDF copy of each drawing (`pdfSvg`) sets text in Roboto and takes that space back with a negative dx, unless the run starts with a space. Drawing symbols are upright.
+- **Bug found in self-review and fixed:** cover steps were added through `groups[1]`, which a custom-annex values group would displace. They now go to the cover group by name, with a test.
+- **Browser check (Playwright, 1440 px and 390 px):**
+  - all four slab types and a custom annex design pass;
+  - figures appear in their groups;
+  - Open all / Close all and the contents rail work;
+  - the 3D view loads with labels, see-through and section cut;
+  - no console errors or warnings;
+  - no sideways scrolling inside the app at 390 px.
+- **PDF check:** sample PDFs built in Node (`scripts/pdf-sample.ts`) and rendered with PyMuPDF:
+  - single span: 19 pages;
+  - custom annex: 20 pages;
+  - two-way: 33 pages;
+  - aligned working, the sketches, subscripts and the National Annex values group all print correctly.
+- **Final review:** a self-review of the diff only (no separate reviewer was run for this round).

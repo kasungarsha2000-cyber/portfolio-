@@ -5,8 +5,8 @@
     "src": "../images/logo/ks-logo-green-black.svg?raw",
     "isDynamicEntry": true
   },
-  "_pdfmake-CDRmnDSq.js": {
-    "file": "assets/pdfmake-CDRmnDSq.js",
+  "_pdfmake-DlNluxPx.js": {
+    "file": "assets/pdfmake-DlNluxPx.js",
     "name": "pdfmake",
     "isDynamicEntry": true,
     "imports": [
@@ -35,7 +35,7 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-DOSVxo8m.js",
+    "file": "assets/main-CdunasdS.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
@@ -47,11 +47,11 @@
       "src/three/slabScene.ts"
     ],
     "css": [
-      "assets/main-C5aN6YYQ.css"
+      "assets/main-DE1VKizr.css"
     ]
   },
   "src/pdf/calcSheet.ts": {
-    "file": "assets/calcSheet-CC3sPT3a.js",
+    "file": "assets/calcSheet-DwzXkGeE.js",
     "name": "calcSheet",
     "src": "src/pdf/calcSheet.ts",
     "isDynamicEntry": true,
@@ -59,12 +59,12 @@
       "src/main.tsx"
     ],
     "dynamicImports": [
-      "_pdfmake-CDRmnDSq.js",
+      "_pdfmake-DlNluxPx.js",
       "node_modules/pdfmake/build/vfs_fonts.js?raw"
     ]
   },
   "src/three/slabScene.ts": {
-    "file": "assets/slabScene-CC26hCcB.js",
+    "file": "assets/slabScene-BaWvEpNz.js",
     "name": "slabScene",
     "src": "src/three/slabScene.ts",
     "isDynamicEntry": true,
