@@ -4,14 +4,15 @@ import type { NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { texNum } from '../report/format';
 import { step } from '../report/step';
 import type { Calc, Ref } from '../report/types';
+import type { Basis } from '../report/units';
 
-const SYSTEM_LABEL: Record<SpanDepthSystem, string> = {
+const systemLabel = (s: SpanDepthSystem, member: string): string => ({
   'simply-supported': 'simply supported span',
-  'end-span': 'end span of a continuous slab',
+  'end-span': `end span of a continuous ${member}`,
   'interior-span': 'interior span',
   'flat-slab': 'flat slab (longer span)',
   cantilever: 'cantilever',
-};
+})[s];
 
 export interface SpanDepthResult {
   K: number;
@@ -29,9 +30,16 @@ export function spanDepthCheck(
   a: {
     system: SpanDepthSystem; leff: number; d: number; fck: number; rhoReq: number; rhoCompReq?: number;
     AsReq: number; AsProv: number; fyk: number; brittlePartitions: boolean;
+    /** beams: the section the ratio ρ is taken over (default 1000 d, a 1 m slab strip) */
+    rhoBasis?: { symbolic: string; substituted: string };
+    /** beams: the flanged-section factor of 7.4.2(2) (0.8 when b_eff/b_w > 3) */
+    flange?: { beff: number; bw: number };
+    basis?: Basis;
   },
   p: NdpProfile,
 ): Calc<SpanDepthResult> {
+  const member = a.basis === 'member' ? 'beam' : 'slab';
+  const fFlange = a.flange ? (a.flange.beff / a.flange.bw > 3 ? 0.8 : 1) : 1;
   const K = p.spanDepth[a.system].K;
   const sf = Math.sqrt(a.fck);
   const rho0 = 1e-3 * sf;
@@ -52,14 +60,14 @@ export function spanDepthCheck(
   const leffM = a.leff / 1000;
   const spanLimit = a.system === 'flat-slab' ? 8.5 : 7;
   const fSpan = leffM > spanLimit && a.brittlePartitions ? spanLimit / leffM : 1;
-  const allowable = basic * f310 * fSpan;
+  const allowable = basic * f310 * fSpan * fFlange;
   const actual = a.leff / a.d;
   const ok = actual <= allowable + 1e-9;
 
   const ref = (expression?: string): Ref => ({ doc: 'EN1992-1-1', clause: '7.4.2(2)', expression });
   const steps = [
     step({
-      id: 'K', title: `Structural system factor — ${SYSTEM_LABEL[a.system]}`,
+      id: 'K', title: `Structural system factor — ${systemLabel(a.system, member)}`,
       refs: [{ doc: 'EN1992-1-1', clause: '7.4.2(2)', table: '7.4N' }],
       result: { symbol: 'K', value: K, unit: '', digits: 1 },
       ndp: ndpBadge(p, 'spanDepth', 'K', String(K)),
@@ -67,8 +75,8 @@ export function spanDepthCheck(
     step({
       id: 'rho', title: 'Reinforcement ratios', refs: [ref('7.16.a')],
       parts: [{ latexSymbolic: '\\rho_0 = 10^{-3}\\sqrt{f_{ck}}', latexSubstituted: `\\rho_0 = 10^{-3} \\times \\sqrt{${a.fck}}`, result: { symbol: '\\rho_0', value: rho0, unit: '', digits: 5 } }],
-      latexSymbolic: '\\rho = \\dfrac{A_{s,req}}{b\\,d}',
-      latexSubstituted: `\\rho = \\dfrac{${texNum(a.AsReq, 1)}}{1000 \\times ${texNum(a.d, 1)}}${a.rhoReq < 1e-4 ? ` = ${texNum(a.rhoReq, 6)} < 0.0001` : ''}`,
+      latexSymbolic: `\\rho = \\dfrac{A_{s,req}}{${a.rhoBasis?.symbolic ?? 'b\\,d'}}`,
+      latexSubstituted: `\\rho = \\dfrac{${texNum(a.AsReq, 1)}}{${a.rhoBasis?.substituted ?? `1000 \\times ${texNum(a.d, 1)}`}}${a.rhoReq < 1e-4 ? ` = ${texNum(a.rhoReq, 6)} < 0.0001` : ''}`,
       result: { symbol: '\\rho', value: rho, unit: '', digits: 5 },
       note: a.rhoReq < 1e-4 ? 'The required ratio is negligible; 0.0001 is used so the expression stays bounded.' : useA ? 'ρ ≤ ρ₀, so Expression (7.16a) applies.' : 'ρ > ρ₀, so Expression (7.16b) applies.',
     }),
@@ -83,7 +91,7 @@ export function spanDepthCheck(
         + ` = ${K} \\times (11 + ${texNum(terms[0], 2)} + ${texNum(terms[1], 2)})`,
       result: { symbol: '(l/d)_{basic}', value: basic, unit: '', digits: 2 },
       note: basic > 2 * tableLight
-        ? `ρ = ${(rho * 100).toFixed(3)} % is far below the ρ = 0.5 % of the "lightly stressed" column of Table 7.4N (l/d = ${tableLight}), and Expression (7.16a) rises steeply as ρ falls, so this limit is large. It follows the standard; for long or thin slabs a calculated check (7.4.3) is more reliable.`
+        ? `ρ = ${(rho * 100).toFixed(3)} % is far below the ρ = 0.5 % of the "lightly stressed" column of Table 7.4N (l/d = ${tableLight}), and Expression (7.16a) rises steeply as ρ falls, so this limit is large. It follows the standard; for long or slender ${member}s a calculated check (7.4.3) is more reliable.`
         : undefined,
     }),
     step({
@@ -110,22 +118,36 @@ export function spanDepthCheck(
         : {}),
       result: { symbol: 'f_{span}', value: fSpan, unit: '', digits: 3 },
       note: fSpan < 1
-        ? `l_eff = ${texNum(leffM, 2)} m > ${spanLimit} m and the slab carries brittle partitions (l_eff in m).`
+        ? `l_eff = ${texNum(leffM, 2)} m > ${spanLimit} m and the ${member} carries brittle partitions (l_eff in m).`
         : a.brittlePartitions ? `l_eff ≤ ${spanLimit} m, so no reduction.` : 'No brittle partitions, so no reduction.',
     }),
+    ...(a.flange
+      ? [step({
+          id: 'f-flange', title: 'Flanged section factor', refs: [ref()],
+          parts: [{ latexSubstituted: `b_{eff}/b_w = ${texNum(a.flange.beff, 0)}/${texNum(a.flange.bw, 0)}`, result: { symbol: 'b_{eff}/b_w', value: a.flange.beff / a.flange.bw, unit: '', digits: 2 } }],
+          result: { symbol: 'f_{fl}', value: fFlange, unit: '', digits: 1 },
+          note: fFlange < 1 ? 'The flange is more than 3 times as wide as the web, so the l/d limit is multiplied by 0.8.' : 'The flange is not more than 3 times as wide as the web, so no reduction.',
+        })]
+      : []),
     step({
       id: 'ld-check', title: 'Span/effective depth check', refs: [ref()],
       parts: [
         { latexSubstituted: `l_{eff}/d = \\dfrac{${texNum(a.leff, 0)}}{${texNum(a.d, 1)}}`, result: { symbol: 'l_{eff}/d', value: actual, unit: '', digits: 2 } },
-        {
-          latexSymbolic: '(l/d)_{lim} = (l/d)_{basic} \\times 310/\\sigma_s \\times f_{span}',
-          latexSubstituted: `(l/d)_{lim} = ${texNum(basic, 2)} \\times ${texNum(f310, 3)} \\times ${texNum(fSpan, 3)}`,
-          result: { symbol: '(l/d)_{lim}', value: allowable, unit: '', digits: 2 },
-        },
+        a.flange
+          ? {
+              latexSymbolic: '(l/d)_{lim} = (l/d)_{basic} \\times 310/\\sigma_s \\times f_{span} \\times f_{fl}',
+              latexSubstituted: `(l/d)_{lim} = ${texNum(basic, 2)} \\times ${texNum(f310, 3)} \\times ${texNum(fSpan, 3)} \\times ${texNum(fFlange, 1)}`,
+              result: { symbol: '(l/d)_{lim}', value: allowable, unit: '', digits: 2 },
+            }
+          : {
+              latexSymbolic: '(l/d)_{lim} = (l/d)_{basic} \\times 310/\\sigma_s \\times f_{span}',
+              latexSubstituted: `(l/d)_{lim} = ${texNum(basic, 2)} \\times ${texNum(f310, 3)} \\times ${texNum(fSpan, 3)}`,
+              result: { symbol: '(l/d)_{lim}', value: allowable, unit: '', digits: 2 },
+            },
       ],
       compare: { latexSymbolic: 'l_{eff}/d \\le (l/d)_{lim}', latexSubstituted: `${texNum(actual, 2)} ${ok ? '\\le' : '>'} ${texNum(allowable, 2)}` },
       status: ok ? 'pass' : 'fail',
-      note: ok ? undefined : 'Increase the slab thickness or provide more tension steel, or check the deflection by calculation (7.4.3).',
+      note: ok ? undefined : `Increase the ${member === 'beam' ? 'beam depth' : 'slab thickness'} or provide more tension steel, or check the deflection by calculation (7.4.3).`,
     }),
   ];
   return { value: { K, rho0, basic, expression: useA ? '7.16a' : '7.16b', f310, fSpan, allowable, actual, ok }, steps };
