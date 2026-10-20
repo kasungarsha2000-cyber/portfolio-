@@ -58,6 +58,19 @@ export interface NdpProfile {
   asProvRatioCap: number | null;
   smax: { mainGeneral: SpacingRule; secondaryGeneral: SpacingRule; mainPeak: SpacingRule; secondaryPeak: SpacingRule };
   clearSpacing: { k1: number; k2: number };
+  // beams
+  /** strength reduction factor for concrete cracked in shear (6.6N) */
+  nu: (fck: number) => number;
+  /** [min, max] of cot θ (6.7N) */
+  cotThetaRange: [number, number];
+  /** minimum shear reinforcement ratio (9.5N) */
+  rhoWMin: (fck: number, fyk: number) => number;
+  /** support moment in monolithic construction, as a share of the span moment (9.2.1.2(1)) */
+  beta1: number;
+  /** bottom steel taken to an end support, as a share of the span steel (9.2.1.4(1)) */
+  beta2: number;
+  /** transverse spacing of link legs: 9.8N, or the Sri Lanka NA rule (≤ 400 mm, ≤ d, no bar > 150 mm from a leg) */
+  linkLegRule: 'ec2' | 'sri-lanka';
   /** One reference per NDP field, used by the NDP badges in the calc sheet. */
   sources: Record<string, NdpSource>;
 }
@@ -94,4 +107,7 @@ export interface CustomNa {
   asProvRatioCap: number | null;
   smax: { mainGeneral: SpacingRule; secondaryGeneral: SpacingRule; mainPeak: SpacingRule; secondaryPeak: SpacingRule };
   clearSpacing: { k1: number; k2: number };
+  /** beams: support moment share β1 (9.2.1.2(1)) and end-support bottom steel share β2 (9.2.1.4(1)) */
+  beta1: number;
+  beta2: number;
 }

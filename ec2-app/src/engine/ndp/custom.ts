@@ -26,6 +26,8 @@ export function customFrom(p: NdpProfile, name: string): CustomNa {
     asProvRatioCap: p.asProvRatioCap,
     smax: { mainGeneral: [...p.smax.mainGeneral], secondaryGeneral: [...p.smax.secondaryGeneral], mainPeak: [...p.smax.mainPeak], secondaryPeak: [...p.smax.secondaryPeak] },
     clearSpacing: { ...p.clearSpacing },
+    beta1: p.beta1,
+    beta2: p.beta2,
   };
 }
 
@@ -53,6 +55,8 @@ export function customProfile(c: CustomNa): NdpProfile {
     asProvRatioCap: c.asProvRatioCap,
     smax: c.smax,
     clearSpacing: c.clearSpacing,
+    beta1: c.beta1,
+    beta2: c.beta2,
     sources: Object.fromEntries(Object.entries(RECOMMENDED.sources).map(([k, v]) => [k, { ...v, verified: false }])),
   };
 }
@@ -101,12 +105,14 @@ export function validateCustom(c: CustomNa | undefined): asserts c is CustomNa {
   }
   range('k₁ (clear spacing)', c.clearSpacing?.k1, 0.5, 2);
   range('k₂ (clear spacing)', c.clearSpacing?.k2, 0, 20);
+  range('β₁', c.beta1, 0, 0.5);
+  range('β₂', c.beta2, 0, 0.5);
 }
 
 const rows = (pairs: [string, number | string][]): Working[] => pairs.map(([sym, v]) => ({ latexSymbolic: `${sym} = ${v}` }));
 
 /** The calc-sheet group that lists the values entered, so the sheet records which annex it follows. */
-export function customValuesGroup(c: CustomNa, psiGroup: PsiGroup): StepGroup {
+export function customValuesGroup(c: CustomNa, psiGroup: PsiGroup, beam = false): StepGroup {
   const ec2 = (clause: string) => ({ doc: 'EN1992-1-1' as const, clause });
   const info = (id: string, title: string, refs: Step['refs'], parts: Working[], note?: string) => step({ id, title, refs, parts, status: 'info', note });
   const psi = c.psi[psiGroup];
@@ -138,6 +144,10 @@ export function customValuesGroup(c: CustomNa, psiGroup: PsiGroup): StepGroup {
           ...rows([['k_1', c.clearSpacing.k1], ['k_2', `${c.clearSpacing.k2}\\ \\text{mm}`]]),
         ],
         `In areas of maximum moment: main bars min(${c.smax.mainPeak[0]}h; ${c.smax.mainPeak[1]} mm), secondary bars min(${c.smax.secondaryPeak[0]}h; ${c.smax.secondaryPeak[1]} mm). k₁ and k₂ set the minimum clear spacing (8.2(2)).`),
+      ...(beam
+        ? [info('na-beams', 'Beam detailing', [ec2('9.2.1.2(1)'), ec2('9.2.1.4(1)')], rows([['\\beta_1', c.beta1], ['\\beta_2', c.beta2]]),
+            'β₁: share of the span moment taken at supports cast with the beam; β₂: share of the span bottom steel taken to an end support.')]
+        : []),
     ],
   };
 }

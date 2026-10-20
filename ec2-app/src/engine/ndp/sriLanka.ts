@@ -25,6 +25,9 @@ export const SRI_LANKA: NdpProfile = {
   wmax: () => 0.3,
   asProvRatioCap: 1.5,
   smax: { mainGeneral: [3, 300], secondaryGeneral: [3.5, 300], mainPeak: [2, 250], secondaryPeak: [3, 350] },
+  beta1: 0.3,
+  beta2: 0.3,
+  linkLegRule: 'sri-lanka',
   sources: {
     ...RECOMMENDED.sources,
     gammaC: na('2.4.2.4(1)'),
@@ -46,5 +49,13 @@ export const SRI_LANKA: NdpProfile = {
     asProvRatioCap: na('7.4.2(2)', 'NA.3'),
     smax: na('9.3.1.1(3)'),
     clearSpacing: na('8.2(2)'),
+    nu: na('6.2.2(6)'),
+    cotThetaRange: na('6.2.3(2)'),
+    rhoWMin: na('9.2.2(5)'),
+    slMax: na('9.2.2(6)'),
+    // the NA table lists β1 under 9.2.1.3(1)
+    beta1: na('9.2.1.3(1)'),
+    beta2: na('9.2.1.4(1)'),
+    linkLegRule: na('9.2.2(8)'),
   },
 };
