@@ -161,7 +161,7 @@ describe('beam report', () => {
   test('the cover names the beam and its section', () => {
     expect(bjson).toContain('Continuous T-beam');
     expect(bjson).toContain('300 × 550 mm');
-    expect(JSON.stringify((bdef.header as Fn)(2, 3))).toContain('continuous T-beam');
+    expect(JSON.stringify((bdef.header as Fn)(2, 3))).toContain('Continuous T-beam, 300 × 550 mm');
     expect(bjson).not.toContain('h_f =');
   });
 
@@ -191,5 +191,40 @@ describe('beam report', () => {
 
   test('file name says Beam', () => {
     expect(pdfFileName({ project: 'Library annex', date: '2026-10-20' }, 'beam')).toBe('EC2-Beam-library-annex-2026-10-20.pdf');
+  });
+});
+
+describe('professional report format', () => {
+  const header = (p: number, n: number) => JSON.stringify((def.header as Fn)(p, n));
+
+  test('every sheet after the cover carries a title block: project, member, prepared by, date, checked by, sheet n of N', () => {
+    const h = header(4, 31);
+    for (const s of ['Project', 'Library annex', 'Member', 'One-way slab, single span', 'Prepared by', 'A. Student', 'Date', '2026-10-19', 'Checked by', 'Sheet', '4 of 31']) expect(h).toContain(s);
+  });
+
+  test('section headings are banded and still feed the contents', () => {
+    const tables: Record<string, unknown>[] = [];
+    const walk = (n: unknown) => {
+      if (Array.isArray(n)) n.forEach(walk);
+      else if (n && typeof n === 'object') {
+        const o = n as Record<string, unknown>;
+        if (o.headlineLevel === 1) tables.push(o);
+        Object.values(o).forEach(walk);
+      }
+    };
+    walk(def.content);
+    const h1 = tables.find((t) => JSON.stringify(t).includes('"text":"3 Calculation"'))!;
+    expect(h1.table).toBeDefined();
+    expect(JSON.stringify(h1)).toContain('"tocItem":true');
+    expect(JSON.stringify(h1)).toContain('"fillColor"');
+  });
+
+  test('PASS and FAIL are tags with a coloured background', () => {
+    expect(json).toMatch(/"text":" PASS ","bold":true,"color":"#15803d","background":"#dcfce7"/);
+  });
+
+  test('the cover has a document control table', () => {
+    expect(json).toContain('Document control');
+    expect(json).toContain('First issue');
   });
 });

@@ -7,18 +7,35 @@ import type { MemberResult } from '../engine/member';
 import type { SlabResult } from '../engine/slab/types';
 import { barLabel, isInnerLayer } from '../render/svg/section';
 
-export const PAL = { ink: '#111111', grey: '#6b7280', green: '#15803d', greenBg: '#f0fdf4', red: '#dc2626', redBg: '#fef2f2', rule: '#e5e7eb' };
+export const PAL = { ink: '#111111', grey: '#6b7280', green: '#15803d', greenBg: '#f0fdf4', red: '#dc2626', redBg: '#fef2f2', rule: '#e5e7eb', band: '#ecfdf3', bandInk: '#14532d', head: '#f3f4f6' };
 
 /** Page width inside the margins (A4 595 pt less 2 × 42 pt). */
 export const PAGE_W = 511;
 
-/** A section heading that appears in the contents and is never left alone at the foot of a page. */
+/**
+ * A section heading that appears in the contents and is never left alone at the foot of a page: a main section on a
+ * tinted band with a green edge, a sub-section with a green edge only. The band is a one-cell table, so the keep-with-next
+ * test (headlineLevel) is on the table and the contents entry (tocItem) on its text.
+ */
 export const heading = (text: string, level: 1 | 2, opts: { pageBreak?: boolean } = {}): Content => ({
-  text,
-  style: level === 1 ? 'h1' : 'h2',
-  tocItem: true,
-  tocStyle: level === 1 ? { bold: true } : { color: '#374151' },
-  tocMargin: level === 1 ? [0, 8, 0, 0] : [16, 2, 0, 0],
+  table: {
+    widths: ['*'],
+    body: [[{
+      text,
+      style: level === 1 ? 'h1' : 'h2',
+      tocItem: true,
+      tocStyle: level === 1 ? { bold: true } : { color: '#374151' },
+      tocMargin: level === 1 ? [0, 8, 0, 0] : [16, 2, 0, 0],
+      ...(level === 1 ? { fillColor: PAL.band, color: PAL.bandInk, margin: [12, 8, 10, 8] } : { margin: [9, 1, 4, 1] }),
+    }]],
+  },
+  layout: {
+    hLineWidth: () => 0,
+    vLineWidth: (i: number) => (i === 0 ? (level === 1 ? 4 : 2.5) : 0),
+    vLineColor: () => PAL.green,
+    paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0,
+  },
+  margin: level === 1 ? [0, 0, 0, 14] : [0, 12, 0, 8],
   headlineLevel: 1,
   ...(opts.pageBreak ? { pageBreak: 'before' } : {}),
 }) as Content;
@@ -37,10 +54,10 @@ export const beamBarMarks = (s: BeamResult['sections'][number]): string =>
   `${s.bars.n}H${s.bars.dia} ${s.face === 'bottom' ? 'B' : 'T'}${s.bars.layers === 2 ? ' (2 layers)' : ''}${s.comp.used ? ` + ${s.comp.n}H${s.comp.dia} ${s.face === 'bottom' ? 'T' : 'B'} (compression)` : ''}`;
 
 /** The size of a member as plain text: h for a slab, web width × depth (and the flange) for a beam. */
-export const memberSize = (r: MemberResult): string => {
+export const memberSize = (r: MemberResult, short = false): string => {
   if (r.kind !== 'beam') return `h = ${r.layout.h} mm`;
   const s = r.input.section;
-  return `${s.bw} × ${s.h} mm${s.shape !== 'rect' ? `, flange ${s.hf} mm thick` : ''}`;
+  return `${s.bw} × ${s.h} mm${s.shape !== 'rect' && !short ? `, flange ${s.hf} mm thick` : ''}`;
 };
 
 export function kindLabel(r: MemberResult): string {
@@ -57,17 +74,19 @@ export function kindLabel(r: MemberResult): string {
 export function coverPage(r: MemberResult, meta: { project?: string; student?: string; date: string }, logoSvg: string, profile: NdpProfile): Content[] {
   const pass = r.status === 'pass';
   const governing = r.checks.reduce<SlabResult['checks'][number] | null>((g, c) => (!g || c.utilisation > g.utilisation ? c : g), null);
-  const bars = (r.kind === 'beam'
+  const lines = r.kind === 'beam'
     ? r.sections.map((s) => `${s.name}: ${beamBarMarks(s)}`)
-    : r.sections.map((s) => `${s.name}: ${barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1)}`)).join('\n') || '—';
+    : r.sections.map((s) => `${s.name}: ${barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1)}`);
+  // the cover stays one page: a long schedule is listed in full in section 2.1
+  const bars = (lines.length > 6 ? [...lines.slice(0, 5), `and ${lines.length - 5} more sections (see 2.1)`] : lines).join('\n') || '—';
   const row = (k: string, v: string): Content[] => [{ text: k, color: PAL.grey, fontSize: 10 }, { text: v, fontSize: 10.5 }];
   return [
     { canvas: [{ type: 'rect', x: -42, y: -60, w: 595, h: 8, color: '#22c55e' }] } as Content,
-    { svg: logoSvg, height: 40, width: logoWidth(logoSvg, 40), margin: [0, 24, 0, 0] } as Content,
-    { text: 'EC2 RC Design Studio', color: PAL.green, bold: true, fontSize: 12, margin: [0, 64, 0, 4] },
+    { svg: logoSvg, height: 40, width: logoWidth(logoSvg, 40), margin: [0, 6, 0, 0] } as Content,
+    { text: 'EC2 RC Design Studio', color: PAL.green, bold: true, fontSize: 12, margin: [0, 30, 0, 4] },
     { text: 'Calculation report', fontSize: 32, bold: true, lineHeight: 1.1 },
     { text: kindLabel(r), fontSize: 17, color: '#374151', margin: [0, 6, 0, 0] },
-    { text: `Reinforced concrete design to EN 1992-1-1:2004, ${r.profileLabel}`, fontSize: 11, color: PAL.grey, margin: [0, 4, 0, 26] },
+    { text: `Reinforced concrete design to EN 1992-1-1:2004, ${r.profileLabel}`, fontSize: 11, color: PAL.grey, margin: [0, 4, 0, 20] },
     {
       table: {
         widths: ['*'],
@@ -82,7 +101,7 @@ export function coverPage(r: MemberResult, meta: { project?: string; student?: s
         }]],
       },
       layout: { hLineWidth: () => 0, vLineWidth: (i: number) => (i === 0 ? 4 : 0), vLineColor: () => (pass ? '#22c55e' : PAL.red) },
-      margin: [0, 0, 0, 26],
+      margin: [0, 0, 0, 20],
     } as Content,
     {
       table: {
@@ -97,7 +116,21 @@ export function coverPage(r: MemberResult, meta: { project?: string; student?: s
           row('Reinforcement', bars),
         ],
       },
-      layout: { hLineWidth: (i: number, node: { table: { body: unknown[] } }) => (i === 0 || i === node.table.body.length ? 0 : 0.6), vLineWidth: () => 0, hLineColor: () => PAL.rule, paddingTop: () => 6, paddingBottom: () => 6 },
+      layout: { hLineWidth: (i: number, node: { table: { body: unknown[] } }) => (i === 0 || i === node.table.body.length ? 0 : 0.6), vLineWidth: () => 0, hLineColor: () => PAL.rule, paddingTop: () => 4, paddingBottom: () => 4 },
+      lineHeight: 1.3,
+    } as Content,
+    { text: 'Document control', bold: true, fontSize: 10, color: '#374151', margin: [0, 14, 0, 5] },
+    {
+      table: {
+        headerRows: 1,
+        widths: [34, 66, '*', 100, 100],
+        body: [
+          ['Rev.', 'Date', 'Description', 'Prepared by', 'Checked by'].map((t) => ({ text: t, bold: true, fontSize: 8, color: PAL.grey, fillColor: PAL.head })),
+          ['A', meta.date, 'First issue', meta.student || '—', ' '].map((t) => ({ text: t, fontSize: 9 })),
+        ],
+      },
+      layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#d1d5db', vLineColor: () => '#d1d5db', paddingTop: () => 3, paddingBottom: () => 3 },
+      lineHeight: 1.2,
     } as Content,
   ];
 }
@@ -116,6 +149,7 @@ export function disclaimerPage(disclaimer: string, member: 'slab' | 'beam' = 'sl
   const li = (t: string) => ({ text: t, margin: [0, 0, 0, 4] });
   return [
     heading('Disclaimer', 1, { pageBreak: true }),
+    { lineHeight: 1.35, stack: [
     para(disclaimer, { bold: true, fontSize: 11 }),
     para('This report was produced by EC2 RC Design Studio, a tool for learning reinforced concrete design to Eurocode 2. It sets out every step so that a student can follow, question and check the design. It does not replace the judgement of a qualified engineer.'),
     para('The results have not been reviewed by an engineer. Before any part of this design is used for a real structure, a qualified engineer must check the inputs, the assumptions and every result, and take responsibility for the design.'),
@@ -138,6 +172,7 @@ export function disclaimerPage(disclaimer: string, member: 'slab' | 'beam' = 'sl
     { text: 'How the numbers are produced', style: 'h3' },
     para('Every value comes from the formulas shown in the calculation, evaluated in the browser. No artificial intelligence is used to produce or check any result.'),
     para('The tool and this report are provided as they are, without warranty of any kind. The author accepts no liability for any use made of them.', { color: PAL.grey }),
+    ] } as Content,
   ];
 }
 
@@ -151,6 +186,8 @@ export function aboutPage(r: MemberResult): Content[] {
     : 'The slab is analysed as a 1 m wide strip by the stiffness method (linear elastic, uniform stiffness), under every load arrangement the National Annex requires; the design moments and shears are the envelopes of all cases.';
   return [
     heading('About this tool', 1, { pageBreak: true }),
+    // the text pages use a slightly closer line spacing so each stays on one page
+    { lineHeight: 1.35, stack: [
     para('EC2 RC Design Studio designs reinforced concrete members to Eurocode 2 and writes the calculation out in full, the way it would be set out in an examination answer or a design office calculation. It was built by Kasun Samarasinghe, structural engineer, as a free learning resource.'),
     { text: 'How to read the calculation', style: 'h3' },
     {
@@ -181,6 +218,7 @@ export function aboutPage(r: MemberResult): Content[] {
       : 'Sections are designed with the rectangular stress block of EN 1992-1-1 3.1.7 and checked for the ductility limit on x/d and for yielding of the steel. Cover follows section 4, minimum and maximum steel and spacing section 9, shear 6.2.2, cracking 7.3 and deflection 7.4.2.'),
     { text: 'Editions used', style: 'h3' },
     { ul: r.docs.map((d) => li(DOCS[d].full)), margin: [0, 0, 0, 8] } as Content,
+    ] } as Content,
   ];
 }
 

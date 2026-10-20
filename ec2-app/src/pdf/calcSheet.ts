@@ -15,7 +15,7 @@ import { groupFigures, placeFigures, type GroupFigure } from '../render/figures'
 import { richParts } from '../render/richText';
 import { workingTex } from '../render/working';
 import { utilisationSvg } from '../render/svg/utilisation';
-import { aboutPage, beamBarMarks, contentsPages, coverFooter, coverPage, disclaimerPage, heading, kindLabel, PAGE_W } from './frontMatter';
+import { aboutPage, beamBarMarks, contentsPages, coverFooter, coverPage, disclaimerPage, heading, kindLabel, memberSize, PAGE_W } from './frontMatter';
 
 export const DISCLAIMER = 'Educational tool for learning Eurocode 2 design. Results must be checked by a qualified engineer before use in any real project.';
 
@@ -29,12 +29,16 @@ const INK = '#111111';
 const GREY = '#6b7280';
 const GREEN_INK = '#15803d';
 const RULE = '#e5e7eb';
-const STATUS: Record<Status, { text: string; color: string }> = {
-  pass: { text: 'PASS', color: GREEN_INK },
-  fail: { text: 'FAIL', color: '#dc2626' },
-  warn: { text: 'CHECK', color: '#b45309' },
-  info: { text: '', color: GREY },
+const HEAD_FILL = '#f3f4f6';
+const STATUS: Record<Status, { text: string; color: string; bg: string }> = {
+  pass: { text: 'PASS', color: GREEN_INK, bg: '#dcfce7' },
+  fail: { text: 'FAIL', color: '#b91c1c', bg: '#fee2e2' },
+  warn: { text: 'CHECK', color: '#b45309', bg: '#fef3c7' },
+  info: { text: '', color: GREY, bg: '#ffffff' },
 };
+
+/** PASS / FAIL / CHECK as a small tag: bold text on a tinted background. */
+const tag = (s: Status, extra: Record<string, unknown> = {}): Content => ({ text: ` ${STATUS[s].text} `, bold: true, color: STATUS[s].color, background: STATUS[s].bg, fontSize: 8, ...extra }) as Content;
 
 /** Engineering shorthand (A_s,req, σ_s) as pdfmake text runs with proper subscripts. */
 const rich = (text: string): Content[] => richParts(text).map((p) => (p.sub ? { text: p.text, sub: true } : p.italic ? { text: p.text, italics: true } : { text: p.text })) as Content[];
@@ -214,7 +218,8 @@ function inputSections(r: MemberResult): { title: string; rows: Rows }[] {
 }
 
 const keyValueTable = (rows: Rows, keyWidth = 190): ContentTable => ({
-  table: { widths: [keyWidth, '*'], body: rows.map(([k, v]) => [{ text: rich(k), color: GREY }, { text: rich(v) }]) },
+  // light banding on alternate rows, as in a printed schedule
+  table: { widths: [keyWidth, '*'], body: rows.map(([k, v], i) => [{ text: rich(k), color: GREY, fillColor: i % 2 ? '#ffffff' : '#f9fafb' }, { text: rich(v), fillColor: i % 2 ? '#ffffff' : '#f9fafb' }]) },
   layout: { hLineWidth: (i: number, node: ContentTable) => (i === 0 || i === node.table.body.length ? 0 : 0.5), vLineWidth: () => 0, hLineColor: () => RULE, paddingTop: () => 3, paddingBottom: () => 3 },
   fontSize: 9.5,
   margin: [0, 0, 0, 4],
@@ -235,7 +240,7 @@ function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
   const status = s.status ? STATUS[s.status] : null;
   const out: Content[] = [];
   if (s.result) out.push(quantityCell(tex, s.result, COL.out - 8, true));
-  if (status?.text) out.push({ text: status.text, bold: true, color: status.color, fontSize: 8, alignment: 'right', margin: [0, 3, 0, 0] });
+  if (s.status && status?.text) out.push(tag(s.status, { alignment: 'right', margin: [0, 3, 0, 0] }));
   return [
     { stack: s.refs.map((ref) => ({ text: refText(ref) })), fontSize: 7.5, color: GREEN_INK, lineHeight: 1.25 },
     { stack: calc },
@@ -245,7 +250,7 @@ function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
 
 /** One calculation section: its numbered heading (in the contents), then the Ref. | Calculation | Output table. */
 function groupBlock(g: StepGroup, number: string, tex: PdfAssets['tex'], figs: Figures, figures: GroupFigure[] = []): Content[] {
-  const head = ['Ref.', 'Calculation', 'Output'].map((t, k) => ({ text: t, bold: true, fontSize: 8, color: GREY, alignment: k === 2 ? 'right' : 'left' }));
+  const head = ['Ref.', 'Calculation', 'Output'].map((t, k) => ({ text: t, bold: true, fontSize: 8, color: '#374151', fillColor: HEAD_FILL, alignment: k === 2 ? 'right' : 'left' }));
   return [
     heading(`${number} ${richPlain(g.title)}`, 2),
     {
@@ -292,14 +297,34 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
 
   // 2 results summary
   content.push(heading('2 Results summary', 1, { pageBreak: true }));
-  content.push({ text: r.status === 'pass' ? 'All checks pass.' : `The design does not pass every check. ${r.message ?? ''}`, bold: true, color: r.status === 'pass' ? GREEN_INK : '#dc2626', margin: [0, 0, 0, 8] });
+  {
+    // the answer first, in a box: whether the design passes and the check that governs
+    const pass = r.status === 'pass';
+    const gov = r.checks.reduce<(typeof r.checks)[number] | null>((g, c) => (!g || c.utilisation > g.utilisation ? c : g), null);
+    content.push({
+      table: {
+        widths: ['*'],
+        body: [[{
+          stack: [
+            { text: pass ? 'All checks pass.' : 'The design does not pass every check.', bold: true, fontSize: 11.5, color: pass ? GREEN_INK : '#b91c1c' },
+            ...(gov ? [{ text: rich(`Highest utilisation ${(gov.utilisation * 100).toFixed(1)} %: ${gov.title.replace(/\s*\([^)]*\)\s*$/, '')}.`), fontSize: 9.5, color: '#374151' }] : []),
+            ...(r.message && !pass ? [{ text: rich(r.message), fontSize: 9.5, color: '#b91c1c' }] : []),
+          ],
+          fillColor: pass ? '#f0fdf4' : '#fef2f2',
+          margin: [10, 7, 10, 7],
+        }]],
+      },
+      layout: { hLineWidth: () => 0, vLineWidth: (i: number) => (i === 0 ? 4 : 0), vLineColor: () => (pass ? '#22c55e' : '#dc2626') },
+      margin: [0, 0, 0, 10],
+    } as Content);
+  }
   if (r.sections.length) {
     content.push(heading('2.1 Reinforcement', 2));
     content.push({
       table: {
         widths: ['*', 110, 50, 70, 70], headerRows: 1,
         body: [
-          ['Where', 'Bars', 'd (mm)', 'A_s,req', 'A_s,prov'].map((t, k) => ({ text: rich(t), bold: true, fontSize: 8.5, color: GREY, alignment: k >= 2 ? 'right' : 'left' })),
+          ['Where', 'Bars', 'd (mm)', 'A_s,req', 'A_s,prov'].map((t, k) => ({ text: rich(t), bold: true, fontSize: 8.5, color: '#374151', fillColor: HEAD_FILL, alignment: k >= 2 ? 'right' : 'left' })),
           ...(r.kind === 'beam' ? r.sections.map((s) => ({ s, bars: beamBarMarks(s) })) : r.sections.map((s) => ({ s, bars: barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1) }))).map(({ s, bars }) => [
             { text: s.name },
             { text: bars, bold: true },
@@ -326,13 +351,13 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
       table: {
         widths: ['*', 105, 105, 46, 34], headerRows: 1,
         body: [
-          ['Check', 'Demand', 'Capacity', 'Use', ''].map((t) => ({ text: t, bold: true, fontSize: 8.5, color: GREY })),
+          ['Check', 'Demand', 'Capacity', 'Use', ''].map((t) => ({ text: t, bold: true, fontSize: 8.5, color: '#374151', fillColor: HEAD_FILL })),
           ...r.checks.map((k) => [
             { text: rich(k.title) },
             quantityCell(tex, k.demand, 100),
             quantityCell(tex, k.capacity, 100),
             { text: Number.isFinite(k.utilisation) ? `${(k.utilisation * 100).toFixed(1)} %` : '—', alignment: 'right' },
-            { text: STATUS[k.status].text, bold: true, color: STATUS[k.status].color, fontSize: 8 },
+            tag(k.status),
           ]),
         ],
       },
@@ -344,7 +369,7 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
 
   // 3 calculation
   content.push(heading('3 Calculation', 1, { pageBreak: true }));
-  content.push({ text: 'Each section opens with the sketches its steps use, then sets out every step: the clause in the Ref. column, the formula, the numbers and the value in the Calculation column, and the value carried forward in the Output column.', color: '#374151', margin: [0, 0, 0, 6] });
+  content.push({ text: 'Each section sets out every step: the clause in the Ref. column, the formula, the numbers and the value in the Calculation column, and the value carried forward in the Output column. Sketches follow the steps they illustrate; the reinforcement drawings close the detailing.', color: '#374151', margin: [0, 0, 0, 6] });
   const groupFigs = groupFigures(r);
   r.groups.forEach((g, i) => content.push(...groupBlock(g, `3.${i + 1}`, tex, figs, groupFigs[g.id])));
 
@@ -359,22 +384,40 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
   const title = 'EC2 RC Design Studio';
   return {
     pageSize: 'A4',
-    pageMargins: [42, 72, 42, 70],
+    pageMargins: [42, 92, 42, 64],
     info: { title: `${title}: calculation report${meta.project ? `, ${meta.project}` : ''}`, author: meta.student, creator: 'EC2 RC Design Studio, kasunsamarasinghe.com' },
-    header: (page: number) => (page === 1 ? null : {
-      margin: [42, 24, 42, 0],
-      stack: [
-        {
-          columns: [
-            { svg: assets.logoSvg, height: 20, width: logoWidth(assets.logoSvg, 20) },
-            { text: [{ text: `${title} `, bold: true }, { text: `calculation report, ${kindLabel(r).replace(/^./, (ch) => ch.toLowerCase())}`, color: GREY }], fontSize: 9, margin: [10, 5, 0, 0], width: '*' },
-            { text: meta.project ?? '', fontSize: 8.5, color: GREY, alignment: 'right', margin: [0, 6, 0, 0], width: 'auto' },
+    // a design-office title block on every sheet: who, what, when, who checks, and the sheet number
+    header: (page: number, pages: number) => {
+      if (page === 1) return null;
+      const field = (label: string, value: string, extra: Record<string, unknown> = {}): Content => ({
+        stack: [{ text: label, fontSize: 6.5, color: GREY }, { text: value || ' ', fontSize: 8.5, bold: true }],
+        lineHeight: 1.15,
+        ...extra,
+      }) as Content;
+      return {
+        margin: [42, 20, 42, 0],
+        table: {
+          widths: [74, '*', 112, 62, 50],
+          body: [
+            [
+              { stack: [{ svg: assets.logoSvg, height: 18, width: logoWidth(assets.logoSvg, 18) }, { text: title, fontSize: 6.5, color: GREY, margin: [0, 3, 0, 0] }], rowSpan: 2, margin: [0, 3, 0, 0] },
+              field('Project', meta.project ?? '—'),
+              field('Prepared by', meta.student ?? '—'),
+              field('Date', meta.date),
+              { stack: [{ text: 'Sheet', fontSize: 6.5, color: GREY }, { text: `${page} of ${pages}`, fontSize: 9, bold: true }], rowSpan: 2, alignment: 'center', margin: [0, 6, 0, 0], lineHeight: 1.2 },
+            ],
+            [
+              {},
+              field('Member', `${kindLabel(r)}, ${memberSize(r, true)}`),
+              field('Checked by', ' '),
+              field('Rev.', 'A'),
+              {},
+            ],
           ],
-          lineHeight: 1.2,
         },
-        { canvas: [{ type: 'line', x1: 0, y1: 8, x2: PAGE_W, y2: 8, lineWidth: 0.6, lineColor: RULE }] },
-      ],
-    }) as Content,
+        layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#9ca3af', vLineColor: () => '#9ca3af', paddingLeft: () => 5, paddingRight: () => 5, paddingTop: () => 2, paddingBottom: () => 2 },
+      } as Content;
+    },
     footer: (page: number, pages: number) => (page === 1 ? coverFooter() : {
       // its own line height and room: the body's 1.5 spacing would push the footer text against the page edge
       margin: [42, 16, 42, 0],
@@ -382,7 +425,7 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
         { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE_W, y2: 0, lineWidth: 0.6, lineColor: RULE }] },
         {
           columns: [
-            { text: 'For learning. A qualified engineer must check this design before any real use.', fontSize: 8.5, color: '#4b5563', width: '*' },
+            { text: `${title} calculation report. For learning: a qualified engineer must check this design before any real use.`, fontSize: 7.5, color: '#4b5563', width: '*' },
             { text: `Page ${page} of ${pages}`, fontSize: 9, bold: true, alignment: 'right', width: 80 },
           ],
           lineHeight: 1.2,
@@ -394,8 +437,8 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
     pageBreakBefore: (node: { headlineLevel?: number }, following: unknown[]) => node.headlineLevel === 1 && following.length === 0,
     styles: {
       title: { fontSize: 18, bold: true },
-      h1: { fontSize: 18, bold: true, margin: [0, 0, 0, 10], lineHeight: 1.2 },
-      h2: { fontSize: 12.5, bold: true, margin: [0, 12, 0, 6], lineHeight: 1.2 },
+      h1: { fontSize: 16, bold: true, margin: [0, 0, 0, 10], lineHeight: 1.2 },
+      h2: { fontSize: 11.5, bold: true, color: '#1f2937', margin: [0, 0, 0, 0], lineHeight: 1.2 },
       h3: { fontSize: 11, bold: true, color: GREEN_INK, margin: [0, 8, 0, 4], lineHeight: 1.2 },
     },
     defaultStyle: { fontSize: 10, color: INK, lineHeight: 1.5 },
