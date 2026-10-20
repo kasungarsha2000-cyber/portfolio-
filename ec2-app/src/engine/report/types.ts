@@ -76,6 +76,12 @@ export interface StressBlock {
   F: number;
   /** design moment, kNm/m */
   M: number;
+  /** beams: a flange on the compression side (b = b_eff, depth h_f, web b_w) */
+  flange?: { b: number; hf: number; bw: number };
+  /** beams: the web width when there is no compression flange */
+  bw?: number;
+  /** beams, doubly reinforced: compression steel area, depth and stress */
+  comp?: { As2: number; d2: number; fsc: number };
 }
 
 /** Elastic cracked section under the quasi-permanent moment. Lengths in mm, stress in MPa, moment in kNm/m. */

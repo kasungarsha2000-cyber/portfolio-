@@ -19,7 +19,7 @@ import type { SlabCommonInput } from './types';
 export const AUTO_DIAMETERS = [8, 10, 12, 16, 20];
 export const NO_BARS_MESSAGE = 'No bar arrangement up to H20 satisfies all checks — increase the slab thickness.';
 
-export function materialsBlock(input: SlabCommonInput, p: NdpProfile) {
+export function materialsBlock(input: Pick<SlabCommonInput, 'concrete' | 'fyk'>, p: NdpProfile) {
   const cc = concrete(input.concrete);
   const cd = concreteDesign(cc.value, p);
   const st = steel(input.fyk, p);

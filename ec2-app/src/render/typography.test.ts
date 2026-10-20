@@ -1,4 +1,6 @@
 // Every note, title, warning and caption the tool can show reads with proper subscripts: no raw "_" left in plain text.
+import { designBeam } from '../engine/beam/design';
+import { BEAM_EXAMPLES } from '../engine/beam/examples';
 import { customFrom } from '../engine/ndp/custom';
 import { SRI_LANKA } from '../engine/ndp/sriLanka';
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../engine/slab/examples';
@@ -18,6 +20,35 @@ const designs = [
   designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 250, na: 'custom', customNa: customFrom(SRI_LANKA, 'X'), edges: { left: 'continuous', right: 'continuous', bottom: 'continuous', top: 'free' } }),
   designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 150, loads: { superimposedG: 0, category: 'H', qk: 0.4, partitions: 0, wk: -6 } }),
 ];
+
+const beam = BEAM_EXAMPLES.single;
+const beams = [
+  designBeam(beam),
+  designBeam(BEAM_EXAMPLES.continuous),
+  designBeam({ ...BEAM_EXAMPLES.continuous, na: 'custom', customNa: customFrom(SRI_LANKA, 'X'), section: { ...BEAM_EXAMPLES.continuous.section, shape: 'L' } }),
+  designBeam(BEAM_EXAMPLES.cantilever),
+  designBeam({ ...beam, loads: { ...beam.loads, superimposedG: 30, qk: 25 } }),
+  designBeam({ ...beam, clearSpans: [3000], section: { ...beam.section, bw: 250, h: 600 }, loads: { ...beam.loads, superimposedG: 140, qk: 70 } }),
+  designBeam({ ...beam, section: { shape: 'rect', bw: 150, h: 600, hf: 0, b1: 0 }, loads: { superimposedG: 120, category: 'B', qk: 80, wk: null } }),
+  designBeam({ ...beam, loads: { superimposedG: 2, category: 'B', qk: 0, wk: -30 }, endFixityNotModelled: true }),
+  designBeam({ ...beam, clearSpans: [1000] }),
+];
+
+test('no beam text keeps a raw underscore', () => {
+  const raw: string[] = [];
+  const check = (t?: string) => {
+    if (!t) return;
+    const plain = richParts(t).filter((p) => !p.sub).map((p) => p.text).join('');
+    if (plain.includes('_')) raw.push(t);
+  };
+  for (const r of beams) {
+    r.groups.forEach((g) => { check(g.title); g.steps.forEach((s) => { check(s.title); check(s.note); }); });
+    r.checks.forEach((c) => check(c.title));
+    r.warnings.forEach(check);
+    check(r.message);
+  }
+  expect([...new Set(raw)]).toEqual([]);
+});
 
 test('no text shown on screen or in the PDF keeps a raw underscore', () => {
   const raw: string[] = [];

@@ -1,11 +1,24 @@
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../slab/examples';
 import { designOneWaySlab } from '../slab/oneWay';
 import { designTwoWaySlab } from '../slab/twoWay';
-import type { SlabResult } from '../slab/types';
+import { designBeam } from '../beam/design';
+import { BEAM_EXAMPLES } from '../beam/examples';
+import { customFrom } from '../ndp/custom';
+import { SRI_LANKA } from '../ndp/sriLanka';
 import { clauseNote, equationsOf } from './clauses';
-import type { Ref } from './types';
+import type { Check, Ref, StepGroup } from './types';
 
-const results: SlabResult[] = [
+const beam = BEAM_EXAMPLES.single;
+const results: { groups: StepGroup[]; checks: Check[] }[] = [
+  designBeam(beam),
+  designBeam(BEAM_EXAMPLES.continuous),
+  designBeam({ ...BEAM_EXAMPLES.continuous, na: 'recommended', section: { ...BEAM_EXAMPLES.continuous.section, shape: 'L' } }),
+  designBeam({ ...BEAM_EXAMPLES.continuous, na: 'custom', customNa: customFrom(SRI_LANKA, 'X') }),
+  designBeam(BEAM_EXAMPLES.cantilever),
+  designBeam({ ...beam, loads: { ...beam.loads, superimposedG: 30, qk: 25 } }),
+  designBeam({ ...beam, clearSpans: [3000], section: { ...beam.section, bw: 250, h: 600 }, loads: { ...beam.loads, superimposedG: 140, qk: 70 } }),
+  designBeam({ ...beam, section: { shape: 'rect', bw: 150, h: 600, hf: 0, b1: 0 }, loads: { superimposedG: 120, category: 'B', qk: 80, wk: null } }),
+  designBeam({ ...beam, loads: { superimposedG: 2, category: 'B', qk: 0, wk: -30 }, endFixityNotModelled: true }),
   designOneWaySlab(EXAMPLES.singleSpan),
   designOneWaySlab({ ...EXAMPLES.singleSpan, endFixityNotModelled: true, h: 300, clearSpans: [7000], expression: '6.10ab' }),
   designOneWaySlab(EXAMPLES.continuous),

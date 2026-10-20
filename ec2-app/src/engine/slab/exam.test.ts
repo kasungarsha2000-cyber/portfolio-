@@ -4,10 +4,21 @@ import type { Step, Working } from '../report/types';
 import { EXAMPLES, TWO_WAY_EXAMPLE } from './examples';
 import { designOneWaySlab } from './oneWay';
 import { designTwoWaySlab } from './twoWay';
-import type { SlabResult } from './types';
+import { designBeam } from '../beam/design';
+import { BEAM_EXAMPLES } from '../beam/examples';
+import type { StepGroup } from '../report/types';
 
 const one = EXAMPLES.singleSpan;
-const DESIGNS: [string, SlabResult][] = [
+const beam = BEAM_EXAMPLES.single;
+const DESIGNS: [string, { groups: StepGroup[] }][] = [
+  ['beam, single span', designBeam(beam)],
+  ['beam, continuous T', designBeam(BEAM_EXAMPLES.continuous)],
+  ['beam, continuous L, recommended values, δ = 0.85', designBeam({ ...BEAM_EXAMPLES.continuous, na: 'recommended', delta: 0.85, section: { ...BEAM_EXAMPLES.continuous.section, shape: 'L' } })],
+  ['beam, cantilever', designBeam(BEAM_EXAMPLES.cantilever)],
+  ['beam, doubly reinforced', designBeam({ ...beam, loads: { ...beam.loads, superimposedG: 30, qk: 25 } })],
+  ['beam, high shear (cot θ < 2.5)', designBeam({ ...beam, clearSpans: [3000], section: { ...beam.section, bw: 250, h: 600 }, loads: { ...beam.loads, superimposedG: 140, qk: 70 } })],
+  ['beam, wind uplift', designBeam({ ...beam, loads: { superimposedG: 2, category: 'B', qk: 0, wk: -30 } })],
+  ['beam, ends cast with supports, 6.10a/b', designBeam({ ...beam, endFixityNotModelled: true, expression: '6.10ab' })],
   ['single span', designOneWaySlab(one)],
   ['continuous', designOneWaySlab(EXAMPLES.continuous)],
   ['continuous, δ = 0.85, recommended values', designOneWaySlab({ ...EXAMPLES.continuous, na: 'recommended', delta: 0.85 })],

@@ -11,7 +11,10 @@ const up25 = (v: number) => Math.ceil(v / 25 - 1e-9) * 25;
  */
 export function topBarExtension(a: {
   supportX: number; supportWidth: number; envelopeX: number[]; Mmin: number[]; d: number; lbd: number; side: 'left' | 'right';
+  /** beams: the shift a_l = z cot θ/2 of 9.2.1.3(2) in place of a_l = d */
+  shift?: number;
 }): Calc<number> {
+  const al = a.shift ?? a.d;
   const sign = a.side === 'left' ? -1 : 1;
   const idx = a.envelopeX
     .map((x, i) => ({ x, i }))
@@ -30,19 +33,21 @@ export function topBarExtension(a: {
     reach = Math.abs(idx[k].x - a.supportX);
   }
   const fromFace = Math.max(0, reach - a.supportWidth / 2);
-  const length = up25(fromFace + a.d + a.lbd);
+  const length = up25(fromFace + al + a.lbd);
   return {
     value: length,
     steps: [step({
       id: `top-ext-${a.side}`, title: `Top bar length beyond the ${a.side} face of the support`,
-      refs: [{ doc: 'EN1992-1-1', clause: '9.2.1.3(2)' }, { doc: 'EN1992-1-1', clause: '9.3.1.1(4)' }],
+      refs: a.shift === undefined
+        ? [{ doc: 'EN1992-1-1', clause: '9.2.1.3(2)' }, { doc: 'EN1992-1-1', clause: '9.3.1.1(4)' }]
+        : [{ doc: 'EN1992-1-1', clause: '9.2.1.3(2)', expression: '9.2' }],
       parts: [{
         latexSymbolic: 'l_{req} = x_0 + a_l + l_{bd}',
-        latexSubstituted: `l_{req} = ${texNum(fromFace, 0)} + ${texNum(a.d, 0)} + ${texNum(a.lbd, 0)}`,
-        result: { symbol: 'l_{req}', value: fromFace + a.d + a.lbd, unit: 'mm', digits: 0 },
+        latexSubstituted: `l_{req} = ${texNum(fromFace, 0)} + ${texNum(al, 0)} + ${texNum(a.lbd, 0)}`,
+        result: { symbol: 'l_{req}', value: fromFace + al + a.lbd, unit: 'mm', digits: 0 },
       }],
       result: { symbol: 'l', value: length, unit: 'mm', digits: 0 },
-      note: 'x₀ = distance from the support face to where the hogging moment envelope returns to zero; a_l = d (shift of the moment curve); the length provided is l_req rounded up to 25 mm.',
+      note: `x₀ = distance from the support face to where the hogging moment envelope returns to zero; ${a.shift === undefined ? 'a_l = d' : 'a_l = z cot θ/2'} (shift of the moment curve); the length provided is l_req rounded up to 25 mm.`,
     })],
   };
 }
