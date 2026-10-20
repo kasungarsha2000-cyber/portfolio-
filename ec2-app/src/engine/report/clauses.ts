@@ -1,127 +1,17 @@
-// What the calc sheet's references point to, for the clause pop-ups: a short plain-English summary written for this tool,
-// the equation or values the tool uses, and the page to look it up. The standards' own wording is BSI/CEN copyright and is
-// not reproduced. Pages: PDF page of the owner's copy and the printed page number (see standards/README.md).
+// What the calc sheet's references point to, for the clause pop-ups: a short plain-English summary written for this tool
+// and the equations or values the tool uses. The standards' own wording is BSI/CEN copyright and is not reproduced.
+// No page numbers: they differ between printings and editions, so the clause, table or expression number is the pointer.
 import { DOCS } from './docs';
 import type { DocId, Ref } from './types';
 
 export interface ClauseNote {
   title: string;
   summary: string;
-  /** the equation as the tool uses it (TeX), where there is one */
-  tex?: string;
+  /** the equation(s) as the tool uses them (TeX), one relation set per entry */
+  tex?: string | string[];
 }
 
 type Key = `${DocId}|${string}`;
-
-const PAGES: Record<string, [number, string]> = {
-  'EN1992-1-1|4.4.1.2(6)|||': [53, '51'],
-  'EN1992-1-1|4.4.1.2(7)|||': [53, '51'],
-  'EN1992-1-1|4.4.1.2(8)|||': [53, '51'],
-  'EN1992-1-1|4.4.1.3(1)P|||': [54, '52'],
-  'BS8110-1|3.5.3.2|||': [43, '35'],
-  'BS8110-1|3.5.3.4|3.14||': [46, '38'],
-  'BS8110-1|3.5.3.4|||14': [44, '36'],
-  'BS8110-1|3.5.3.4|||15': [44, '36'],
-  'BS8110-1|3.5.3.5|||': [44, '36'],
-  'EN1990|4.1.1|||': [35, '33'],
-  'EN1990|6.4.3.2(3)|A1.2(B)||': [57, '55'],
-  'EN1990|6.4.3.2(3)|||': [49, '47'],
-  'EN1990|6.4.3.2(3)|||6.10': [49, '47'],
-  'EN1990|6.4.3.2(3)|||6.10a': [49, '47'],
-  'EN1990|6.4.3.2(3)|||6.10b': [49, '47'],
-  'EN1990|6.5.3(2)|||6.14b': [52, '50'],
-  'EN1990|6.5.3(2)|||6.15b': [52, '50'],
-  'EN1990|6.5.3(2)|||6.16b': [52, '50'],
-  'EN1990|A1.2.2|A1.1||': [54, '52'],
-  'EN1990|A1.3.1(4)|A1.2(B)||': [57, '55'],
-  'EN1991-1-1|3.3.2(1)|||': [17, '15'],
-  'EN1991-1-1|5.2.1|A.1||': [34, '32'],
-  'EN1991-1-1|5.2.1|||': [19, '17'],
-  'EN1991-1-1|6.3.1.2(1)P|6.2||': [24, '22'],
-  'EN1991-1-1|6.3.1.2(8)|||': [24, '22'],
-  'EN1991-1-1|6.3.4.2(1)|6.10||': [31, '29'],
-  'EN1992-1-1|2.4.2.4(1)|2.1N||': [26, '24'],
-  'EN1992-1-1|3.1.2|3.1||': [31, '29'],
-  'EN1992-1-1|3.1.3(4)|||': [32, '30'],
-  'EN1992-1-1|3.1.6(1)P|||3.15': [36, '34'],
-  'EN1992-1-1|3.1.6(2)P|||3.16': [36, '34'],
-  'EN1992-1-1|3.1.7(3)||3.5|': [38, '36'],
-  'EN1992-1-1|3.1.7(3)|||3.19': [36, '34'],
-  'EN1992-1-1|3.1.7(3)|||3.21': [36, '34'],
-  'EN1992-1-1|3.2.2(3)P|||': [39, '37'],
-  'EN1992-1-1|3.2.7(2)||3.8|': [42, '40'],
-  'EN1992-1-1|4.4.1.1(2)P|||4.1': [51, '49'],
-  'EN1992-1-1|4.4.1.2(2)P|||4.2': [51, '49'],
-  'EN1992-1-1|4.4.1.2(3)|4.2||': [52, '50'],
-  'EN1992-1-1|4.4.1.2(5)|4.3N||': [52, '50'],
-  'EN1992-1-1|4.4.1.2(5)|4.4N||': [53, '51'],
-  'EN1992-1-1|5.1.3(1)P|||': [56, '54'],
-  'EN1992-1-1|5.3.1(5)|||': [59, '57'],
-  'EN1992-1-1|5.3.2.2(1)||5.4|': [61, '59'],
-  'EN1992-1-1|5.3.2.2(1)|||5.8': [60, '58'],
-  'EN1992-1-1|5.4|||': [62, '60'],
-  'EN1992-1-1|5.5(4)|||5.10a': [62, '60'],
-  'EN1992-1-1|6.1(2)P|||': [85, '83'],
-  'EN1992-1-1|6.2.1(1)|||': [86, '84'],
-  'EN1992-1-1|6.2.1(3)|||': [86, '84'],
-  'EN1992-1-1|6.2.1(8)|||': [86, '84'],
-  'EN1992-1-1|6.2.2(1)|||6.2.a': [87, '85'],
-  'EN1992-1-1|6.2.2(1)|||6.2.b': [87, '85'],
-  'EN1992-1-1|6.2.2(1)|||6.3N': [87, '85'],
-  'EN1992-1-1|7.3.1(5)|7.1N||': [121, '119'],
-  'EN1992-1-1|7.3.2(2)|||7.1': [122, '120'],
-  'EN1992-1-1|7.3.3(1)|||': [124, '122'],
-  'EN1992-1-1|7.3.3(2)|7.2N||': [125, '123'],
-  'EN1992-1-1|7.3.3(2)|7.3N||': [125, '123'],
-  'EN1992-1-1|7.3.3(2)|||': [124, '122'],
-  'EN1992-1-1|7.3.3(2)|||7.6N': [124, '122'],
-  'EN1992-1-1|7.3.4(2)|||': [126, '124'],
-  'EN1992-1-1|7.4.2(2)|7.4N||': [130, '128'],
-  'EN1992-1-1|7.4.2(2)|||': [129, '127'],
-  'EN1992-1-1|7.4.2(2)|||7.16.a': [129, '127'],
-  'EN1992-1-1|7.4.2(2)|||7.17': [129, '127'],
-  'EN1992-1-1|7.4.3(5)|||7.20': [132, '130'],
-  'EN1992-1-1|8.2(2)|||': [133, '131'],
-  'EN1992-1-1|8.4.2(2)|||8.2': [135, '133'],
-  'EN1992-1-1|8.4.3(2)|||8.3': [136, '134'],
-  'EN1992-1-1|8.4.4(1)|||8.4': [137, '135'],
-  'EN1992-1-1|8.4.4(1)|||8.6': [137, '135'],
-  'EN1992-1-1|8.7.3(1)|||8.10': [141, '139'],
-  'EN1992-1-1|8.7.3(1)|||8.11': [141, '139'],
-  'EN1992-1-1|9.2.1.1(1)|||9.1N': [154, '152'],
-  'EN1992-1-1|9.2.1.1(3)|||': [154, '152'],
-  'EN1992-1-1|9.2.1.3(2)|||': [155, '153'],
-  'EN1992-1-1|9.3.1.1(1)|||': [160, '158'],
-  'EN1992-1-1|9.3.1.1(2)|||': [160, '158'],
-  'EN1992-1-1|9.3.1.1(3)|||': [160, '158'],
-  'EN1992-1-1|9.3.1.1(4)|||': [160, '158'],
-  'EN1992-1-1|9.3.1.2(1)|||': [161, '159'],
-  'EN1992-1-1|9.3.1.2(2)|||': [161, '159'],
-  'EN1992-1-1|9.3.1.3(1)|||': [161, '159'],
-  'EN1992-1-1|9.3.1.4(1)||9.8|': [161, '159'],
-  'EN1992-1-1|9.3.1.4(1)|||': [161, '159'],
-  'EN1992-1-1|9.3.1.4(2)|||': [161, '159'],
-  'EN1992-1-1|B.1|||B.1': [204, '202'],
-  'EN1992-1-1|B.1|||B.2': [204, '202'],
-  'EN1992-1-1|B.1|||B.3b': [204, '202'],
-  'EN1992-1-1|B.1|||B.4': [204, '202'],
-  'EN1992-1-1|B.1|||B.5': [204, '202'],
-  'NA-SL-EN1992-1-1|2.4.2.4(1)|NA.1||': [6, '4'],
-  'NA-SL-EN1992-1-1|3.1.6(1)P|NA.1||': [6, '4'],
-  'NA-SL-EN1992-1-1|3.1.6(2)P|NA.1||': [6, '4'],
-  'NA-SL-EN1992-1-1|3.2.2(3)P|NA.1||': [6, '4'],
-  'NA-SL-EN1992-1-1|4.4.1.2(6)|NA.1||': [7, '5'],
-  'NA-SL-EN1992-1-1|4.4.1.2(7)|NA.1||': [7, '5'],
-  'NA-SL-EN1992-1-1|4.4.1.2(8)|NA.1||': [7, '5'],
-  'NA-SL-EN1992-1-1|4.4.1.3(1)P|NA.1||': [7, '5'],
-  'NA-SL-EN1992-1-1|5.1.3(1)P|NA.1||': [8, '6'],
-  'NA-SL-EN1992-1-1|5.5(4)|NA.1||': [9, '7'],
-  'NA-SL-EN1992-1-1|6.2.2(1)|NA.1||': [10, '8'],
-  'NA-SL-EN1992-1-1|7.3.1(5)|NA.2||': [18, '16'],
-  'NA-SL-EN1992-1-1|7.4.2(2)|NA.3||': [19, '17'],
-  'NA-SL-EN1992-1-1|8.2(2)|NA.1||': [12, '10'],
-  'NA-SL-EN1992-1-1|9.3.1.1(3)|NA.1||': [14, '12'],
-};
 
 /** Clause-level notes, keyed `doc|clause` (clause as cited, e.g. 6.2.2(1)). */
 const CLAUSES: Record<Key, ClauseNote> = {
@@ -225,7 +115,7 @@ const ITEMS: Record<Key, ClauseNote> = {
   'EN1991-1-1|Table 6.2': { title: 'Table 6.2 — imposed loads on floors, balconies and stairs', summary: 'Recommended q_k: A floors 2.0, stairs 2.0, balconies 2.5; B 3.0; C1 3.0, C2 4.0, C3 5.0, C4 5.0, C5 5.0; D1 4.0, D2 5.0 kN/m².' },
   'EN1991-1-1|Table 6.10': { title: 'Table 6.10 — imposed loads on roofs of category H', summary: 'Recommended q_k = 0.4 kN/m² and Q_k = 1.0 kN.' },
   'EN1992-1-1|Table 2.1N': { title: 'Table 2.1N — partial factors for materials', summary: 'Persistent and transient design situations: γ_C = 1.5, γ_S = 1.15.' },
-  'EN1992-1-1|Table 3.1': { title: 'Table 3.1 — strength and deformation of concrete', summary: 'For each strength class: f_ck, f_ck,cube and the relations used by the tool (valid up to C50/60); ε_cu2 = 3.5 ‰.', tex: 'f_{cm} = f_{ck} + 8,\\quad f_{ctm} = 0.30\\,f_{ck}^{2/3},\\quad f_{ctk,0.05} = 0.7\\,f_{ctm},\\quad E_{cm} = 22\\,(f_{cm}/10)^{0.3}' },
+  'EN1992-1-1|Table 3.1': { title: 'Table 3.1 — strength and deformation of concrete', summary: 'For each strength class: f_ck, f_ck,cube and the relations used by the tool (valid up to C50/60); ε_cu2 = 3.5 ‰.', tex: ['f_{cm} = f_{ck} + 8', 'f_{ctm} = 0.30\\,f_{ck}^{2/3}', 'f_{ctk,0.05} = 0.7\\,f_{ctm}', 'E_{cm} = 22\\,(f_{cm}/10)^{0.3}\\ \\text{GPa}'] },
   'EN1992-1-1|Eq 3.15': { title: 'Expression 3.15', summary: 'Design compressive strength.', tex: 'f_{cd} = \\alpha_{cc}\\,f_{ck}/\\gamma_C' },
   'EN1992-1-1|Eq 3.16': { title: 'Expression 3.16', summary: 'Design tensile strength.', tex: 'f_{ctd} = \\alpha_{ct}\\,f_{ctk,0.05}/\\gamma_C' },
   'EN1992-1-1|Eq 3.19': { title: 'Expression 3.19', summary: 'Factor for the depth of the stress block, for f_ck ≤ 50 MPa.', tex: '\\lambda = 0.8' },
@@ -240,7 +130,7 @@ const ITEMS: Record<Key, ClauseNote> = {
   'EN1992-1-1|Eq 5.8': { title: 'Expression 5.8', summary: 'Effective span.', tex: 'l_{eff} = l_n + a_1 + a_2' },
   'EN1992-1-1|Figure 5.4': { title: 'Figure 5.4 — effective span for different supports', summary: 'Shows a_i for non-continuous, continuous, fully restrained, bearing and cantilever supports; for a simple support a_i = min(h/2, t/2).' },
   'EN1992-1-1|Eq 5.10a': { title: 'Expression 5.10a', summary: 'Redistribution limit for f_ck ≤ 50 MPa (and δ ≥ k₅ for Class B and C steel).', tex: '\\delta \\ge k_1 + k_2\\,x_u/d' },
-  'EN1992-1-1|Eq 6.2.a': { title: 'Expression 6.2.a', summary: 'Shear resistance of a member without shear reinforcement.', tex: 'V_{Rd,c} = \\left[C_{Rd,c}\\,k\\,(100\\,\\rho_l f_{ck})^{1/3} + k_1\\sigma_{cp}\\right] b_w d,\\quad k = 1 + \\sqrt{200/d} \\le 2.0,\\quad \\rho_l = \\dfrac{A_{sl}}{b_w d} \\le 0.02' },
+  'EN1992-1-1|Eq 6.2.a': { title: 'Expression 6.2.a', summary: 'Shear resistance of a member without shear reinforcement.', tex: ['V_{Rd,c} = \\left[C_{Rd,c}\\,k\\,(100\\,\\rho_l f_{ck})^{1/3} + k_1\\sigma_{cp}\\right] b_w d', 'k = 1 + \\sqrt{200/d} \\le 2.0', '\\rho_l = \\dfrac{A_{sl}}{b_w d} \\le 0.02'] },
   'EN1992-1-1|Eq 6.2.b': { title: 'Expression 6.2.b', summary: 'Lower bound of the shear resistance.', tex: 'V_{Rd,c} \\ge (v_{min} + k_1\\sigma_{cp})\\,b_w d' },
   'EN1992-1-1|Eq 6.3N': { title: 'Expression 6.3N', summary: 'Recommended minimum shear strength.', tex: 'v_{min} = 0.035\\,k^{3/2} f_{ck}^{1/2}' },
   'EN1992-1-1|Table 7.1N': { title: 'Table 7.1N — recommended w_max', summary: 'Reinforced concrete under the quasi-permanent load: X0 and XC1 0.4 mm (appearance); XC2–XC4, XD and XS classes 0.3 mm.' },
@@ -276,20 +166,22 @@ const ITEMS: Record<Key, ClauseNote> = {
 
 const edition = (doc: DocId) => DOCS[doc].full.split(' (')[0];
 
-/** Heading, the clause note, the table/figure/expression note and the page for one reference. */
-export function clauseNote(r: Ref): { heading: string; clause?: ClauseNote; item?: ClauseNote; page?: { pdf: number; printed: string } } {
-  const parts = [`${edition(r.doc)}, clause ${r.clause}`];
-  if (r.table) parts.push(`Table ${r.table}`);
-  if (r.figure) parts.push(`Figure ${r.figure}`);
-  if (r.expression) parts.push(`Expression (${r.expression})`);
+/** The equations of a note, one per line. */
+export const equationsOf = (n?: ClauseNote): string[] => (n?.tex === undefined ? [] : Array.isArray(n.tex) ? n.tex : [n.tex]);
+
+/** The edition, where in it, and the clause and table/figure/expression notes for one reference. */
+export function clauseNote(r: Ref): { heading: string; doc: string; where: string; clause?: ClauseNote; item?: ClauseNote } {
+  const where = [`Clause ${r.clause}`];
+  if (r.table) where.push(`Table ${r.table}`);
+  if (r.figure) where.push(`Figure ${r.figure}`);
+  if (r.expression) where.push(`Expression (${r.expression})`);
   const itemKey = r.table ? `Table ${r.table}` : r.figure ? `Figure ${r.figure}` : r.expression ? `Eq ${r.expression}` : null;
-  const pageKey = `${r.doc}|${r.clause}|${r.table ?? ''}|${r.figure ?? ''}|${r.expression ?? ''}`;
-  const base = Object.keys(PAGES).find((k) => k.startsWith(`${r.doc}|${r.clause}|`));
-  const pg = PAGES[pageKey] ?? (base ? PAGES[base] : undefined);
+  const doc = edition(r.doc);
   return {
-    heading: parts.join(', '),
+    heading: `${doc}, ${[`clause ${r.clause}`, ...where.slice(1)].join(', ')}`,
+    doc,
+    where: where.join(', '),
     clause: CLAUSES[`${r.doc}|${r.clause}`],
     item: itemKey ? ITEMS[`${r.doc}|${itemKey}`] : undefined,
-    page: pg ? { pdf: pg[0], printed: pg[1] } : undefined,
   };
 }

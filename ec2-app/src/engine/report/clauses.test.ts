@@ -2,7 +2,7 @@ import { EXAMPLES, TWO_WAY_EXAMPLE } from '../slab/examples';
 import { designOneWaySlab } from '../slab/oneWay';
 import { designTwoWaySlab } from '../slab/twoWay';
 import type { SlabResult } from '../slab/types';
-import { clauseNote } from './clauses';
+import { clauseNote, equationsOf } from './clauses';
 import type { Ref } from './types';
 
 const results: SlabResult[] = [
@@ -29,19 +29,28 @@ for (const r of results) {
 }
 
 describe('clause popups', () => {
-  test('every reference the calc sheet can show has a written summary and a page', () => {
+  test('every reference the calc sheet can show has a written summary', () => {
     const missing = refs.filter((r) => {
       const n = clauseNote(r);
-      return !n.clause || !n.page || ((r.table || r.figure || r.expression) && !n.item);
+      return !n.clause || ((r.table || r.figure || r.expression) && !n.item);
     });
     expect([...new Set(missing.map((r) => JSON.stringify(r)))]).toEqual([]);
   });
 
-  test('a table reference gives the clause, the table and the page', () => {
+  test('a table reference gives the edition, the clause and the table, and no page number', () => {
     const n = clauseNote({ doc: 'EN1992-1-1', clause: '3.1.2', table: '3.1' });
     expect(n.heading).toBe('EN 1992-1-1:2004, clause 3.1.2, Table 3.1');
+    expect(n.doc).toBe('EN 1992-1-1:2004');
+    expect(n.where).toBe('Clause 3.1.2, Table 3.1');
     expect(n.item!.title).toContain('Table 3.1');
-    expect(n.page).toEqual({ pdf: 31, printed: '29' });
+    expect(n).not.toHaveProperty('page');
+  });
+
+  test('an item with several relations lists one equation each', () => {
+    expect(equationsOf(clauseNote({ doc: 'EN1992-1-1', clause: '3.1.2', table: '3.1' }).item)).toHaveLength(4);
+    expect(equationsOf(clauseNote({ doc: 'EN1992-1-1', clause: '6.2.2(1)', expression: '6.2.a' }).item)).toHaveLength(3);
+    expect(equationsOf(clauseNote({ doc: 'EN1992-1-1', clause: '3.1.6(1)P', expression: '3.15' }).item)).toHaveLength(1);
+    for (const r of refs) for (const t of equationsOf(clauseNote(r).item)) expect(t).not.toMatch(/,\s*\\quad/);
   });
 
   test('an unknown reference still gives a heading, without inventing a summary', () => {
