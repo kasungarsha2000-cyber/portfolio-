@@ -28,6 +28,17 @@ describe('richParts', () => {
       { text: 'φ', italic: true }, { text: 's,max', sub: true }, { text: ' = 12' },
     ]);
   });
+  test('starred symbols (m*_x, φ*_s) keep their star and take the subscript', () => {
+    expect(richParts('m*_x = 19.66 and φ*_s')).toEqual([
+      { text: 'm*', italic: true }, { text: 'x', sub: true }, { text: ' = 19.66 and ' },
+      { text: 'φ*', italic: true }, { text: 's', sub: true },
+    ]);
+  });
+  test('a subscript may hold decimals and Greek letters (f_ctk,0.05, Δc_dur,γ), but not a full stop that ends a sentence', () => {
+    expect(richParts('f_ctk,0.05')).toEqual([{ text: 'f', italic: true }, { text: 'ctk,0.05', sub: true }]);
+    expect(richParts('c_dur,γ')).toEqual([{ text: 'c', italic: true }, { text: 'dur,γ', sub: true }]);
+    expect(richParts('cover c_nom.')).toEqual([{ text: 'cover ' }, { text: 'c', italic: true }, { text: 'nom', sub: true }, { text: '.' }]);
+  });
   test('text without subscripts is one plain part', () => {
     expect(richParts('Bar spacing')).toEqual([{ text: 'Bar spacing' }]);
   });

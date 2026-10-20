@@ -6,7 +6,10 @@ export interface RichPart {
   sub?: boolean;
 }
 
-const SYMBOL_SUB = /([A-Za-zα-ωΑ-Ω])_(\{[^}]*\}|[A-Za-z0-9]+(?:,[A-Za-z0-9]+)*)/g;
+// a symbol (one letter, optionally starred: m*, φ*) then _ and the subscript: letters, digits or Greek, groups joined by
+// commas or decimal points (A_s,req, f_ctk,0.05, Δc_dur,γ); a full stop or comma that ends the sentence stays outside
+const SUB = '[A-Za-z0-9α-ωΑ-Ω]+(?:[,.][A-Za-z0-9α-ωΑ-Ω]+)*';
+const SYMBOL_SUB = new RegExp(String.raw`([A-Za-zα-ωΑ-Ω]\*?)_(\{[^}]*\}|${SUB})`, 'g');
 
 export function richParts(text: string): RichPart[] {
   const parts: RichPart[] = [];
