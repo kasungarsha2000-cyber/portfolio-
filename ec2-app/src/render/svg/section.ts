@@ -9,7 +9,7 @@ const K = 0.6; // px per mm
 const EXT = 50; // concrete drawn 50 mm past each side of the 1 m strip, with break lines
 const LEFT = 104;
 const RIGHT = 184;
-const TOP = 76;
+const TOP = 92;
 const BOTTOM = 70;
 
 export const barLabel = (s: SectionDesign, layer: 1 | 2) => `H${s.dia} @ ${s.spacing} ${s.face === 'bottom' ? 'B' : 'T'}${layer}`;
@@ -63,7 +63,7 @@ export function sectionSvg(s: SectionDesign, h: number, cnom: number, opts: { cr
   for (let i = 0; i < n; i++) out.push(bar(x0 + (start + i * s.spacing) * K, yBar, r));
   // the bar mark, with a leader from the first bar
   const xFirst = x0 + start * K;
-  const yLabel = yT - 18;
+  const yLabel = yT - 20;
   out.push(leader(xFirst, yBar, xFirst + 26, yLabel, label, { size: 13.5, color: PAL.steel }));
 
   // h on the left; d and c_nom on the right

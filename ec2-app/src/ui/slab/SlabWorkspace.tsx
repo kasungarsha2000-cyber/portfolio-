@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import type { SlabResult } from '../../engine/slab/types';
 import { exportInputs, importInputs } from '../../state/persist';
 import { DEFAULT_FORM, normaliseForm, type SlabForm } from './form';
+import { Icon } from '../icons';
 import { SlabInputs } from './SlabInputs';
 
 /** Inputs on the left; the visuals and results (passed as children) on the right. */
@@ -44,8 +45,8 @@ export function SlabWorkspace({ form, result, onChange, storageNotice = '', chil
         <div className="ec2-inputs-head">
           <h2>Inputs</h2>
           <div className="ec2-toolbar">
-            <button type="button" className="ec2-btn ec2-btn--quiet" onClick={download}>Export inputs</button>
-            <button type="button" className="ec2-btn ec2-btn--quiet" onClick={() => fileRef.current?.click()}>Import inputs</button>
+            <button type="button" className="ec2-btn ec2-btn--quiet" onClick={download}><Icon name="download" size={16} />Export inputs</button>
+            <button type="button" className="ec2-btn ec2-btn--quiet" onClick={() => fileRef.current?.click()}><Icon name="upload" size={16} />Import inputs</button>
             <button
               type="button"
               className="ec2-btn ec2-btn--quiet"
@@ -54,7 +55,7 @@ export function SlabWorkspace({ form, result, onChange, storageNotice = '', chil
                 setNotice('Inputs reset to the example.');
               }}
             >
-              Reset to example
+              <Icon name="reset" size={16} />Reset to example
             </button>
             <input
               ref={fileRef}

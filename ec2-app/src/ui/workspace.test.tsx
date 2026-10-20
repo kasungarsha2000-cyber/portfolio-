@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from './App';
 
 beforeEach(() => {
@@ -91,5 +91,17 @@ describe('slab workspace', () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
     render(<App />);
     expect(screen.getByRole('status').textContent).toContain('blocking storage');
+  });
+});
+
+describe('result header', () => {
+  test('says whether the slab passes and lists the bars designed', () => {
+    vi.useFakeTimers();
+    render(<App />);
+    const header = screen.getByRole('region', { name: 'Design result' });
+    expect(header.textContent).toContain('Every check passes');
+    const row = within(header).getByRole('row', { name: /Span 1/ });
+    expect(row.textContent).toContain('H10 @ 225 B1');
+    expect(header.textContent).toContain('highest utilisation');
   });
 });

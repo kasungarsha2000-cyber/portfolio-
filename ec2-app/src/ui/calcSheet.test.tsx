@@ -95,3 +95,23 @@ describe('diagrams inside the calc sheet', () => {
   });
 });
 
+
+describe('calc sheet navigation', () => {
+  test('Open all and Close all open and close every section', () => {
+    const { container } = render(<CalcSheet groups={result.groups} />);
+    expect(container.querySelectorAll('.ec2-step').length).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Open all' }));
+    expect(container.querySelectorAll('.ec2-step').length).toBe(result.groups.reduce((n, g) => n + g.steps.length, 0));
+    fireEvent.click(screen.getByRole('button', { name: 'Close all' }));
+    expect(container.querySelectorAll('.ec2-step').length).toBe(0);
+  });
+
+  test('the contents list every section and open the one clicked', () => {
+    const { container } = render(<CalcSheet groups={result.groups} />);
+    const toc = screen.getByRole('navigation', { name: 'Calculation contents' });
+    expect(within(toc).getAllByRole('link').length).toBe(result.groups.length);
+    fireEvent.click(within(toc).getByRole('link', { name: /Shear/ }));
+    expect(container.querySelector('[data-group="shear"] .ec2-step')).not.toBeNull();
+    expect(container.querySelector('[data-group="materials"] .ec2-step')).toBeNull();
+  });
+});

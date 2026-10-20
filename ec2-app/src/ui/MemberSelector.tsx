@@ -21,7 +21,7 @@ export function MemberSelector() {
                 <path d={m.icon} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
               </svg>
               <span className="ec2-member-name">{m.name}</span>
-              {!m.active && <span className="ec2-member-soon">Coming soon</span>}
+              {!m.active && <span className="ec2-member-soon"><span className="ec2-visually-hidden">Coming </span>soon</span>}
             </button>
           </li>
         ))}

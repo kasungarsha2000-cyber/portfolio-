@@ -4,14 +4,12 @@ import { Equation } from './Equation';
 import { percent, valueText } from './format';
 import { Rich } from './Rich';
 
-export function ResultsSummary({ checks, status, message, children }: { checks: Check[]; status: 'pass' | 'fail'; message?: string; children?: ReactNode }) {
+/** Every check with its demand, capacity and utilisation. */
+export function ResultsSummary({ checks, status, children }: { checks: Check[]; status: 'pass' | 'fail'; message?: string; children?: ReactNode }) {
   return (
-    <div className="ec2-summary">
-      <div className={`ec2-verdict is-${status}`}>
-        <strong>{status === 'pass' ? 'All checks pass' : 'Design does not pass'}</strong>
-        {message && <span><Rich text={message} /></span>}
-      </div>
+    <div className={`ec2-summary is-${status}`}>
       <table className="ec2-checks">
+        <caption>Checks</caption>
         <thead>
           <tr>
             <th scope="col">Check</th>
@@ -23,7 +21,10 @@ export function ResultsSummary({ checks, status, message, children }: { checks: 
         <tbody>
           {checks.map((c) => (
             <tr key={c.id} className={`is-${c.status}`} data-check={c.id}>
-              <th scope="row"><Rich text={c.title} /></th>
+              <th scope="row">
+                <span className={`ec2-dot is-${c.status}`} aria-hidden="true" />
+                <Rich text={c.title} />
+              </th>
               <td><Equation tex={c.demand.symbol} /> {valueText(c.demand)}</td>
               <td><Equation tex={c.capacity.symbol} /> {valueText(c.capacity)}</td>
               <td>
