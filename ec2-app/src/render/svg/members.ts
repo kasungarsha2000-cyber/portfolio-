@@ -8,8 +8,8 @@ import { svgOpen, text } from './util';
 const W = 640;
 const letter = (i: number) => String.fromCharCode(65 + i);
 
-/** The largest ULS design load of the actions group, kN/m². */
-export function designLoad(r: SlabResult): number {
+/** The largest ULS design load of the actions group (kN/m² for a slab, kN/m for a beam). */
+export function designLoad(r: Pick<SlabResult, 'groups'>): number {
   const steps = r.groups.find((g) => g.id === 'actions')?.steps ?? [];
   const wd = steps.filter((s) => s.id.startsWith('uls-') && s.result?.symbol === 'w_d').map((s) => s.result!.value);
   return wd.length ? Math.max(...wd) : 0;
@@ -101,6 +101,11 @@ export function loadingSvg(r: SlabResult): string {
  */
 export function effectiveSpanSvg(r: SlabResult): string {
   const inp = r.input as OneWaySlabInput;
+  return effectiveSpanOf({ h: inp.h, clearSpans: inp.clearSpans, supportWidths: inp.supportWidths, ends: inp.ends });
+}
+
+/** The effective-span sketch of span 1 for any member on line supports (slab strip or beam). */
+export function effectiveSpanOf(inp: { h: number; clearSpans: number[]; supportWidths: number[]; ends: { left: EndSupport; right: EndSupport } }): string {
   const h = inp.h;
   const ln = inp.clearSpans[0];
   const free = (s: number) => (s === 0 && inp.ends.left === 'free') || (s === inp.clearSpans.length && inp.ends.right === 'free');

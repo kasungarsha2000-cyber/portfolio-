@@ -94,6 +94,10 @@ export interface CrackedSection {
   sigmaS: number;
   As: number;
   M: number;
+  /** beams: the web width (the section is a whole member, not a 1 m strip) */
+  bw?: number;
+  /** beams: a compression flange (b_eff, h_f) */
+  flange?: { b: number; hf: number };
 }
 
 export interface Check {

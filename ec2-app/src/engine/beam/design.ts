@@ -721,7 +721,10 @@ function run(input: BeamInput): BeamResult {
       if (!worst || util > worst.util)
         worst = {
           util, demand, capacity,
-          cracked: { face: it.face, name: it.name, h, d: it.d, x: v.x, sigmaS: v.sigmaS, As: it.bars.AsProv, M: it.Mqp / 1e6 },
+          cracked: {
+            face: it.face, name: it.name, h, d: it.d, x: v.x, sigmaS: v.sigmaS, As: it.bars.AsProv, M: it.Mqp / 1e6, bw,
+            ...(flanged && it.face === 'bottom' && it.beff > bw ? { flange: { b: it.beff, hf } } : {}),
+          },
           steps: [step({ id: 'crack-section', title: `${it.name} (${it.face} bars) governs`, refs: [], status: 'info', result: q('M_{qp}', it.Mqp / 1e6, 'kNm') }), ...cc.steps],
         };
     }
@@ -804,7 +807,14 @@ function run(input: BeamInput): BeamResult {
         const shift = lc.needs ? (0.9 * t.face.d * lc.cotTheta) / 2 : t.face.d;
         const ext = topBarExtension({ supportX: supportX[t.s], supportWidth: 2 * aSup[t.s], envelopeX: env.x, Mmin: env.Mmin, d: t.face.d, lbd: ancTop.value.lbd, side: sideName, shift });
         detail.push(...ext.steps.map((s) => ({ ...s, id: `${s.id}-${letter}`, title: `${s.title} ${letter}` })));
-        return ext.value;
+        const clearSpan = input.clearSpans[span];
+        if (ext.value < clearSpan) return ext.value;
+        // the hogging envelope does not return to zero within the span: the top bars run through it
+        detail.push(step({
+          id: `top-through-${letter}-${sideName}`, title: `Top bars continuous through span ${span + 1}`, refs: [ec2('9.2.1.3(2)')], status: 'info',
+          note: `Under the load arrangements the hogging moment reaches across the whole of span ${span + 1}, so the top bars from support ${letter} run through the span to the next support (lapped there) instead of stopping at ${fmt(ext.value, 0)} mm.`,
+        }));
+        return clearSpan;
       };
       layoutTop.push({ atSupport: t.s, n: t.face.bars.n, dia: t.face.bars.dia, layers: t.face.bars.layers, lengthLeft: sideLen('left'), lengthRight: sideLen('right') });
     }

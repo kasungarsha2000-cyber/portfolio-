@@ -46,6 +46,7 @@ test('no beam text keeps a raw underscore', () => {
     r.checks.forEach((c) => check(c.title));
     r.warnings.forEach(check);
     check(r.message);
+    Object.values(groupFigures(r)).flat().forEach((f) => { check(f.title); check(f.caption); });
   }
   expect([...new Set(raw)]).toEqual([]);
 });

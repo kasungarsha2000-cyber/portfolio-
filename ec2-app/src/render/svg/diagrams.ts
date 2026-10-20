@@ -76,7 +76,7 @@ function valueLabel(f: Frame, x: number, v: number, s: string, above: boolean, s
     + text(px, py, s, { anchor: 'middle', size: 12, weight: 700 });
 }
 
-export function diagramSvg(env: Envelope, kind: 'M' | 'V', opts: { width: number; height: number; highlight?: { x: number; text: string }; ends?: { left: EndSupport; right: EndSupport } }): string {
+export function diagramSvg(env: Envelope, kind: 'M' | 'V', opts: { width: number; height: number; highlight?: { x: number; text: string }; ends?: { left: EndSupport; right: EndSupport }; units?: 'strip' | 'member' }): string {
   const { width, height } = opts;
   const xs = env.x;
   const supportX = env.cases[0].result.supportX;
@@ -88,7 +88,8 @@ export function diagramSvg(env: Envelope, kind: 'M' | 'V', opts: { width: number
   const lo = kind === 'M' ? env.Mmin : env.Vmin;
   const yBeam = height - 70;
   const f = frame(xs, [hi, lo, ...env.cases.map((k) => k.result[key])], { left: L, right: width - R, top: T + (opts.highlight ? 20 : 0), bottom: yBeam - 26 }, kind === 'M');
-  const unit = kind === 'M' ? 'kNm/m' : 'kN/m';
+  const member = opts.units === 'member';
+  const unit = kind === 'M' ? (member ? 'kNm' : 'kNm/m') : member ? 'kN' : 'kN/m';
   const out: string[] = [svgOpen(width, height, kind === 'M' ? 'Bending moment diagram, all load cases and envelope' : 'Shear force diagram, all load cases and envelope')];
 
   // shaded envelope, support grid lines, axis, axis title

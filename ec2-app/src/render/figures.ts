@@ -1,7 +1,9 @@
 // The diagrams each calc-sheet group shows before its steps: the analysis diagrams, the diagram with the design value
 // marked for bending and shear, and the cross-section for bending. Used by the screen and the PDF.
 import { fmt } from '../engine/report/format';
+import type { BeamResult } from '../engine/beam/types';
 import type { OneWaySlabInput, SlabResult } from '../engine/slab/types';
+import { beamFigures } from './beamFigures';
 import { diagramSvg, edgeReactionSvg, plateStripSvg } from './svg/diagrams';
 import { detailSvg, effectiveSpanSvg, loadingSvg } from './svg/members';
 import { sectionSvg } from './svg/section';
@@ -43,7 +45,8 @@ const SECTION_OF: Record<string, (id: string) => string | null> = {
   },
 };
 
-export function groupFigures(r: SlabResult): Record<string, GroupFigure[]> {
+export function groupFigures(r: SlabResult | BeamResult): Record<string, GroupFigure[]> {
+  if (r.kind === 'beam') return beamFigures(r);
   const out: Record<string, GroupFigure[]> = {};
   const crossBars = r.kind === 'two-way' ? 'other-direction' : 'distribution';
   const section = (id: string): GroupFigure[] => {
