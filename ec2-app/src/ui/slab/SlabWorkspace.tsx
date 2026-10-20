@@ -31,7 +31,7 @@ export function SlabWorkspace({ form, result, onChange, storageNotice = '', chil
 
   const load = async (file: File | undefined) => {
     if (!file) return;
-    const r = await importInputs(file);
+    const r = await importInputs(file, 'slab');
     if (!r.ok) return setNotice(r.message);
     const f = normaliseForm(r.data);
     if (!f) return setNotice('This file does not contain slab inputs.');

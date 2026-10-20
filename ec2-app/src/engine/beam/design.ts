@@ -614,6 +614,9 @@ function run(input: BeamInput): BeamResult {
     const topAt = (s: number) => tops.find((t) => t.s === s);
     interface ShearFace { s: number; side: 'left' | 'right'; x: number; VEd: number; VEdD: number; AsL: number; d: number; bars: Bars }
     const linkCalcs: { span: number; fc: ShearFace; calc: Calc<LinkDesign> }[] = [];
+    /** compression bars used in the resistance within span i, which the links must hold at ≤ 15φ (9.2.1.2(3)) */
+    const compIn = (i: number) =>
+      B.flex[i].value.doubly ? topFull.dia : tops.some((t) => (t.s === i || t.s === i + 1) && t.face.flex[0].value.doubly) ? B.bars.dia : 0;
     for (let i = 0; i < n; i++) {
       const fcs: ShearFace[] = [];
       for (const [s, sideName] of [[i, 'right'], [i + 1, 'left']] as const) {
@@ -630,17 +633,14 @@ function run(input: BeamInput): BeamResult {
       const fc = fcs.reduce((a, b) => (b.VEd > a.VEd ? b : a));
       const calc = designLinks({
         VEd: fc.VEdD, VEdFace: fc.VEd, bw, d: fc.d, fck: c.fck, fcd, fyk, gammaS: p.gammaS, AsL: fc.AsL, gammaC: p.gammaC,
-        cnom, bars: { perLayer: fc.bars.perLayer, dia: fc.bars.dia }, manual: manual?.link,
+        cnom, manual: manual?.link,
+        // the 150 mm rule applies to the tension bars of both faces: the bottom bars and the top bars over either support
+        bars: [B.bars, ...tops.filter((t) => t.s === i || t.s === i + 1).map((t) => t.face.bars)].map((b) => ({ perLayer: b.perLayer, dia: b.dia })),
+        ...(compIn(i) ? { maxSpacing: { s: 15 * compIn(i), why: `15φ of the H${compIn(i)} compression bars, 9.2.1.2(3)` } } : {}),
       }, p);
       linkCalcs.push({ span: i, fc, calc });
     }
-    // compression bars held by links at ≤ 15φ (9.2.1.2(3))
-    const links = linkCalcs.map(({ span, calc }) => {
-      const l = { ...calc.value.link };
-      const comp = B.flex[span].value.doubly ? topFull.dia : tops.some((t) => (t.s === span || t.s === span + 1) && t.face.flex[0].value.doubly) ? B.bars.dia : 0;
-      if (comp && !manual) l.spacing = Math.min(l.spacing, Math.floor((15 * comp) / 25) * 25);
-      return { l, comp };
-    });
+    const links = linkCalcs.map(({ span, calc }) => ({ l: calc.value.link, comp: compIn(span) }));
     const gov = linkCalcs.reduce((a, b) => {
       const u = (k: (typeof linkCalcs)[number]) => (k.calc.value.ok ? k.fc.VEdD / Math.max(k.calc.value.needs ? k.calc.value.VRds : k.calc.value.VRdc, 1) : Infinity);
       return u(b) > u(a) ? b : a;
@@ -833,7 +833,7 @@ function run(input: BeamInput): BeamResult {
         id: `comp-restraint-${span + 1}`, title: `Links holding the compression bars, span ${span + 1}`, refs: [ec2('9.2.1.2(3)')],
         compare: { latexSymbolic: 's \\le 15\\,\\phi_2', latexSubstituted: `${l.spacing} ${ok ? '\\le' : '>'} 15 \\times ${comp} = ${lim}\\ \\text{mm}` },
         status: ok ? 'pass' : 'fail',
-        note: manual ? 'The link spacing entered.' : 'The link spacing is reduced to 15φ of the compression bars where needed.',
+        note: manual ? 'The link spacing entered.' : 'The link design keeps the spacing within 15φ of the compression bars (see the shear working).',
       }));
     }
     detail.push(step({

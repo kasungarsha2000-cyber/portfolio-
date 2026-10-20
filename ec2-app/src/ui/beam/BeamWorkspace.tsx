@@ -31,7 +31,7 @@ export function BeamWorkspace({ form, result, onChange, storageNotice = '', chil
 
   const load = async (file: File | undefined) => {
     if (!file) return;
-    const r = await importInputs(file);
+    const r = await importInputs(file, 'beam');
     if (!r.ok) return setNotice(r.message);
     const f = normaliseBeamForm(r.data);
     if (!f) return setNotice('This file does not contain beam inputs.');

@@ -130,6 +130,14 @@ describe('designBeam: special cases', () => {
     expect(r.status).toBe('pass');
   });
 
+  test('the link spacing in the shear working is the spacing in the schedule and drawings (15φ applied in the design)', () => {
+    for (const [bw, h, ln, g] of [[250, 400, 5000, 25], [250, 500, 6000, 25], [300, 400, 5000, 25]] as const) {
+      const r = designBeam({ ...BEAM_EXAMPLES.single, clearSpans: [ln], section: { ...BEAM_EXAMPLES.single.section, bw, h }, loads: { ...BEAM_EXAMPLES.single.loads, superimposedG: g, qk: g * 0.8 } });
+      const sym = r.groups.find((x) => x.id === 'shear')!.steps.find((s) => s.id === 'links')!.result!.symbol;
+      expect(sym, `${bw}×${h}`).toContain(`@ ${r.layout.links[0].spacing},`);
+    }
+  });
+
   test('recommended values and a custom annex run', () => {
     expect(designBeam({ ...BEAM_EXAMPLES.continuous, na: 'recommended' }).status).toBe('pass');
   });

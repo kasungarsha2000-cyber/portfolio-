@@ -50,9 +50,11 @@ export function designLinks(
     /** V_Ed at d from the face (links), and at the face (struts, 6.5), N */
     VEd: number; VEdFace: number;
     bw: number; d: number; fck: number; fcd: number; fyk: number; gammaS: number; AsL: number; gammaC: number;
-    /** nominal cover to the links, mm, and the outer layer of tension bars (for the leg spacing) */
-    cnom: number; bars: { perLayer: number; dia: number };
+    /** nominal cover to the links, mm, and the outer layer of each face's tension bars (for the leg spacing) */
+    cnom: number; bars: { perLayer: number; dia: number } | { perLayer: number; dia: number }[];
     manual?: { dia: number; legs: number; spacing: number };
+    /** a further cap on the spacing along the beam, e.g. 15φ of compression bars (9.2.1.2(3)) */
+    maxSpacing?: { s: number; why: string };
   },
   p: NdpProfile,
 ): Calc<LinkDesign> {
@@ -190,12 +192,15 @@ export function designLinks(
     }),
   );
 
-  // legs: the fewest (2 or 4) that meet the transverse rule
+  // legs: the fewest (2 or 4) that meet the transverse rule, for the tension bars of every face
+  const layers = Array.isArray(a.bars) ? a.bars : [a.bars];
+  const farthest = (dia: number, at: number[]) =>
+    Math.max(...layers.flatMap((ly) => barPositions(bw, a.cnom, dia, ly.perLayer, ly.dia)).map((x) => Math.min(...at.map((l) => Math.abs(l - x)))));
   const legsFor = (dia: number) => {
     for (const legs of [2, 4]) {
       const at = legPositions(bw, a.cnom, dia, legs);
       const st = (at[legs - 1] - at[0]) / (legs - 1);
-      const far = Math.max(...barPositions(bw, a.cnom, dia, a.bars.perLayer, a.bars.dia).map((x) => Math.min(...at.map((l) => Math.abs(l - x)))));
+      const far = farthest(dia, at);
       if (st <= stMax + 1e-9 && (!sri || far <= 150 + 1e-9)) return { legs, st, far, ok: true };
     }
     const at = legPositions(bw, a.cnom, dia, 4);
@@ -208,14 +213,14 @@ export function designLinks(
     const options = LINK_DIAMETERS.map((dia) => {
       const legs = legsFor(dia).legs;
       const sReq = (legs * barArea(dia)) / need;
-      return { dia, legs, spacing: Math.floor(Math.min(sReq, slMax) / 25 + 1e-9) * 25 };
+      return { dia, legs, spacing: Math.floor(Math.min(sReq, slMax, a.maxSpacing?.s ?? Infinity) / 25 + 1e-9) * 25 };
     }).filter((o) => o.spacing >= 75);
     link = options.find((o) => o.spacing >= 100) ?? options.sort((x, y) => y.spacing - x.spacing)[0] ?? { dia: 12, legs: 4, spacing: 75 };
   }
   const legCheck = (() => {
     const at = legPositions(bw, a.cnom, link.dia, link.legs);
     const st = link.legs > 1 ? (at[link.legs - 1] - at[0]) / (link.legs - 1) : bw;
-    const far = Math.max(...barPositions(bw, a.cnom, link.dia, a.bars.perLayer, a.bars.dia).map((x) => Math.min(...at.map((l) => Math.abs(l - x)))));
+    const far = farthest(link.dia, at);
     return { st, far, ok: st <= stMax + 1e-9 && (!sri || far <= 150 + 1e-9) };
   })();
   steps.push(step({
@@ -253,7 +258,7 @@ export function designLinks(
       latexSubstituted: `${texNum(prov, 3)} ${enough ? '\\ge' : '<'} \\max(${texNum(AswsReq, 3)};\\ ${texNum(AswsMin, 3)})\\ \\text{mm}^2/\\text{mm}`,
     },
     status: enough && spaced ? 'pass' : 'fail',
-    note: (a.manual ? '' : `Spacing: s_req rounded down to 25 mm, not more than s_l,max = ${fmt(slMax, 1)} mm. `)
+    note: (a.manual ? '' : `Spacing: s_req rounded down to 25 mm, not more than s_l,max = ${fmt(slMax, 1)} mm${a.maxSpacing ? ` and not more than ${fmt(a.maxSpacing.s, 0)} mm (${a.maxSpacing.why})` : ''}. `)
       + (spaced ? '' : `The spacing ${link.spacing} mm exceeds s_l,max = ${fmt(slMax, 1)} mm. `)
       + (enough ? '' : 'The links are too light for V_Ed.'),
   }));

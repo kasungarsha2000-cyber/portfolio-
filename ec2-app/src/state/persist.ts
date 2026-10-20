@@ -53,8 +53,9 @@ function readText(file: File): Promise<string> {
   });
 }
 
-export async function importInputs(file: File): Promise<{ ok: true; data: unknown } | { ok: false; message: string }> {
-  let parsed: { app?: unknown; version?: unknown; data?: unknown };
+/** Read saved inputs. With `member`, a file saved for another member is refused (files from before members were recorded are read). */
+export async function importInputs(file: File, member?: string): Promise<{ ok: true; data: unknown } | { ok: false; message: string }> {
+  let parsed: { app?: unknown; version?: unknown; member?: unknown; data?: unknown };
   try {
     parsed = JSON.parse(await readText(file));
   } catch {
@@ -63,5 +64,9 @@ export async function importInputs(file: File): Promise<{ ok: true; data: unknow
   if (!parsed || parsed.app !== APP) return { ok: false, message: 'This file was not saved by EC2 RC Design Studio.' };
   if (parsed.version !== SAVE_VERSION)
     return { ok: false, message: `This file was saved by a different version of the tool (${String(parsed.version)}); expected ${SAVE_VERSION}.` };
+  if (member && typeof parsed.member === 'string' && parsed.member !== member) {
+    const name = parsed.member.charAt(0).toUpperCase() + parsed.member.slice(1);
+    return { ok: false, message: `This file holds ${parsed.member} inputs. Choose ${name} above, then import it.` };
+  }
   return { ok: true, data: parsed.data };
 }

@@ -99,6 +99,19 @@ describe('designLinks', () => {
     expect(r.steps.find((s) => s.id === 'st-max')!.note).toMatch(/150 mm/);
   });
 
+  test('the Sri Lanka 150 mm rule is checked against the tension bars of both faces', () => {
+    // two top bars at the corners pass with 2 legs; three bottom bars put one 177 mm from a leg
+    const r = designLinks({ ...base, bw: 450, d: 600, bars: [{ perLayer: 2, dia: 20 }, { perLayer: 3, dia: 20 }], VEd: 200e3, VEdFace: 220e3 }, sl);
+    expect(r.value.link.legs).toBe(4);
+  });
+
+  test('a largest spacing (15φ of compression bars) is part of the link design, so the working shows it', () => {
+    const r = designLinks({ ...base, VEd: 50e3, VEdFace: 60e3, maxSpacing: { s: 180, why: '15φ of the H12 compression bars' } }, sl);
+    expect(r.value.link.spacing).toBe(175);
+    expect(r.steps.find((s) => s.id === 'links')!.result!.symbol).toBe('\\text{H8 @ 175, 2 legs}');
+    expect(r.steps.find((s) => s.id === 'links')!.note).toContain('15φ of the H12 compression bars');
+  });
+
   test('leg positions are evenly spaced between the outer legs', () => {
     // outer leg centres at c_nom + φ_w/2 = 34 from each face of a 450 web
     expect(legPositions(450, 30, 8, 2)).toEqual([34, 416]);

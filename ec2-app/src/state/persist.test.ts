@@ -45,6 +45,15 @@ describe('export / import', () => {
       message: 'This file was saved by a different version of the tool (2); expected 1.',
     });
   });
+  test('import refuses inputs saved for another member, and says where they belong', async () => {
+    expect(await importInputs(fileOf({ app: 'ec2-design-studio', version: 1, member: 'beam', data: { a: 1 } }), 'slab')).toEqual({
+      ok: false,
+      message: 'This file holds beam inputs. Choose Beam above, then import it.',
+    });
+    expect(await importInputs(fileOf({ app: 'ec2-design-studio', version: 1, member: 'beam', data: { a: 1 } }), 'beam')).toEqual({ ok: true, data: { a: 1 } });
+    // files saved before the member was recorded are still read
+    expect(await importInputs(fileOf({ app: 'ec2-design-studio', version: 1, data: { a: 1 } }), 'beam')).toEqual({ ok: true, data: { a: 1 } });
+  });
   test('import rejects files that are not saved inputs', async () => {
     expect(await importInputs(fileOf('not json'))).toEqual({ ok: false, message: 'This file could not be read as saved inputs.' });
     expect(await importInputs(fileOf({ hello: 1 }))).toEqual({ ok: false, message: 'This file was not saved by EC2 RC Design Studio.' });
