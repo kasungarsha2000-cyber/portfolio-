@@ -210,10 +210,10 @@ function oneWayElevation(r: SlabResult): string {
 /** Two-way panel in plan: bottom bars both ways, top bars along continuous edges, corner zones. */
 function twoWayPlan(r: SlabResult): string {
   const tw = r.layout.twoWay!;
-  const k = Math.min(360 / tw.lx, 230 / tw.ly);
+  const k = Math.min(320 / tw.lx, 230 / tw.ly);
   const w = tw.lx * k;
   const h = tw.ly * k;
-  const x0 = 60;
+  const x0 = 112;
   const y0 = 56;
   const H = y0 + h + 70;
   const out: string[] = [svgOpen(W, H, 'Reinforcement plan of the panel')];

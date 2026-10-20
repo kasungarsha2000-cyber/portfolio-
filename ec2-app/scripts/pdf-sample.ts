@@ -1,0 +1,32 @@
+// Dev aid: build the calc-sheet PDF in Node for a few designs and write them to the folder given as the first argument.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { customFrom } from '../src/engine/ndp/custom';
+import { RECOMMENDED } from '../src/engine/ndp/recommended';
+import { EXAMPLES, TWO_WAY_EXAMPLE } from '../src/engine/slab/examples';
+import { designOneWaySlab } from '../src/engine/slab/oneWay';
+import { designTwoWaySlab } from '../src/engine/slab/twoWay';
+import { buildDocDefinition, vfsFromSource } from '../src/pdf/calcSheet';
+import { texToSvg } from '../src/render/tex';
+
+const require = createRequire(import.meta.url);
+const pdfMake = require('pdfmake/build/pdfmake.js');
+pdfMake.vfs = vfsFromSource(readFileSync(require.resolve('pdfmake/build/vfs_fonts.js'), 'utf8'));
+const logo = readFileSync(new URL('../../images/logo/ks-logo-green-black.svg', import.meta.url), 'utf8');
+const out = process.argv[2];
+
+const designs = {
+  single: designOneWaySlab(EXAMPLES.singleSpan),
+  continuous: designOneWaySlab(EXAMPLES.continuous),
+  custom: designOneWaySlab({ ...EXAMPLES.singleSpan, na: 'custom', customNa: { ...customFrom(RECOMMENDED, 'Sample NA'), gammaC: 1.4 } }),
+  twoway: designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 250, edges: { left: 'continuous', right: 'simple', bottom: 'continuous', top: 'simple' } }),
+};
+for (const [name, r] of Object.entries(designs)) {
+  const def = buildDocDefinition(r, { project: 'Sample', student: 'A. Student', date: '2026-10-20' }, { logoSvg: logo, tex: texToSvg });
+  await new Promise<void>((resolve, reject) => {
+    try {
+      pdfMake.createPdf(def).getBuffer((buf: Uint8Array) => { writeFileSync(`${out}/${name}.pdf`, buf); resolve(); });
+    } catch (e) { reject(e); }
+  });
+  console.log('written', name);
+}

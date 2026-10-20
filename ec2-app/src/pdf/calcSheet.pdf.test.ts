@@ -2,7 +2,7 @@ import { DOCS, refText } from '../engine/report/docs';
 import { EXAMPLES } from '../engine/slab/examples';
 import { designOneWaySlab } from '../engine/slab/oneWay';
 import { texToSvg } from '../render/tex';
-import { buildDocDefinition, DISCLAIMER, pdfFileName, vfsFromSource } from './calcSheet';
+import { buildDocDefinition, DISCLAIMER, pdfFileName, pdfSvg, vfsFromSource } from './calcSheet';
 
 const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 147 100"><path d="M0 0h147v100H0z"/></svg>';
 const r = designOneWaySlab(EXAMPLES.singleSpan);
@@ -108,3 +108,10 @@ describe('PDF calc sheet', () => {
   });
 });
 
+
+describe('drawings in the PDF', () => {
+  test('text is set in Roboto and the gap pdfmake puts at each run boundary is taken back, except before a space', () => {
+    const svg = '<svg><text x="0" y="0" font-family="\'Plus Jakarta Sans\', Arial" font-size="12"><tspan>ε</tspan><tspan dy="3.6" font-size="8.6">cu2</tspan><tspan dy="-3.6"> = 3.5</tspan></text></svg>';
+    expect(pdfSvg(svg)).toBe('<svg><text x="0" y="0" font-family="Roboto" font-size="12"><tspan>ε</tspan><tspan dx="-2.97" dy="3.6" font-size="8.6">cu2</tspan><tspan dy="-3.6"> = 3.5</tspan></text></svg>');
+  });
+});

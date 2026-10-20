@@ -15,10 +15,18 @@ export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 /** Text with engineering subscripts (M_Ed, c_nom) drawn as lowered, smaller tspans (dy works in browsers and in the PDF). */
 function body(s: string, size: number): string {
+  // every run is a tspan; the run after a subscript carries the dy back to the baseline (no spacer glyph)
+  let lowered = false;
   return richParts(s)
     .map((p) => {
-      if (p.sub) return `<tspan dy="${c(size * 0.3)}" font-size="${c(size * 0.72)}">${esc(p.text)}</tspan><tspan dy="${c(-size * 0.3)}"> </tspan>`;
-      return p.italic ? `<tspan font-style="italic">${esc(p.text)}</tspan>` : esc(p.text);
+      if (p.sub) {
+        lowered = true;
+        return `<tspan dy="${c(size * 0.3)}" font-size="${c(size * 0.72)}">${esc(p.text)}</tspan>`;
+      }
+      const back = lowered ? ` dy="${c(-size * 0.3)}"` : '';
+      lowered = false;
+      // symbols stay upright in drawings: the PDF's SVG renderer measures an italic run with other metrics and leaves a gap
+      return `<tspan${back}>${esc(p.text)}</tspan>`;
     })
     .join('');
 }

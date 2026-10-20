@@ -54,6 +54,27 @@ function eq(tex: (s: string, d: boolean) => string, s: string, display: boolean,
   return { svg, width: Math.max(w, 1), height: Math.max(h, 1), margin: display ? [0, 2, 0, 2] : [0, 0, 0, 0], ...(display ? { alignment: 'center' } : {}) } as Content;
 }
 
+/** Roboto's space advance, in em: pdfmake's SVG renderer inserts one at every <tspan> boundary. */
+const TSPAN_GAP = 0.2476;
+
+/**
+ * A drawing for the PDF: text set in Roboto (the font the PDF embeds). pdfmake's SVG renderer treats every tspan boundary as
+ * a space; where the next run does not start with one, a negative dx takes it back, so subscripts sit against their symbol.
+ */
+export const pdfSvg = (svg: string) =>
+  svg
+    .replace(/font-family="[^"]*"/g, 'font-family="Roboto"')
+    .replace(/<text([^>]*)>([\s\S]*?)<\/text>/g, (_m, attrs: string, inner: string) => {
+      const size = Number(/font-size="([\d.]+)"/.exec(attrs)?.[1] ?? 13);
+      let first = true;
+      // the inserted space stands in for a real one where the run starts with a space; elsewhere it is taken back
+      const runs = inner.replace(/<tspan([^>]*)>(\s?)/g, (t, at: string, lead: string) => {
+        if (first || lead) { first = false; return t; }
+        return `<tspan dx="${(-TSPAN_GAP * size).toFixed(2)}"${at}>`;
+      });
+      return `<text${attrs}>${runs}</text>`;
+    });
+
 /** A diagram across the full width of a group's table, before its steps. */
 const figureRow = (f: GroupFigure): Content[] => [
   {
@@ -61,8 +82,8 @@ const figureRow = (f: GroupFigure): Content[] => [
     unbreakable: true,
     stack: [
       { text: f.title, bold: true, fontSize: 9.5, margin: [0, 2, 0, 3] },
-      { svg: f.svg, width: 440, alignment: 'center' },
-      { text: f.caption, fontSize: 7.5, color: GREY, margin: [0, 3, 0, 2] },
+      { svg: pdfSvg(f.svg), width: 440, alignment: 'center' },
+      { text: rich(f.caption), fontSize: 7.5, color: GREY, margin: [0, 3, 0, 2] },
     ],
   } as Content,
   {} as Content,
@@ -201,7 +222,7 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
       fontSize: 9,
     } as Content);
   if (r.warnings.length) content.push({ ul: r.warnings.map((w) => ({ text: rich(w) })), fontSize: 9, color: '#b45309', margin: [0, 8, 0, 0] } as Content);
-  if (r.checks.length) content.push({ svg: utilisationSvg(r.checks), width: W * 0.8, margin: [0, 10, 0, 0] } as Content);
+  if (r.checks.length) content.push({ svg: pdfSvg(utilisationSvg(r.checks)), width: W * 0.8, margin: [0, 10, 0, 0] } as Content);
 
   // calculation
   content.push({ text: 'Calculation', style: 'h1', pageBreak: 'before' });
@@ -211,13 +232,13 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
   // drawings
   content.push({ text: 'Drawings', style: 'h1', pageBreak: 'before' });
   const crossBars = r.kind === 'two-way' ? 'other-direction' : 'distribution';
-  for (const s of r.sections) content.push({ svg: sectionSvg(s, r.layout.h, r.layout.cnom, { crossBars }), width: W, margin: [0, 4, 0, 10] } as Content);
+  for (const s of r.sections) content.push({ svg: pdfSvg(sectionSvg(s, r.layout.h, r.layout.cnom, { crossBars })), width: W, margin: [0, 4, 0, 10] } as Content);
   if (r.envelope) {
     const ends = (r.input as OneWaySlabInput).ends;
-    content.push(figure('Bending moment (all cases and envelope)', { svg: diagramSvg(r.envelope, 'M', { width: 640, height: 320, ends }), width: W } as Content));
-    content.push(figure('Shear force (all cases and envelope)', { svg: diagramSvg(r.envelope, 'V', { width: 640, height: 320, ends }), width: W } as Content));
+    content.push(figure('Bending moment (all cases and envelope)', { svg: pdfSvg(diagramSvg(r.envelope, 'M', { width: 640, height: 320, ends })), width: W } as Content));
+    content.push(figure('Shear force (all cases and envelope)', { svg: pdfSvg(diagramSvg(r.envelope, 'V', { width: 640, height: 320, ends })), width: W } as Content));
   }
-  if (r.plate) content.push(figure('Design moments along the panel centre lines', { svg: plateStripSvg(r.plate, { width: 640, height: 380 }), width: W } as Content));
+  if (r.plate) content.push(figure('Design moments along the panel centre lines', { svg: pdfSvg(plateStripSvg(r.plate, { width: 640, height: 380 })), width: W } as Content));
   content.push(figure('3D view', assets.snapshotPng
     ? ({ image: assets.snapshotPng, width: W } as Content)
     : { text: '3D view not included: open the 3D tab before downloading the PDF to add it.', color: GREY, fontSize: 9 }));
