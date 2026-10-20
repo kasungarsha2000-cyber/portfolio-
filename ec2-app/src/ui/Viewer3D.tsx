@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { Box3, DirectionalLight, Group, PerspectiveCamera, Plane, Scene, WebGLRenderer } from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { SlabResult } from '../engine/slab/types';
-import type * as SceneModule from '../three/slabScene';
+import { memberDepth, type MemberResult } from '../engine/member';
+import type * as SceneModule from '../three/scene';
 import type * as StageModule from '../three/stage';
 import { SCENE_COLOURS } from '../three/colours';
 
@@ -38,8 +38,36 @@ interface Ctx {
   home: (view?: View) => void;
 }
 
+/** The colour key under the model: what is drawn, in the colours the model uses. */
+function legendFor(result: MemberResult, showLoads: boolean): [string, string][] {
+  const loads: [string, string][] = showLoads
+    ? [[SCENE_COLOURS.G, 'Permanent load G'], [SCENE_COLOURS.Q, 'Imposed load Q'], ...(result.input.loads.wk ? [[SCENE_COLOURS.W, 'Wind W'] as [string, string]] : [])]
+    : [];
+  if (result.kind === 'beam') {
+    const tf = result.layout.topFull;
+    const role = tf.reversal ? 'load reversal' : result.sections.some((s) => s.face === 'bottom' && s.comp.used) ? 'compression' : 'hangers';
+    return [
+      [SCENE_COLOURS.bottom, 'Bottom bars (B)'],
+      ...(result.layout.top.length > 0 ? [[SCENE_COLOURS.top, 'Top bars over the supports (T)'] as [string, string]] : []),
+      [tf.reversal ? SCENE_COLOURS.W : SCENE_COLOURS.hanger, `Top bars, full length (${role})`],
+      [SCENE_COLOURS.link, 'Links'],
+      [SCENE_COLOURS.slab, 'Concrete'],
+      ...loads,
+    ];
+  }
+  const twoWay = result.kind === 'two-way';
+  return [
+    [SCENE_COLOURS.bottom, twoWay ? 'Bottom bars, short span (B1)' : 'Bottom bars (B1)'],
+    ...(twoWay ? [[SCENE_COLOURS.bottomY, 'Bottom bars, long span (B2)'] as [string, string]] : [[SCENE_COLOURS.distribution, 'Distribution bars'] as [string, string]]),
+    ...((result.layout.top.length > 0 || !!result.layout.topFull || !!result.layout.twoWay?.topMesh || Object.keys(result.layout.twoWay?.topEdges ?? {}).length > 0) ? [[SCENE_COLOURS.top, 'Top bars (T1)'] as [string, string]] : []),
+    ...(result.layout.twoWay?.corners ? [[SCENE_COLOURS.corner, 'Corner bars (top and bottom)'] as [string, string]] : []),
+    [SCENE_COLOURS.slab, 'Concrete'],
+    ...loads,
+  ];
+}
+
 /** Interactive 3D model. three.js is downloaded the first time this mounts (or, on phones, when asked). */
-export const Viewer3D = forwardRef<Viewer3DHandle, { result: SlabResult }>(function Viewer3D({ result }, ref) {
+export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(function Viewer3D({ result }, ref) {
   const [requested, setRequested] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768);
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [showLoads, setShowLoads] = useState(false);
@@ -69,7 +97,7 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: SlabResult }>(funct
         const [THREE, { OrbitControls }, mod, stage] = await Promise.all([
           import('three'),
           import('three/examples/jsm/controls/OrbitControls.js'),
-          import('../three/slabScene'),
+          import('../three/scene'),
           import('../three/stage'),
         ]);
         if (cancelled || !host.current) return;
@@ -143,13 +171,13 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: SlabResult }>(funct
       c.scene.remove(c.model);
       c.mod.disposeScene(c.model);
     }
-    c.model = c.mod.buildSlabScene(result, { showLoads });
+    c.model = c.mod.buildScene(result, { showLoads });
     c.scene.add(c.model);
     c.box = c.stage.fitStage(c.model, result, { ground: c.ground, labels: c.labels, sun: c.sun }, 0.024);
     // the section cut runs along the span through the middle of the slab
     c.cut.set(new c.THREE.Vector3(0, 0, -1), c.box.getCenter(new c.THREE.Vector3()).z);
     // re-frame when the model's size changes noticeably (new geometry), keep the student's view otherwise
-    const total = result.layout.spans.reduce((a, s) => a + s, 0) + result.layout.h;
+    const total = result.layout.spans.reduce((a, s) => a + s, 0) + memberDepth(result);
     if (!c.lastSize || Math.abs(total - c.lastSize) / c.lastSize > 0.2) c.home(view);
     c.lastSize = total;
   }, [state, result, showLoads]);
@@ -172,20 +200,12 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: SlabResult }>(funct
     );
   }
 
-  const twoWay = result.kind === 'two-way';
-  const legend: [string, string][] = [
-    [SCENE_COLOURS.bottom, twoWay ? 'Bottom bars, short span (B1)' : 'Bottom bars (B1)'],
-    ...(twoWay ? [[SCENE_COLOURS.bottomY, 'Bottom bars, long span (B2)'] as [string, string]] : [[SCENE_COLOURS.distribution, 'Distribution bars'] as [string, string]]),
-    ...((result.layout.top.length > 0 || !!result.layout.topFull || !!result.layout.twoWay?.topMesh || Object.keys(result.layout.twoWay?.topEdges ?? {}).length > 0) ? [[SCENE_COLOURS.top, 'Top bars (T1)'] as [string, string]] : []),
-    ...(result.layout.twoWay?.corners ? [[SCENE_COLOURS.corner, 'Corner bars (top and bottom)'] as [string, string]] : []),
-    [SCENE_COLOURS.slab, 'Concrete'],
-    ...(showLoads ? ([[SCENE_COLOURS.G, 'Permanent load G'], [SCENE_COLOURS.Q, 'Imposed load Q'], ...(result.input.loads.wk ? [[SCENE_COLOURS.W, 'Wind W']] : [])] as [string, string][]) : []),
-  ];
+  const legend = legendFor(result, showLoads);
 
   return (
     <div className="ec2-3d">
       <div className="ec2-3d-frame">
-        <div className="ec2-3d-canvas" ref={host} role="img" aria-label="3D model of the slab with its supports and reinforcement" />
+        <div className="ec2-3d-canvas" ref={host} role="img" aria-label={`3D model of the ${result.kind === 'beam' ? 'beam' : 'slab'} with its supports and reinforcement`} />
         {state === 'ready' && (
           <div className="ec2-3d-views" role="group" aria-label="View">
             {VIEWS.map((v) => (

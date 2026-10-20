@@ -4,9 +4,9 @@ import {
   PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace, Sprite, SpriteMaterial, Vector3,
   WebGLRenderer, type Material, type Object3D, type Plane,
 } from 'three';
-import type { SlabResult } from '../engine/slab/types';
+import type { MemberResult } from '../engine/member';
 import { richParts } from '../render/richText';
-import { buildSlabScene, disposeScene, labelSpecs, type LabelSpec } from './slabScene';
+import { buildScene, disposeScene, sceneLabels, type LabelSpec } from './scene';
 
 const TONE: Record<NonNullable<LabelSpec['tone']>, string> = { dim: '#1f2937', bar: '#2b3440', top: '#15803d' };
 
@@ -66,7 +66,7 @@ export function addLights(scene: Scene): DirectionalLight {
 }
 
 /** Ground shadow and a faint 1 m grid under the model, the sun aimed at it, labels beside it. Returns the model's box. */
-export function fitStage(model: Object3D, r: SlabResult, stage: { ground: Group; labels: Group; sun: DirectionalLight }, labelHeight: number): Box3 {
+export function fitStage(model: Object3D, r: MemberResult, stage: { ground: Group; labels: Group; sun: DirectionalLight }, labelHeight: number): Box3 {
   const b = new Box3().setFromObject(model);
   const size = b.getSize(new Vector3());
   const centre = b.getCenter(new Vector3());
@@ -88,7 +88,7 @@ export function fitStage(model: Object3D, r: SlabResult, stage: { ground: Group;
   sc.updateProjectionMatrix();
   disposeScene(stage.labels);
   stage.labels.clear();
-  for (const spec of labelSpecs(r)) stage.labels.add(labelSprite(spec, labelHeight));
+  for (const spec of sceneLabels(r)) stage.labels.add(labelSprite(spec, labelHeight));
   return b;
 }
 
@@ -103,7 +103,8 @@ export function applyLook(model: Object3D, o: { xray: boolean; cut: Plane | null
     }
     const mat = m.material;
     if (mat.userData.concrete) {
-      const isSlab = obj.name === 'slab-body' || obj.name === 'slab';
+      // the slab, or a beam's web and flange: the main concrete, drawn lightest when see-through
+      const isSlab = /^(slab|flange)(-body)?$/.test(obj.name);
       mat.transparent = o.xray;
       mat.opacity = o.xray ? (isSlab ? 0.3 : 0.55) : 1;
       mat.depthWrite = !o.xray;
@@ -133,7 +134,7 @@ export function frame(camera: PerspectiveCamera, box: Box3, dir: [number, number
  * A 3D picture of the design for the PDF, drawn off screen at a fixed 3D view (see-through concrete, labels on).
  * Returns a PNG data URL, or '' when the browser cannot draw WebGL.
  */
-export function renderSnapshot(r: SlabResult, size: { width: number; height: number } = { width: 1600, height: 1000 }): string {
+export function renderSnapshot(r: MemberResult, size: { width: number; height: number } = { width: 1600, height: 1000 }): string {
   let renderer: WebGLRenderer | null = null;
   let model: Group | null = null;
   const stage = { ground: new Group(), labels: new Group(), sun: null as unknown as DirectionalLight };
@@ -150,7 +151,7 @@ export function renderSnapshot(r: SlabResult, size: { width: number; height: num
     scene.background = new Color('#f3f6f4');
     stage.sun = addLights(scene);
     scene.add(stage.ground, stage.labels);
-    model = buildSlabScene(r, { showLoads: false });
+    model = buildScene(r, { showLoads: false });
     scene.add(model);
     applyLook(model, { xray: true, cut: null });
     const box = fitStage(model, r, stage, 0.032);

@@ -14,16 +14,16 @@ export { SCENE_COLOURS };
 const DISPLAY_WIDTH = 3000;
 const SUPPORT_DEPTH = 400;
 
-interface Bar { a: Vector3; b: Vector3; dia: number }
+export interface Bar { a: Vector3; b: Vector3; dia: number }
 
 /** n positions at spacing s, centred on 0, filling `length` (floor(length/s) + 1 bars) */
-function spread(length: number, s: number): number[] {
+export function spread(length: number, s: number): number[] {
   if (!(s > 0) || !(length >= 0)) return [];
   const n = Math.floor(length / s + 1e-9) + 1;
   return Array.from({ length: n }, (_, i) => -((n - 1) * s) / 2 + i * s);
 }
 
-function barMesh(name: string, bars: Bar[], colour: string): InstancedMesh | null {
+export function barMesh(name: string, bars: Bar[], colour: string): InstancedMesh | null {
   if (bars.length === 0) return null;
   const mesh = new InstancedMesh(new CylinderGeometry(1, 1, 1, 14), new MeshStandardMaterial({ color: colour, roughness: 0.38, metalness: 0.55 }), bars.length);
   const up = new Vector3(0, 1, 0);
@@ -40,7 +40,7 @@ function barMesh(name: string, bars: Bar[], colour: string): InstancedMesh | nul
   return mesh;
 }
 
-function box(name: string, min: Vector3, max: Vector3, colour: string, opts: { opacity?: number; edges?: boolean } = {}): Object3D {
+export function box(name: string, min: Vector3, max: Vector3, colour: string, opts: { opacity?: number; edges?: boolean } = {}): Object3D {
   const size = max.clone().sub(min);
   const mat = new MeshStandardMaterial({ color: colour, roughness: 0.92, metalness: 0, side: DoubleSide, transparent: opts.opacity !== undefined, opacity: opts.opacity ?? 1, depthWrite: opts.opacity === undefined });
   mat.userData.concrete = true;
@@ -57,7 +57,7 @@ function box(name: string, min: Vector3, max: Vector3, colour: string, opts: { o
   return g;
 }
 
-function arrow(group: Group, x: number, z: number, top: number, kNm2: number, colour: string) {
+export function arrow(group: Group, x: number, z: number, top: number, kNm2: number, colour: string) {
   if (Math.abs(kNm2) < 1e-9) return;
   const len = Math.min(140 + 70 * Math.abs(kNm2), 650);
   const down = kNm2 > 0;
