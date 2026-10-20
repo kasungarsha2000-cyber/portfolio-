@@ -5,8 +5,8 @@
     "src": "../images/logo/ks-logo-green-black.svg?raw",
     "isDynamicEntry": true
   },
-  "_pdfmake-DlNluxPx.js": {
-    "file": "assets/pdfmake-DlNluxPx.js",
+  "_pdfmake-BOnHXIBb.js": {
+    "file": "assets/pdfmake-BOnHXIBb.js",
     "name": "pdfmake",
     "isDynamicEntry": true,
     "imports": [
@@ -35,23 +35,25 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-CdunasdS.js",
+    "file": "assets/main-Cxmnigdl.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,
     "dynamicImports": [
       "src/pdf/calcSheet.ts",
       "../images/logo/ks-logo-green-black.svg?raw",
+      "src/three/stage.ts",
       "node_modules/three/build/three.module.js",
       "node_modules/three/examples/jsm/controls/OrbitControls.js",
-      "src/three/slabScene.ts"
+      "src/three/slabScene.ts",
+      "src/three/stage.ts"
     ],
     "css": [
       "assets/main-DE1VKizr.css"
     ]
   },
   "src/pdf/calcSheet.ts": {
-    "file": "assets/calcSheet-DwzXkGeE.js",
+    "file": "assets/calcSheet-DggSgHOe.js",
     "name": "calcSheet",
     "src": "src/pdf/calcSheet.ts",
     "isDynamicEntry": true,
@@ -59,18 +61,29 @@
       "src/main.tsx"
     ],
     "dynamicImports": [
-      "_pdfmake-DlNluxPx.js",
+      "_pdfmake-BOnHXIBb.js",
       "node_modules/pdfmake/build/vfs_fonts.js?raw"
     ]
   },
   "src/three/slabScene.ts": {
-    "file": "assets/slabScene-BaWvEpNz.js",
+    "file": "assets/slabScene-C1B5-QsK.js",
     "name": "slabScene",
     "src": "src/three/slabScene.ts",
     "isDynamicEntry": true,
     "imports": [
       "node_modules/three/build/three.module.js",
       "src/main.tsx"
+    ]
+  },
+  "src/three/stage.ts": {
+    "file": "assets/stage-Cp4HXzBs.js",
+    "name": "stage",
+    "src": "src/three/stage.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/three/build/three.module.js",
+      "src/main.tsx",
+      "src/three/slabScene.ts"
     ]
   }
 }

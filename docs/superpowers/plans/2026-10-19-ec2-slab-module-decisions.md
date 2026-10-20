@@ -163,3 +163,28 @@ Owner's brief: the calc sheet should read like a student's exam answer, step by 
   - two-way: 33 pages;
   - aligned working, the sketches, subscripts and the National Annex values group all print correctly.
 - **Final review:** a self-review of the diff only (no separate reviewer was run for this round).
+
+## Report and subscript fixes (owner's request, 2026-10-20)
+
+- **Subscripts:** starred symbols (m*_x, φ*_s) and subscripts holding Greek letters or decimals (Δc_dur,γ, f_ctk,0.05) are now set properly. `render/typography.test.ts` checks that no note, title, warning or caption of nine designs keeps a raw underscore.
+- **PDF report order:**
+  1. cover page (title, member, verdict band, project details, reinforcement);
+  2. disclaimer (scope limits, standards' copyright, no AI in the numbers, no warranty);
+  3. about the tool (how to read the Ref. | Calculation | Output layout, units and conventions, method, editions);
+  4. contents and a list of figures, each with page numbers;
+  5. 1 Input data in grouped tables, ending with the 3D view (Figure 1);
+  6. 2 Results summary (reinforcement schedule, checks, utilisation chart);
+  7. 3 Calculation, with numbered sections 3.1 … and numbered figures;
+  8. 4 References.
+- **Formatting:**
+  - body text at 1.5 line spacing (tables and notes slightly tighter so the equations stay with their text);
+  - 15 mm side margins;
+  - a header (logo, report and member) and a footer (page x of y) from page 2;
+  - the cover carries its own foot line.
+  - Ruling: each calc section heading is a separate heading above its table rather than a repeated table header row, because pdfmake records a repeated header row's contents entry on the table's last page. A page-break rule keeps a heading off the foot of a page. Cost if wrong: none.
+- **3D image in every report:** the student's own 3D view is used when the 3D tab is open; otherwise the PDF button draws one off screen (`three/stage.ts`, shared with the viewer). If WebGL is off, the report says the image is not available.
+- **Checks:**
+  - sample PDFs built in Node and in the browser;
+  - single span: 24 pages, without the 3D image (Node);
+  - two-way custom annex: 31 pages, from the browser, with the 3D image after the inputs;
+  - pages rendered with PyMuPDF and read.
