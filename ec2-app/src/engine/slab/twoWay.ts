@@ -16,7 +16,7 @@ import type { SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
 import type { Check, Quantity, Step, StepGroup } from '../report/types';
-import { allOf, barsStep, chooseBars, crackAccept, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, validateCommon, verdict, type BarChoice } from './common';
+import { allOf, barsStep, chooseBars, crackAccept, depthStep, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, validateCommon, verdict, withDepth, type BarChoice } from './common';
 import { docsFor, profileLabel } from './oneWay';
 import type { PanelEdge, SectionDesign, SlabResult, TwoWaySlabInput } from './types';
 
@@ -95,7 +95,9 @@ function run(original: TwoWaySlabInput): SlabResult {
       id: 'method', title: 'Method of analysis', refs: [{ doc: 'EN1992-1-1', clause: '5.4' }, { doc: 'EN1992-1-1', clause: '3.1.3(4)' }], status: 'info',
       note: 'Linear elastic plate analysis (Adini–Clough–Melosh finite elements, 24 × 24 mesh), ν = 0.2. Continuous edges are modelled as fixed, the usual single-panel idealisation; simply supported edges hold the corners down.',
     }),
-    step({ id: 'leff-x', title: 'Effective span, short direction l_x', refs: leffRefs, latexSymbolic: 'l_x = l_{n,x} + a_1 + a_2', latexSubstituted: `l_x = ${input.lxClear} + ${texNum(side(edges.left), 1)} + ${texNum(side(edges.right), 1)}`, result: q('l_x', lx, 'mm', 0) }),
+    step({ id: 'leff-x', title: 'Effective span, short direction l_x', refs: leffRefs,
+      parts: [{ latexSymbolic: 'a = \\min(h/2;\\ t/2)', latexSubstituted: `a = \\min(${h}/2;\\ ${input.supportWidth}/2) = \\min(${texNum(h / 2, 1)};\\ ${texNum(input.supportWidth / 2, 1)})`, result: q('a', a, 'mm', 1) }],
+      latexSymbolic: 'l_x = l_{n,x} + a_1 + a_2', latexSubstituted: `l_x = ${input.lxClear} + ${texNum(side(edges.left), 1)} + ${texNum(side(edges.right), 1)}`, result: q('l_x', lx, 'mm', 0) }),
     step({ id: 'leff-y', title: 'Effective span, long direction l_y', refs: leffRefs, latexSymbolic: 'l_y = l_{n,y} + a_1 + a_2', latexSubstituted: `l_y = ${input.lyClear} + ${texNum(side(edges.bottom), 1)} + ${texNum(side(edges.top), 1)}`, result: q('l_y', ly, 'mm', 0) }),
     step({ id: 'span-type', title: 'One-way or two-way?', refs: [{ doc: 'EN1992-1-1', clause: '5.3.1(5)' }], status: suggestion.type === 'one-way' ? 'warn' : 'info', note: suggestion.reason }),
     step({
@@ -109,7 +111,7 @@ function run(original: TwoWaySlabInput): SlabResult {
     }),
     step({
       id: 'wood-armer', title: 'Design moments including twisting (Wood–Armer)', refs: [{ doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
-      latexSymbolic: 'm^{*}_{x} = m_x \\pm |m_{xy}|,\\quad m^{*}_{y} = m_y \\pm |m_{xy}|',
+      parts: [{ latexSymbolic: 'm^{*}_{x} = m_x \\pm |m_{xy}|' }, { latexSymbolic: 'm^{*}_{y} = m_y \\pm |m_{xy}|' }],
       note: `Bars run in x and y only, so the twisting moment m_xy is added to the bending moments (+ for bottom bars, − for top bars; when one direction would go the wrong way it is set to zero and the other takes m_xy²/|m|). Bottom: m*_x = ${fmt(S.design.mxBottom / 1000, 2)}, m*_y = ${fmt(S.design.myBottom / 1000, 2)} kNm/m, outside the corner zones (0.2·l_x squares at held corners, which get corner bars). Top along continuous edges: left/right ${fmt(S.design.edgeTop.left / 1000, 2)} / ${fmt(S.design.edgeTop.right / 1000, 2)}, bottom/top ${fmt(S.design.edgeTop.bottom / 1000, 2)} / ${fmt(S.design.edgeTop.top / 1000, 2)} kNm/m.`,
     }),
   ];
@@ -166,16 +168,16 @@ function run(original: TwoWaySlabInput): SlabResult {
   const checks: Check[] = [];
   let allFlexOk = true;
   const noSec = { dia: 0, spacing: 0, AsProv: 0 };
-  const flexGroup = (id: string, title: string, M: number, choice: BarChoice, tried: BarChoice[], label: string) => {
+  const flexGroup = (id: string, title: string, M: number, choice: BarChoice, tried: BarChoice[], label: string, outerDia?: number) => {
     const f = designFlexure({ MEd: M, b: 1000, d: choice.d, fcd, fyd, c, delta: 1 }, p);
     allFlexOk &&= f.value.ok;
     const AsReq = f.value.ok ? f.value.AsReq : choice.AsMax;
-    groups.push({ id, title, steps: [...f.steps, barsStep('bars', label, { ...choice, AsReq }, tried, !manual)] });
+    groups.push({ id, title, steps: [...withDepth(f.steps, depthStep({ h, cnom: choice.cnom, dia: choice.dia, d: choice.d, outerDia })), barsStep('bars', label, { ...choice, AsReq }, tried, !manual)] });
     return AsReq;
   };
   const AsX = flexGroup('bending-x', 'Bending — short span l_x (bottom, outer layer)', MxBot, X, bx.tried, 'Bottom bars in x provided');
   sections.push({ name: 'Short span (x)', face: 'bottom', MEd: MxBot, d: X.d, dia: X.dia, spacing: X.spacing, AsReq: AsX, AsProv: X.AsProv, secondary: { dia: Y.dia, spacing: Y.spacing, AsProv: Y.AsProv } });
-  const AsY = flexGroup('bending-y', 'Bending — long span l_y (bottom, inner layer)', MyBot, Y, by.tried, 'Bottom bars in y provided');
+  const AsY = flexGroup('bending-y', 'Bending — long span l_y (bottom, inner layer)', MyBot, Y, by.tried, 'Bottom bars in y provided', X.dia);
   sections.push({ name: 'Long span (y)', face: 'bottom', MEd: MyBot, d: Y.d, dia: Y.dia, spacing: Y.spacing, AsReq: AsY, AsProv: Y.AsProv, secondary: { dia: X.dia, spacing: X.spacing, AsProv: X.AsProv } });
   groups[1].steps.push(...X.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${X.dia})` })));
   checks.push(makeCheck('flexure-x', 'Bending — short span (A_s,req / A_s,prov)', q('A_{s,req}', AsX, 'mm²/m', 1), q('A_{s,prov}', X.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
@@ -216,7 +218,7 @@ function run(original: TwoWaySlabInput): SlabResult {
       })],
     });
     const AsTx = flexGroup('bending-top-x-reversal', 'Bending — top bars in x for load reversal', Mtx, TX, tx.tried, 'Top bars in x provided');
-    const AsTy = flexGroup('bending-top-y-reversal', 'Bending — top bars in y for load reversal', Mty, TY, ty.tried, 'Top bars in y provided');
+    const AsTy = flexGroup('bending-top-y-reversal', 'Bending — top bars in y for load reversal', Mty, TY, ty.tried, 'Top bars in y provided', TX.dia);
     sections.push({ name: 'Top, short span (uplift)', face: 'top', MEd: Mtx, d: TX.d, dia: TX.dia, spacing: TX.spacing, AsReq: AsTx, AsProv: TX.AsProv, secondary: { dia: TY.dia, spacing: TY.spacing, AsProv: TY.AsProv }, reversal: true });
     sections.push({ name: 'Top, long span (uplift)', face: 'top', MEd: Mty, d: TY.d, dia: TY.dia, spacing: TY.spacing, AsReq: AsTy, AsProv: TY.AsProv, secondary: { dia: TX.dia, spacing: TX.spacing, AsProv: TX.AsProv }, reversal: true });
     checks.push(makeCheck('flexure-top-x-reversal', 'Bending — top bars in x for load reversal (A_s,req / A_s,prov)', q('A_{s,req}', AsTx, 'mm²/m', 1), q('A_{s,prov}', TX.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
@@ -251,7 +253,7 @@ function run(original: TwoWaySlabInput): SlabResult {
       const f = designFlexure({ MEd: Mt, b: 1000, d: pick.best.d, fcd, fyd, c, delta: 1 }, p);
       groups.push({
         id: 'corners', title: 'Corner reinforcement (top and bottom, both directions)',
-        steps: [rule, ...f.steps, barsStep('bars', 'Corner bars provided (each layer)', { ...pick.best, AsReq: f.value.ok ? f.value.AsReq : pick.best.AsMax }, pick.tried, true)],
+        steps: [rule, ...withDepth(f.steps, depthStep({ h, cnom: pick.best.cnom, dia: pick.best.dia, d: pick.best.d })), barsStep('bars', 'Corner bars provided (each layer)', { ...pick.best, AsReq: f.value.ok ? f.value.AsReq : pick.best.AsMax }, pick.tried, true)],
       });
       cornerBars = { dia: pick.best.dia, spacing: pick.best.spacing, length: 0.2 * lx, held: heldCorners as ['left' | 'right', 'bottom' | 'top'][] };
     } else {

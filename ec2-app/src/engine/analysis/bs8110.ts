@@ -64,8 +64,11 @@ export function bs8110Coefficients(a: { lx: number; ly: number; edges: Edges; co
       value: { msx, msy, table: '3.13' },
       steps: [step({
         id: 'bs-coefficients', title: 'BS 8110 coefficients (corners free to lift)', refs: [ref], status: 'info',
-        latexSymbolic: 'm_{sx} = \\alpha_{sx}\\,n\\,l_x^2,\\quad m_{sy} = \\alpha_{sy}\\,n\\,l_x^2',
-        latexSubstituted: `\\alpha_{sx} = ${texNum(msx, 4)},\\quad \\alpha_{sy} = ${texNum(msy, 4)}\\quad (l_y/l_x = ${texNum(r, 2)})`,
+        parts: [
+          { latexSubstituted: `l_y/l_x = ${texNum(ly, 0)}/${texNum(lx, 0)}`, result: { symbol: 'l_y/l_x', value: r, unit: '', digits: 2 } },
+          { result: { symbol: '\\alpha_{sx}', value: msx, unit: '', digits: 4 } },
+          { result: { symbol: '\\alpha_{sy}', value: msy, unit: '', digits: 4 } },
+        ],
         note: `Simply supported panel whose corners may lift. ${interpNote}${beyond}`,
       })],
     };
@@ -80,18 +83,19 @@ export function bs8110Coefficients(a: { lx: number; ly: number; edges: Edges; co
   const msy = row.syPos;
   const mySupport = row.syNeg ?? undefined;
   const ref: Ref = { doc: 'BS8110-1', clause: '3.5.3.4', table: '3.14' };
+  const coefficient = (symbol: string, value: number, digits: number) => ({ result: { symbol, value, unit: '', digits } });
   const parts = [
-    `\\beta_{sx} = ${texNum(msx, 4)}`,
-    ...(mxSupport !== undefined ? [`\\beta_{sx,sup} = ${texNum(mxSupport, 4)}`] : []),
-    `\\beta_{sy} = ${texNum(msy, 3)}`,
-    ...(mySupport !== undefined ? [`\\beta_{sy,sup} = ${texNum(mySupport, 3)}`] : []),
+    { latexSubstituted: `l_y/l_x = ${texNum(ly, 0)}/${texNum(lx, 0)}`, result: { symbol: 'l_y/l_x', value: r, unit: '', digits: 2 } },
+    coefficient('\\beta_{sx}', msx, 4),
+    ...(mxSupport !== undefined ? [coefficient('\\beta_{sx,sup}', mxSupport, 4)] : []),
+    coefficient('\\beta_{sy}', msy, 3),
+    ...(mySupport !== undefined ? [coefficient('\\beta_{sy,sup}', mySupport, 3)] : []),
   ];
   return {
     value: { msx, msy, mxSupport, mySupport, table: '3.14', case: n },
     steps: [step({
       id: 'bs-coefficients', title: 'BS 8110 coefficients (corners held down, torsion steel provided)', refs: [ref], status: 'info',
-      latexSymbolic: 'm_{sx} = \\beta_{sx}\\,n\\,l_x^2,\\quad m_{sy} = \\beta_{sy}\\,n\\,l_x^2',
-      latexSubstituted: `${parts.join(',\\quad ')}\\quad (l_y/l_x = ${texNum(r, 2)})`,
+      parts,
       note: `Panel type: ${row.label} (case ${n} of Table 3.14). "sup" = hogging over a continuous edge. ${interpNote}${beyond}`,
     })],
   };

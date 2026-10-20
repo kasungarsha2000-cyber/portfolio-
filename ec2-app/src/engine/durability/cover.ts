@@ -94,7 +94,7 @@ export function nominalCover(
     step({
       id: 'cmin', title: 'Minimum cover', refs: [{ doc: 'EN1992-1-1', clause: '4.4.1.2(2)P', expression: '4.2' }],
       latexSymbolic: 'c_{min} = \\max\\{c_{min,b};\\ c_{min,dur} + \\Delta c_{dur,\\gamma} - \\Delta c_{dur,st} - \\Delta c_{dur,add};\\ 10\\}',
-      latexSubstituted: `c_{min} = \\max\\{${cminB};\\ ${cminDur} + ${p.deltaCdurGamma} - ${p.deltaCdurSt} - ${p.deltaCdurAdd};\\ 10\\}`,
+      latexSubstituted: `c_{min} = \\max\\{${cminB};\\ ${cminDur} + ${p.deltaCdurGamma} - ${p.deltaCdurSt} - ${p.deltaCdurAdd};\\ 10\\} = \\max\\{${cminB};\\ ${durTerm};\\ 10\\}`,
       result: { symbol: 'c_{min}', value: cmin, unit: 'mm', digits: 0 },
       ndp: ndpBadge(p, 'deltaCdurGamma', '\\Delta c_{dur,\\gamma}', `${p.deltaCdurGamma} mm`),
     }),

@@ -120,7 +120,7 @@ export function arrangements(
 function redistStep(delta: number, p: NdpProfile): Step {
   return step({
     id: 'redistribution', title: 'Redistribution of support moments', refs: [redistRef], status: 'info',
-    latexSymbolic: '\\delta \\ge k_1 + k_2\\,x_u/d,\\quad \\delta \\ge k_5',
+    parts: [{ latexSymbolic: '\\delta \\ge k_1 + k_2\\,x_u/d' }, { latexSymbolic: '\\delta \\ge k_5' }],
     result: { symbol: '\\delta', value: delta, unit: '', digits: 2 },
     note: `Support moments are multiplied by δ = ${delta.toFixed(2)}; x_u/d at the supports is limited accordingly (checked in bending). k5 = ${p.redistribution.k5} for Class B/C steel.`,
   });

@@ -137,7 +137,7 @@ export function slsLoads(a: Loads, p: NdpProfile): Calc<{ characteristic: number
   const steps = [
     step({
       id: 'sls-char', title: 'Characteristic combination', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.14b' }],
-      latexSymbolic: `w_{k} = G_k + Q_k${wT('0')}`, latexSubstituted: `w_{k} = ${n(a.gk)} + ${n(a.qk)}${wS(pw.psi0)}`,
+      latexSymbolic: `w_k = G_k + Q_k${wT('0')}`, latexSubstituted: `w_k = ${n(a.gk)} + ${n(a.qk)}${wS(pw.psi0)}`,
       result: { symbol: 'w_k', value: characteristic, unit: 'kN/m²', digits: 3 },
     }),
     step({

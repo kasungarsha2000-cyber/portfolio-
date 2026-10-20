@@ -45,8 +45,7 @@ describe('single span, Sri Lanka', () => {
     expectRel(resultOf(r, 'shear', 'VEd')!, 20.7694, 1e-5);
     expectRel(resultOf(r, 'shear', 'VRdc')!, 81.333, 1e-5);
     expectRel(resultOf(r, 'deflection', 'ld-basic')!, 60.131, 1e-4);
-    expect(stepIn(r, 'deflection', 'ld-check')!.latexSubstituted).toContain('61.56');
-    expect(stepIn(r, 'deflection', 'ld-check')!.latexSubstituted).toContain('26.50');
+    expect(stepIn(r, 'deflection', 'ld-check')!.compare!.latexSubstituted).toBe('26.50 \\le 61.56');
     expect(stepIn(r, 'cracking', 'crack-exempt')!.status).toBe('pass');
   });
   test('shear check utilisation is 25.5 %', () => {
@@ -60,7 +59,7 @@ describe('single span, recommended values', () => {
   test('A_s,req and l/d', () => {
     expectRel(r.sections[0].AsReq, 339.395, 1e-5);
     expect([r.sections[0].dia, r.sections[0].spacing]).toEqual([10, 225]);
-    expect(stepIn(r, 'deflection', 'ld-check')!.latexSubstituted).toContain('= 62.30'); // 62.295 rounded
+    expect(stepIn(r, 'deflection', 'ld-check')!.compare!.latexSubstituted).toContain('62.30'); // 62.295 rounded
   });
 });
 
@@ -79,7 +78,7 @@ describe('three-span continuous slab', () => {
     const env = r.envelope!;
     expectRel(env.supportHogging[1].M / 1e6, -13.8176, 1e-5);
     expectRel(env.spanSagging[0].M / 1e6, 15.234, 1e-5);
-    expect(stepIn(r, 'bending-support-B', 'xd-limit')!.latexSubstituted).toContain('0.400');
+    expect(stepIn(r, 'bending-support-B', 'xd-limit')!.parts![0].result!.value).toBeCloseTo(0.4, 9);
     expect(r.layout.top.length).toBe(2);
     expect(r.status).toBe('pass');
     assertClean(r);

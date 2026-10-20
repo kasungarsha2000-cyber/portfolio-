@@ -6,6 +6,7 @@ import { step } from '../report/step';
 import type { Calc, Ref, Step } from '../report/types';
 
 const R = (expression: string): Ref => ({ doc: 'EN1992-1-1', clause: '6.2.2(1)', expression });
+const coef = (v: number) => String(Math.round(v * 10000) / 10000);
 
 export function shearNoLinks(
   a: { VEd: number; bw: number; d: number; AsL: number; fck: number; gammaC: number },
@@ -19,22 +20,23 @@ export function shearNoLinks(
   const CRdc = p.CRdc(gammaC);
   const v1 = CRdc * k * (100 * rhoL * fck) ** (1 / 3);
   const vmin = p.vmin(k, fck);
-  const VRdc = Math.max(v1, vmin) * bw * d;
+  const v = Math.max(v1, vmin);
+  const VRdc = v * bw * d;
   const ok = VEd <= VRdc + 1e-9;
   const steps: Step[] = [
     step({
       id: 'k', title: 'Size factor', refs: [R('6.2.a')],
-      latexSymbolic: 'k = 1 + \\sqrt{200/d} \\le 2.0',
-      latexSubstituted: `k = 1 + \\sqrt{200/${texNum(d, 1)}} = ${texNum(kRaw, 3)}`,
+      latexSymbolic: 'k = 1 + \\sqrt{200/d} \\quad (\\le 2.0)',
+      latexSubstituted: `k = 1 + \\sqrt{200/${texNum(d, 1)}}${kRaw > 2 ? ` = ${texNum(kRaw, 3)} > 2.0` : ''}`,
       result: { symbol: 'k', value: k, unit: '', digits: 3 },
-      note: kRaw > 2 ? `${kRaw.toFixed(3)} is capped at 2.0.` : undefined,
+      note: 'd in mm.',
     }),
     step({
       id: 'rhoL', title: 'Tension reinforcement ratio', refs: [R('6.2.a')],
-      latexSymbolic: '\\rho_l = \\dfrac{A_{sl}}{b_w d} \\le 0.02',
-      latexSubstituted: `\\rho_l = \\dfrac{${texNum(AsL, 1)}}{${bw} \\times ${texNum(d, 1)}}`,
+      latexSymbolic: '\\rho_l = \\dfrac{A_{sl}}{b_w d} \\quad (\\le 0.02)',
+      latexSubstituted: `\\rho_l = \\dfrac{${texNum(AsL, 1)}}{${bw} \\times ${texNum(d, 1)}}${rhoRaw > 0.02 ? ` = ${texNum(rhoRaw, 5)} > 0.02` : ''}`,
       result: { symbol: '\\rho_l', value: rhoL, unit: '', digits: 5 },
-      note: rhoRaw > 0.02 ? 'Limited to 0.02.' : 'A_sl is the tension steel extending at least (l_bd + d) beyond the section (Figure 6.3).',
+      note: 'A_sl is the tension steel extending at least (l_bd + d) beyond the section (Figure 6.3).',
     }),
     step({
       id: 'vmin', title: 'Minimum shear strength', refs: [R('6.3N')],
@@ -45,11 +47,23 @@ export function shearNoLinks(
     }),
     step({
       id: 'VRdc', title: 'Shear resistance without shear reinforcement', refs: [R('6.2.a'), R('6.2.b')],
-      latexSymbolic: 'V_{Rd,c} = \\max\\left[C_{Rd,c}\\,k\\,(100\\rho_l f_{ck})^{1/3};\\ v_{min}\\right] b_w d',
-      latexSubstituted: `V_{Rd,c} = \\max\\left[${texNum(CRdc, 3)} \\times ${texNum(k, 3)} \\times (100 \\times ${texNum(rhoL, 5)} \\times ${fck})^{1/3};\\ ${texNum(vmin, 3)}\\right] \\times ${bw} \\times ${texNum(d, 1)}`,
+      parts: [
+        {
+          latexSymbolic: `C_{Rd,c} = ${coef(CRdc * gammaC)}/\\gamma_C`,
+          latexSubstituted: `C_{Rd,c} = ${coef(CRdc * gammaC)}/${gammaC}`,
+          result: { symbol: 'C_{Rd,c}', value: CRdc, unit: '', digits: 3 },
+        },
+        {
+          latexSymbolic: 'v_{Rd,c} = C_{Rd,c}\\,k\\,(100\\rho_l f_{ck})^{1/3}',
+          latexSubstituted: `v_{Rd,c} = ${texNum(CRdc, 3)} \\times ${texNum(k, 3)} \\times (100 \\times ${texNum(rhoL, 5)} \\times ${fck})^{1/3}`,
+          result: { symbol: 'v_{Rd,c}', value: v1, unit: 'MPa', digits: 3 },
+        },
+      ],
+      latexSymbolic: 'V_{Rd,c} = \\max(v_{Rd,c};\\ v_{min})\\,b_w d',
+      latexSubstituted: `V_{Rd,c} = \\max(${texNum(v1, 3)};\\ ${texNum(vmin, 3)}) \\times ${bw} \\times ${texNum(d, 1)} = ${texNum(v, 3)} \\times ${bw} \\times ${texNum(d, 1)}`,
       result: { symbol: 'V_{Rd,c}', value: VRdc / 1000, unit: 'kN/m', digits: 2 },
-      ndp: ndpBadge(p, 'CRdc', 'C_{Rd,c}', `0.18/γ_c = ${texNum(CRdc, 3)}`),
-      note: vmin > v1 ? 'v_min governs (Expression 6.2.b).' : 'Expression 6.2.a governs. σ_cp = 0 (no axial force).',
+      ndp: ndpBadge(p, 'CRdc', 'C_{Rd,c}', `${coef(CRdc * gammaC)}/γ_C = ${texNum(CRdc, 3)}`),
+      note: vmin > v1 ? 'v_min governs (Expression 6.2.b). σ_cp = 0 (no axial force); N in N, lengths in mm.' : 'Expression 6.2.a governs. σ_cp = 0 (no axial force).',
     }),
     step({
       id: 'shear-check', title: 'Shear check',

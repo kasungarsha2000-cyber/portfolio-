@@ -72,7 +72,7 @@ describe('workingRows: one relation per row, exam style', () => {
       compare: { latexSymbolic: 'A_{s,prov} \\ge A_{s,min}', latexSubstituted: '349.1 \\ge 188.3' },
     });
     expect(blocks).toHaveLength(4);
-    expect(blocks[0].map((r) => r.rhs).at(-1)).toBe('188.3\\ \\mathrm{mm^{2}/m}');
+    expect(blocks[0].map((r) => r.rhs).slice(-1)[0]).toBe('188.3\\ \\mathrm{mm^{2}/m}');
     expect(blocks[2].map((r) => r.rhs)).toEqual(['\\max(A_{s,min,1};\\ A_{s,min,2})', '\\max(188.3;\\ 162.5)', '188.3\\ \\mathrm{mm^{2}/m}']);
   });
 

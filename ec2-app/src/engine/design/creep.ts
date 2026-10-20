@@ -21,12 +21,19 @@ export function creepCoefficient(a: { fcm: number; h0: number; RH: number; t0: n
       id: 'phiRH', title: 'Relative humidity factor', refs: [B(fcm <= 35 ? 'B.3a' : 'B.3b')],
       latexSymbolic: fcm <= 35
         ? '\\varphi_{RH} = 1 + \\dfrac{1 - RH/100}{0.1\\,h_0^{1/3}}'
-        : '\\varphi_{RH} = \\left[1 + \\dfrac{1 - RH/100}{0.1\\,h_0^{1/3}}\\,\\alpha_1\\right]\\alpha_2,\\quad \\alpha_1 = (35/f_{cm})^{0.7},\\ \\alpha_2 = (35/f_{cm})^{0.2}',
+        : '\\varphi_{RH} = \\left[1 + \\dfrac{1 - RH/100}{0.1\\,h_0^{1/3}}\\,\\alpha_1\\right]\\alpha_2',
       latexSubstituted: fcm <= 35
         ? `\\varphi_{RH} = 1 + \\dfrac{1 - ${RH}/100}{0.1 \\times ${texNum(h0, 0)}^{1/3}}`
         : `\\varphi_{RH} = \\left[1 + \\dfrac{1 - ${RH}/100}{0.1 \\times ${texNum(h0, 0)}^{1/3}} \\times ${texNum(a1, 4)}\\right] \\times ${texNum(a2, 4)}`,
+      parts: [
+        { latexSymbolic: 'h_0 = 2A_c/u', latexSubstituted: `h_0 = \\dfrac{2 \\times 1000 \\times ${texNum(h0, 0)}}{2 \\times 1000}`, result: { symbol: 'h_0', value: h0, unit: 'mm', digits: 0 } },
+        ...(fcm <= 35 ? [] : [
+          { latexSymbolic: '\\alpha_1 = (35/f_{cm})^{0.7}', latexSubstituted: `\\alpha_1 = (35/${fcm})^{0.7}`, result: { symbol: '\\alpha_1', value: a1, unit: '', digits: 4 } },
+          { latexSymbolic: '\\alpha_2 = (35/f_{cm})^{0.2}', latexSubstituted: `\\alpha_2 = (35/${fcm})^{0.2}`, result: { symbol: '\\alpha_2', value: a2, unit: '', digits: 4 } },
+        ]),
+      ],
       result: { symbol: '\\varphi_{RH}', value: phiRH, unit: '', digits: 3 },
-      note: `Notional size h_0 = 2A_c/u = ${texNum(h0, 0)} mm, taking both faces of the slab as exposed to drying (B.6).`,
+      note: 'Notional size h_0 = 2A_c/u with both faces of the slab exposed to drying (B.6), so h_0 = h. RH in %, h_0 in mm.',
     }),
     step({
       id: 'betaFcm', title: 'Concrete strength factor', refs: [B('B.4')],
@@ -41,8 +48,9 @@ export function creepCoefficient(a: { fcm: number; h0: number; RH: number; t0: n
     }),
     step({
       id: 'phi', title: 'Final creep coefficient', refs: [B('B.1'), B('B.2')],
-      latexSymbolic: '\\varphi(\\infty,t_0) = \\varphi_{RH}\\,\\beta(f_{cm})\\,\\beta(t_0)\\,\\beta_c(\\infty,t_0),\\quad \\beta_c(\\infty,t_0) = 1',
-      latexSubstituted: `\\varphi = ${texNum(phiRH, 3)} \\times ${texNum(betaFcm, 3)} \\times ${texNum(betaT0, 3)}`,
+      latexSymbolic: '\\varphi(\\infty,t_0) = \\varphi_{RH}\\,\\beta(f_{cm})\\,\\beta(t_0)',
+      latexSubstituted: `\\varphi(\\infty,t_0) = ${texNum(phiRH, 3)} \\times ${texNum(betaFcm, 3)} \\times ${texNum(betaT0, 3)}`,
+      note: 'β_c(∞, t_0) = 1 at the end of the design life (B.7).',
       result: { symbol: '\\varphi(\\infty,t_0)', value: phi, unit: '', digits: 2 },
     }),
   ];

@@ -81,8 +81,9 @@ export function concrete(cls: ConcreteClass): Calc<Concrete> {
     step({
       id: 'block', title: 'Rectangular stress block factors',
       refs: [{ doc: 'EN1992-1-1', clause: '3.1.7(3)', expression: '3.19' }, { doc: 'EN1992-1-1', clause: '3.1.7(3)', expression: '3.21' }],
-      latexSymbolic: '\\lambda = 0.8,\\quad \\eta = 1.0,\\quad \\varepsilon_{cu2} = 3.5\\,‰ \\quad (f_{ck} \\le 50\\ \\text{MPa})',
+      parts: [{ latexSymbolic: '\\lambda = 0.8' }, { latexSymbolic: '\\eta = 1.0' }, { latexSymbolic: '\\varepsilon_{cu2} = 3.5\\,‰' }],
       status: 'info',
+      note: 'For f_ck ≤ 50 MPa: the stress block is λx deep with a uniform stress ηf_cd, and the concrete crushes at ε_cu2.',
     }),
   ];
   return { value, steps };

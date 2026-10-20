@@ -47,13 +47,23 @@ export function crackedSteelStress(a: { M: number; As: number; b: number; d: num
   const steps = [
     step({
       id: 'Eeff', title: 'Effective modulus for long-term loading', refs: [R('7.4.3(5)', { expression: '7.20' })],
-      latexSymbolic: 'E_{c,eff} = \\dfrac{E_{cm}}{1 + \\varphi(\\infty,t_0)},\\quad \\alpha_e = E_s/E_{c,eff}',
-      latexSubstituted: `E_{c,eff} = \\dfrac{${texNum(a.Ecm, 0)}}{1 + ${texNum(a.phi, 2)}} = ${texNum(Eeff, 0)}\\ \\text{MPa}`,
+      parts: [{
+        latexSymbolic: 'E_{c,eff} = \\dfrac{E_{cm}}{1 + \\varphi(\\infty,t_0)}',
+        latexSubstituted: `E_{c,eff} = \\dfrac{${texNum(a.Ecm, 0)}}{1 + ${texNum(a.phi, 2)}}`,
+        result: { symbol: 'E_{c,eff}', value: Eeff, unit: 'MPa', digits: 0 },
+      }],
+      latexSymbolic: '\\alpha_e = E_s/E_{c,eff}',
+      latexSubstituted: `\\alpha_e = 200000/${texNum(Eeff, 0)}`,
       result: { symbol: '\\alpha_e', value: alphaE, unit: '', digits: 2 },
     }),
     step({
       id: 'x-cracked', title: 'Neutral axis of the cracked section', refs: [R('7.3.4(2)')],
-      latexSymbolic: 'x = d\\,\\alpha_e\\rho\\left(\\sqrt{1 + \\dfrac{2}{\\alpha_e\\rho}} - 1\\right),\\quad \\rho = A_s/(b d)',
+      parts: [{
+        latexSymbolic: '\\rho = \\dfrac{A_s}{b\\,d}',
+        latexSubstituted: `\\rho = \\dfrac{${texNum(a.As, 1)}}{${a.b} \\times ${texNum(a.d, 1)}}`,
+        result: { symbol: '\\rho', value: rho, unit: '', digits: 5 },
+      }],
+      latexSymbolic: 'x = d\\,\\alpha_e\\rho\\left(\\sqrt{1 + \\dfrac{2}{\\alpha_e\\rho}} - 1\\right)',
       latexSubstituted: `x = ${texNum(a.d, 1)} \\times ${texNum(alphaE, 2)} \\times ${texNum(rho, 5)}\\left(\\sqrt{1 + \\dfrac{2}{${texNum(alphaE * rho, 4)}}} - 1\\right)`,
       result: { symbol: 'x', value: x, unit: 'mm', digits: 1 },
       note: 'Elastic cracked section, tension concrete ignored.',
@@ -103,25 +113,42 @@ export function crackControl(
     wStep,
     step({
       id: 'AsMin-crack', title: 'Minimum reinforcement for crack control', refs: [R('7.3.2(2)', { expression: '7.1' })],
-      latexSymbolic: 'A_{s,min} = \\dfrac{k_c\\,k\\,f_{ct,eff}\\,A_{ct}}{\\sigma_s},\\quad \\sigma_s = f_{yk}',
+      parts: [
+        a.h <= 300
+          ? { result: { symbol: 'k', value: k, unit: '', digits: 3 } }
+          : {
+              latexSymbolic: 'k = 1.0 - 0.35\\,\\dfrac{h - 300}{500} \\quad (\\ge 0.65)',
+              latexSubstituted: `k = 1.0 - 0.35 \\times \\dfrac{${a.h} - 300}{500}${a.h >= 800 ? ` = ${texNum(1 - (0.35 * (a.h - 300)) / 500, 3)} < 0.65` : ''}`,
+              result: { symbol: 'k', value: k, unit: '', digits: 3 },
+            },
+        { latexSymbolic: 'A_{ct} = b\\,h/2', latexSubstituted: `A_{ct} = ${a.b} \\times ${a.h}/2`, result: { symbol: 'A_{ct}', value: Act, unit: 'mm²/m', digits: 0 } },
+      ],
+      latexSymbolic: 'A_{s,min} = \\dfrac{k_c\\,k\\,f_{ct,eff}\\,A_{ct}}{f_{yk}}',
       latexSubstituted: `A_{s,min} = \\dfrac{${kc} \\times ${texNum(k, 3)} \\times ${texNum(a.fctm, 3)} \\times ${texNum(Act, 0)}}{${a.fyk}}`,
       result: { symbol: 'A_{s,min}', value: AsMin, unit: 'mm²/m', digits: 1 },
+      compare: { latexSymbolic: 'A_{s,prov} \\ge A_{s,min}', latexSubstituted: `${texNum(a.AsProv, 1)} ${minOk ? '\\ge' : '<'} ${texNum(AsMin, 1)}\\ \\text{mm}^2/\\text{m}` },
       status: minOk ? 'pass' : 'fail',
-      note: 'k_c = 0.4 (bending, no axial force, Expression 7.2); A_ct = b·h/2; f_ct,eff = f_ctm.',
+      note: `k_c = 0.4 (bending, no axial force, Expression 7.2); k for h = ${a.h} mm (h ≤ 300 mm: k = 1.0; h ≥ 800 mm: k = 0.65); σ_s = f_yk; f_ct,eff = f_ctm.`,
     }),
     step({
       id: 'maxdia', title: 'Maximum bar diameter (Table 7.2N, adjusted by 7.6N)', refs: [R('7.3.3(2)', { table: '7.2N' }), R('7.3.3(2)', { expression: '7.6N' })],
-      latexSymbolic: '\\phi_s = \\phi^*_s\\,\\dfrac{f_{ct,eff}}{2.9}\\,\\dfrac{k_c h_{cr}}{2(h - d)}',
-      latexSubstituted: `\\phi_s = ${texNum(dStar, 1)} \\times \\dfrac{${texNum(a.fctm, 3)}}{2.9} \\times \\dfrac{0.4 \\times ${texNum(hcr, 0)}}{2(${a.h} - ${texNum(a.d, 1)})}`,
+      parts: [
+        { result: { symbol: '\\phi^*_s', value: dStar, unit: 'mm', digits: 1 } },
+        { latexSymbolic: 'h_{cr} = h/2', latexSubstituted: `h_{cr} = ${a.h}/2`, result: { symbol: 'h_{cr}', value: hcr, unit: 'mm', digits: 0 } },
+      ],
+      latexSymbolic: '\\phi_{s,max} = \\phi^*_s\\,\\dfrac{f_{ct,eff}}{2.9}\\,\\dfrac{k_c h_{cr}}{2(h - d)}',
+      latexSubstituted: `\\phi_{s,max} = ${texNum(dStar, 1)} \\times \\dfrac{${texNum(a.fctm, 3)}}{2.9} \\times \\dfrac{0.4 \\times ${texNum(hcr, 0)}}{2(${a.h} - ${texNum(a.d, 1)})}`,
       result: { symbol: '\\phi_{s,max}', value: maxDia, unit: 'mm', digits: 1 },
+      compare: { latexSymbolic: '\\phi \\le \\phi_{s,max}', latexSubstituted: `${a.barDia} ${diaOk ? '\\le' : '>'} ${texNum(maxDia, 1)}\\ \\text{mm}` },
       status: diaOk ? 'pass' : 'info',
-      note: `σ_s = ${texNum(a.sigmaS, 1)} MPa; table values interpolated linearly in σ_s. Bar used: ${a.barDia} mm.`,
+      note: `φ*_s from Table 7.2N for σ_s = ${texNum(a.sigmaS, 1)} MPa and w_max = ${wmax} mm, interpolated linearly in σ_s; Expression 7.6N adjusts it for bending.`,
     }),
     step({
       id: 'maxspacing', title: 'Maximum bar spacing (Table 7.3N)', refs: [R('7.3.3(2)', { table: '7.3N' })],
       result: { symbol: 's_{max}', value: maxSpacing, unit: 'mm', digits: 0 },
+      compare: { latexSymbolic: 's \\le s_{max}', latexSubstituted: `${a.spacing} ${spOk ? '\\le' : '>'} ${texNum(maxSpacing, 0)}\\ \\text{mm}` },
       status: spOk ? 'pass' : 'info',
-      note: `Spacing used: ${a.spacing} mm.`,
+      note: `From Table 7.3N for σ_s = ${texNum(a.sigmaS, 1)} MPa and w_max = ${wmax} mm, interpolated linearly in σ_s.`,
     }),
     step({
       id: 'crack-check', title: 'Crack control check', refs: [R('7.3.3(2)')],

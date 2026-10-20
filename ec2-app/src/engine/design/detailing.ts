@@ -36,10 +36,13 @@ export function topBarExtension(a: {
     steps: [step({
       id: `top-ext-${a.side}`, title: `Top bar length beyond the ${a.side} face of the support`,
       refs: [{ doc: 'EN1992-1-1', clause: '9.2.1.3(2)' }, { doc: 'EN1992-1-1', clause: '9.3.1.1(4)' }],
-      latexSymbolic: 'l = x_0 + a_l + l_{bd},\\quad a_l = d',
-      latexSubstituted: `l = ${texNum(fromFace, 0)} + ${texNum(a.d, 0)} + ${texNum(a.lbd, 0)}`,
+      parts: [{
+        latexSymbolic: 'l_{req} = x_0 + a_l + l_{bd}',
+        latexSubstituted: `l_{req} = ${texNum(fromFace, 0)} + ${texNum(a.d, 0)} + ${texNum(a.lbd, 0)}`,
+        result: { symbol: 'l_{req}', value: fromFace + a.d + a.lbd, unit: 'mm', digits: 0 },
+      }],
       result: { symbol: 'l', value: length, unit: 'mm', digits: 0 },
-      note: 'x₀ = distance from the support face to where the hogging moment envelope returns to zero; rounded up to 25 mm.',
+      note: 'x₀ = distance from the support face to where the hogging moment envelope returns to zero; a_l = d (shift of the moment curve); the length provided is l_req rounded up to 25 mm.',
     })],
   };
 }
@@ -52,9 +55,10 @@ export function partialFixityTop(a: { MspanMax: number; adjacentSpan: number; at
     value: { M, length },
     steps: [step({
       id: 'partial-fixity', title: 'Top steel for partial fixity not modelled in the analysis', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.2(2)' }],
-      latexSymbolic: `M = ${f}\\,M_{span,max},\\quad l \\ge 0.2\\,l_{adj}`,
-      latexSubstituted: `M = ${f} \\times ${texNum(a.MspanMax / 1e6, 2)} = ${texNum(M / 1e6, 2)}\\ \\text{kNm/m},\\quad l = 0.2 \\times ${texNum(a.adjacentSpan, 0)} = ${texNum(length, 0)}\\ \\text{mm}`,
+      latexSymbolic: `M = ${f}\\,M_{span,max}`,
+      latexSubstituted: `M = ${f} \\times ${texNum(a.MspanMax / 1e6, 2)}`,
       result: { symbol: 'M', value: M / 1e6, unit: 'kNm/m', digits: 2 },
+      compare: { latexSymbolic: 'l = 0.2\\,l_{adj}', latexSubstituted: `l = 0.2 \\times ${texNum(a.adjacentSpan, 0)}`, result: { symbol: 'l', value: length, unit: 'mm', digits: 0 } },
       note: a.atEnd ? 'End support: 15 % of the maximum moment in the adjacent span.' : '25 % of the maximum moment in the adjacent span.',
     })],
   };
@@ -66,9 +70,9 @@ export function secondarySteel(AsMain: number): Calc<number> {
     value: As,
     steps: [step({
       id: 'secondary', title: 'Secondary (transverse) reinforcement', refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.1(2)' }],
-      latexSymbolic: 'A_{s,sec} \\ge 0.2\\,A_{s,main}',
-      latexSubstituted: `A_{s,sec} \\ge 0.2 \\times ${texNum(AsMain, 1)}`,
-      result: { symbol: 'A_{s,sec}', value: As, unit: 'mm²/m', digits: 1 },
+      latexSymbolic: 'A_{s,sec,min} = 0.2\\,A_{s,main}',
+      latexSubstituted: `A_{s,sec,min} = 0.2 \\times ${texNum(AsMain, 1)}`,
+      result: { symbol: 'A_{s,sec,min}', value: As, unit: 'mm²/m', digits: 1 },
     })],
   };
 }

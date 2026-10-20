@@ -227,18 +227,39 @@ export const noBarsMessage = (pick: BarPick) =>
   pick.closest ? `${NO_BARS_MESSAGE} Closest arrangement tried: H${pick.closest.dia} @ ${pick.closest.spacing} — ${pick.closest.reason}.` : NO_BARS_MESSAGE;
 
 export function barsStep(id: string, title: string, best: BarChoice, tried: BarChoice[], auto: boolean): Step {
-  const ok = best.AsProv >= Math.max(best.AsReq, best.AsMin) - 1e-6 && best.spacing <= best.smax;
+  const areaOk = best.AsProv >= Math.max(best.AsReq, best.AsMin) - 1e-6;
+  const ok = areaOk && best.spacing <= best.smax;
   return step({
     id, title, refs: [{ doc: 'EN1992-1-1', clause: '9.3.1.1(3)' }, { doc: 'EN1992-1-1', clause: '9.2.1.1(1)', expression: '9.1N' }],
-    latexSymbolic: 'A_{s,prov} = \\dfrac{1000\\,\\pi\\phi^2/4}{s} \\ge \\max(A_{s,req};\\ A_{s,min})',
-    latexSubstituted: `A_{s,prov} = \\dfrac{1000 \\times \\pi \\times ${best.dia}^2/4}{${best.spacing}} = ${texNum(best.AsProv, 1)} ${ok ? '\\ge' : '<'} ${texNum(Math.max(best.AsReq, best.AsMin), 1)}\\ \\text{mm}^2/\\text{m}`,
+    latexSymbolic: 'A_{s,prov} = \\dfrac{1000\\,\\pi\\phi^2/4}{s}',
+    latexSubstituted: `A_{s,prov} = \\dfrac{1000 \\times \\pi \\times ${best.dia}^2/4}{${best.spacing}}`,
     result: { symbol: `\\text{H${best.dia} @ ${best.spacing}}`, value: best.AsProv, unit: 'mm²/m', digits: 1 },
+    compare: {
+      latexSymbolic: 'A_{s,prov} \\ge \\max(A_{s,req};\\ A_{s,min})',
+      latexSubstituted: `${texNum(best.AsProv, 1)} ${areaOk ? '\\ge' : '<'} \\max(${texNum(best.AsReq, 1)};\\ ${texNum(best.AsMin, 1)})\\ \\text{mm}^2/\\text{m}`,
+    },
     status: ok ? 'pass' : 'fail',
     note: auto
       ? `Lightest arrangement that passes the checks. Considered: ${tried.map((t) => `H${t.dia} @ ${t.spacing} (${fmt(t.AsProv, 0)})`).join(', ')}.`
       : 'Bars chosen by you.',
   });
 }
+
+/** The effective depth of a bar layer: d = h − c_nom − φ/2, or d = h − c_nom − φ_outer − φ/2 for the inner layer of a mesh. */
+export function depthStep(a: { h: number; cnom: number; dia: number; d: number; outerDia?: number }): Step {
+  const inner = a.outerDia !== undefined;
+  return step({
+    id: 'd', title: inner ? 'Effective depth (inner layer)' : 'Effective depth',
+    refs: [{ doc: 'EN1992-1-1', clause: '4.4.1.1(2)P', expression: '4.1' }],
+    latexSymbolic: inner ? 'd = h - c_{nom} - \\phi_{outer} - \\phi/2' : 'd = h - c_{nom} - \\phi/2',
+    latexSubstituted: inner ? `d = ${a.h} - ${a.cnom} - ${a.outerDia} - ${a.dia}/2` : `d = ${a.h} - ${a.cnom} - ${a.dia}/2`,
+    result: { symbol: 'd', value: a.d, unit: 'mm', digits: Number.isInteger(a.d) ? 0 : 1 },
+    note: inner ? `H${a.dia} bars lie on the H${a.outerDia} bars of the outer layer.` : `H${a.dia} bars with the nominal cover c_nom.`,
+  });
+}
+
+/** A bending group's steps with the effective depth worked out right after M_Ed. */
+export const withDepth = (flexSteps: Step[], depth: Step): Step[] => [flexSteps[0], depth, ...flexSteps.slice(1)];
 
 export const supportLetter = (i: number) => String.fromCharCode(65 + i);
 

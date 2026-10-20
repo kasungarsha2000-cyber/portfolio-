@@ -13,12 +13,12 @@ import { slabMaxSpacing } from '../design/reinforcement';
 import { shearNoLinks } from '../design/shear';
 import { structuralClass } from '../durability/cover';
 import { InputError } from '../errors';
-import { getProfile, listProfiles } from '../ndp';
+import { getProfile, listProfiles, ndpBadge } from '../ndp';
 import type { NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
-import type { Check, DocId, Quantity, Step, StepGroup } from '../report/types';
-import { allOf, barsStep, chooseBars, crackAccept, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, supportLetter, validateCommon, verdict, type BarChoice } from './common';
+import type { Check, DocId, Quantity, Step, StepGroup, Working } from '../report/types';
+import { allOf, barsStep, chooseBars, crackAccept, depthStep, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, supportLetter, validateCommon, verdict, withDepth, type BarChoice } from './common';
 import type { OneWaySlabInput, SectionDesign, SlabResult, TopBarLayout } from './types';
 
 const q = (symbol: string, value: number, unit: string, digits = 2) => ({ symbol, value, unit, digits });
@@ -102,6 +102,15 @@ function run(input: OneWaySlabInput): SlabResult {
   const isCant = (i: number) => (i === 0 && ends.left === 'free') || (i === n - 1 && ends.right === 'free');
   const aSup = input.supportWidths.map((t, s) => (isFree(s) ? 0 : Math.min(h / 2, t / 2)));
   const leff = input.clearSpans.map((ln, i) => ln + aSup[i] + aSup[i + 1]);
+  // a_i = min(h/2; t/2) at a supported end (Figure 5.4), 0 at a free end
+  const supportAllowance = (k: 1 | 2, s: number): Working =>
+    isFree(s)
+      ? { result: q(`a_${k}`, 0, 'mm', 1) }
+      : {
+          latexSymbolic: `a_${k} = \\min(h/2;\\ t/2)`,
+          latexSubstituted: `a_${k} = \\min(${h}/2;\\ ${input.supportWidths[s]}/2) = \\min(${texNum(h / 2, 1)};\\ ${texNum(input.supportWidths[s] / 2, 1)})`,
+          result: q(`a_${k}`, aSup[s], 'mm', 1),
+        };
   const analysisSteps: Step[] = [
     step({
       id: 'method', title: 'Method of analysis', refs: [{ doc: 'EN1992-1-1', clause: '5.4' }], status: 'info',
@@ -110,7 +119,8 @@ function run(input: OneWaySlabInput): SlabResult {
     ...leff.map((l, i) => step({
       id: `leff-${i + 1}`, title: `Effective span ${i + 1}${isCant(i) ? ' (cantilever)' : ''}`,
       refs: [{ doc: 'EN1992-1-1', clause: '5.3.2.2(1)', expression: '5.8' }, { doc: 'EN1992-1-1', clause: '5.3.2.2(1)', figure: '5.4' }],
-      latexSymbolic: 'l_{eff} = l_n + a_1 + a_2,\\quad a_i = \\min\\{h/2;\\ t/2\\}',
+      parts: [supportAllowance(1, i), supportAllowance(2, i + 1)],
+      latexSymbolic: 'l_{eff} = l_n + a_1 + a_2',
       latexSubstituted: `l_{eff} = ${input.clearSpans[i]} + ${texNum(aSup[i], 1)} + ${texNum(aSup[i + 1], 1)}`,
       result: q('l_{eff}', l, 'mm', 0),
     })),
@@ -229,7 +239,7 @@ function run(input: OneWaySlabInput): SlabResult {
     groups.push({
       id: `bending-span-${i + 1}`, title: `Bending — span ${i + 1} (bottom bars)`,
       ...(Mbot[i] > 0 ? { focus: { x: env.spanSagging[i].x, value: Mbot[i] / 1e6, unit: 'kNm/m' } } : {}),
-      steps: [...f.steps, barsStep('bars', 'Bottom bars provided', { ...bottom, AsReq: Math.max(AsReq, 0) }, bottomPick.tried, !manual)],
+      steps: [...withDepth(f.steps, depthStep({ h, cnom: bottom.cnom, dia: bottom.dia, d: bottom.d })), barsStep('bars', 'Bottom bars provided', { ...bottom, AsReq: Math.max(AsReq, 0) }, bottomPick.tried, !manual)],
     });
   }
   const AsReqBottomMax = Math.max(...sections.map((s) => s.AsReq));
@@ -243,7 +253,7 @@ function run(input: OneWaySlabInput): SlabResult {
     groups.push({
       id: `bending-support-${letter}`, title: `Bending — support ${letter} (top bars${t.partial ? ', partial fixity' : ''})`,
       ...(t.partial ? {} : { focus: { x: supportX[t.s], value: -t.M / 1e6, unit: 'kNm/m' } }),
-      steps: [...f.steps, barsStep('bars', 'Top bars provided', { ...t.choice, AsReq }, t.tried, !manual)],
+      steps: [...withDepth(f.steps, depthStep({ h, cnom: t.choice.cnom, dia: t.choice.dia, d: t.choice.d })), barsStep('bars', 'Top bars provided', { ...t.choice, AsReq }, t.tried, !manual)],
     });
     groups[1].steps.push(...t.choice.coverSteps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} (top bars at ${letter}, H${t.choice.dia})` })));
     checks.push(makeCheck(`flexure-support-${letter}`, `Bending — support ${letter} (A_s,req / A_s,prov)`, q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', t.choice.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
@@ -264,7 +274,7 @@ function run(input: OneWaySlabInput): SlabResult {
           result: q('M_{Ed,uplift}', rv.M / 1e6, 'kNm/m'),
           note: 'The uplift combination puts a net upward load on the slab, so the spans hog. A top layer runs the full length, in addition to any top bars over the supports; the bottom bars carry the sagging that uplift causes over the supports, so lap them across interior supports.',
         }),
-        ...f.steps,
+        ...withDepth(f.steps, depthStep({ h, cnom: rv.choice.cnom, dia: rv.choice.dia, d: rv.choice.d })),
         barsStep('bars', 'Top bars for load reversal provided', { ...rv.choice, AsReq }, rv.tried, !manual),
       ],
     });
@@ -280,9 +290,12 @@ function run(input: OneWaySlabInput): SlabResult {
       ...smaxSec.steps,
       step({
         id: 'clear-spacing', title: 'Minimum clear distance between bars', refs: [{ doc: 'EN1992-1-1', clause: '8.2(2)' }],
-        latexSymbolic: 's_{clear} \\ge \\max(k_1\\phi;\\ d_g + k_2;\\ 20)',
-        latexSubstituted: `${bottom.spacing - bottom.dia} \\ge \\max(${p.clearSpacing.k1} \\times ${bottom.dia};\\ ${input.aggregate} + ${p.clearSpacing.k2};\\ 20) = ${clear}`,
+        parts: [{ latexSymbolic: 's_{clear} = s - \\phi', latexSubstituted: `s_{clear} = ${bottom.spacing} - ${bottom.dia}`, result: q('s_{clear}', bottom.spacing - bottom.dia, 'mm', 0) }],
+        latexSymbolic: 's_{clear,min} = \\max(k_1\\phi;\\ d_g + k_2;\\ 20)',
+        latexSubstituted: `s_{clear,min} = \\max(${p.clearSpacing.k1} \\times ${bottom.dia};\\ ${input.aggregate} + ${p.clearSpacing.k2};\\ 20) = \\max(${p.clearSpacing.k1 * bottom.dia};\\ ${input.aggregate + p.clearSpacing.k2};\\ 20)`,
         result: q('s_{clear,min}', clear, 'mm', 0),
+        compare: { latexSymbolic: 's_{clear} \\ge s_{clear,min}', latexSubstituted: `${bottom.spacing - bottom.dia} ${bottom.spacing - bottom.dia >= clear ? '\\ge' : '<'} ${clear}\\ \\text{mm}` },
+        ndp: ndpBadge(p, 'clearSpacing', 'k_1,\\ k_2', `${p.clearSpacing.k1}, ${p.clearSpacing.k2} mm`),
         status: bottom.spacing - bottom.dia >= clear ? 'pass' : 'fail',
       }),
     ],

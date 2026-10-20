@@ -38,9 +38,11 @@ export function spanDepthCheck(
   const rho = Math.max(a.rhoReq, 1e-4); // guard: a vanishing ratio would make l/d unbounded
   const rhoC = a.rhoCompReq ?? 0;
   const useA = rho <= rho0;
-  const basic = useA
-    ? K * (11 + (1.5 * sf * rho0) / rho + 3.2 * sf * (rho0 / rho - 1) ** 1.5)
-    : K * (11 + (1.5 * sf * rho0) / (rho - rhoC) + (sf / 12) * Math.sqrt(rhoC / rho0));
+  // the two terms inside the bracket of 7.16a / 7.16b, shown as an intermediate line
+  const terms = useA
+    ? [(1.5 * sf * rho0) / rho, 3.2 * sf * (rho0 / rho - 1) ** 1.5]
+    : [(1.5 * sf * rho0) / (rho - rhoC), (sf / 12) * Math.sqrt(rhoC / rho0)];
+  const basic = K * (11 + terms[0] + terms[1]);
   const ratio = a.AsReq > 0 ? a.AsProv / a.AsReq : 1;
   // Sri Lanka Table NA.3 note 5 limits A_s,prov/A_s,req (not 310/σ_s) to 1.5
   const ratioUsed = p.asProvRatioCap !== null ? Math.min(ratio, p.asProvRatioCap) : ratio;
@@ -48,10 +50,8 @@ export function spanDepthCheck(
   const f310 = (500 / a.fyk) * ratioUsed;
   const tableLight = p.spanDepth[a.system].light;
   const leffM = a.leff / 1000;
-  const fSpan =
-    a.system === 'flat-slab'
-      ? (a.leff > 8500 && a.brittlePartitions ? 8.5 / leffM : 1)
-      : (a.leff > 7000 && a.brittlePartitions ? 7 / leffM : 1);
+  const spanLimit = a.system === 'flat-slab' ? 8.5 : 7;
+  const fSpan = leffM > spanLimit && a.brittlePartitions ? spanLimit / leffM : 1;
   const allowable = basic * f310 * fSpan;
   const actual = a.leff / a.d;
   const ok = actual <= allowable + 1e-9;
@@ -66,19 +66,21 @@ export function spanDepthCheck(
     }),
     step({
       id: 'rho', title: 'Reinforcement ratios', refs: [ref('7.16.a')],
-      latexSymbolic: '\\rho_0 = 10^{-3}\\sqrt{f_{ck}},\\quad \\rho = A_{s,req}/(b d)',
-      latexSubstituted: `\\rho_0 = 10^{-3}\\sqrt{${a.fck}} = ${texNum(rho0, 5)},\\quad \\rho = ${texNum(rho, 5)}`,
+      parts: [{ latexSymbolic: '\\rho_0 = 10^{-3}\\sqrt{f_{ck}}', latexSubstituted: `\\rho_0 = 10^{-3} \\times \\sqrt{${a.fck}}`, result: { symbol: '\\rho_0', value: rho0, unit: '', digits: 5 } }],
+      latexSymbolic: '\\rho = \\dfrac{A_{s,req}}{b\\,d}',
+      latexSubstituted: `\\rho = \\dfrac{${texNum(a.AsReq, 1)}}{1000 \\times ${texNum(a.d, 1)}}${a.rhoReq < 1e-4 ? ` = ${texNum(a.rhoReq, 6)} < 0.0001` : ''}`,
       result: { symbol: '\\rho', value: rho, unit: '', digits: 5 },
-      note: a.rhoReq < 1e-4 ? 'The required ratio is negligible; 0.0001 is used so the expression stays bounded.' : undefined,
+      note: a.rhoReq < 1e-4 ? 'The required ratio is negligible; 0.0001 is used so the expression stays bounded.' : useA ? 'ρ ≤ ρ₀, so Expression (7.16a) applies.' : 'ρ > ρ₀, so Expression (7.16b) applies.',
     }),
     step({
       id: 'ld-basic', title: 'Basic limiting span/effective depth', refs: [ref(useA ? '7.16.a' : '7.16.b')],
       latexSymbolic: useA
-        ? '\\dfrac{l}{d} = K\\left[11 + 1.5\\sqrt{f_{ck}}\\dfrac{\\rho_0}{\\rho} + 3.2\\sqrt{f_{ck}}\\left(\\dfrac{\\rho_0}{\\rho} - 1\\right)^{3/2}\\right]'
-        : "\\dfrac{l}{d} = K\\left[11 + 1.5\\sqrt{f_{ck}}\\dfrac{\\rho_0}{\\rho - \\rho'} + \\dfrac{1}{12}\\sqrt{f_{ck}}\\sqrt{\\dfrac{\\rho'}{\\rho_0}}\\right]",
-      latexSubstituted: useA
-        ? `\\dfrac{l}{d} = ${K}\\left[11 + 1.5\\sqrt{${a.fck}}\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)}} + 3.2\\sqrt{${a.fck}}\\left(\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)}} - 1\\right)^{3/2}\\right]`
-        : `\\dfrac{l}{d} = ${K}\\left[11 + 1.5\\sqrt{${a.fck}}\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)} - ${texNum(rhoC, 5)}} + \\dfrac{1}{12}\\sqrt{${a.fck}}\\sqrt{\\dfrac{${texNum(rhoC, 5)}}{${texNum(rho0, 5)}}}\\right]`,
+        ? '(l/d)_{basic} = K\\left[11 + 1.5\\sqrt{f_{ck}}\\dfrac{\\rho_0}{\\rho} + 3.2\\sqrt{f_{ck}}\\left(\\dfrac{\\rho_0}{\\rho} - 1\\right)^{3/2}\\right]'
+        : "(l/d)_{basic} = K\\left[11 + 1.5\\sqrt{f_{ck}}\\dfrac{\\rho_0}{\\rho - \\rho'} + \\dfrac{1}{12}\\sqrt{f_{ck}}\\sqrt{\\dfrac{\\rho'}{\\rho_0}}\\right]",
+      latexSubstituted: (useA
+        ? `(l/d)_{basic} = ${K}\\left[11 + 1.5\\sqrt{${a.fck}}\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)}} + 3.2\\sqrt{${a.fck}}\\left(\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)}} - 1\\right)^{3/2}\\right]`
+        : `(l/d)_{basic} = ${K}\\left[11 + 1.5\\sqrt{${a.fck}}\\dfrac{${texNum(rho0, 5)}}{${texNum(rho, 5)} - ${texNum(rhoC, 5)}} + \\dfrac{1}{12}\\sqrt{${a.fck}}\\sqrt{\\dfrac{${texNum(rhoC, 5)}}{${texNum(rho0, 5)}}}\\right]`)
+        + ` = ${K} \\times (11 + ${texNum(terms[0], 2)} + ${texNum(terms[1], 2)})`,
       result: { symbol: '(l/d)_{basic}', value: basic, unit: '', digits: 2 },
       note: basic > 2 * tableLight
         ? `ρ = ${(rho * 100).toFixed(3)} % is far below the ρ = 0.5 % of the "lightly stressed" column of Table 7.4N (l/d = ${tableLight}), and Expression (7.16a) rises steeply as ρ falls, so this limit is large. It follows the standard; for long or thin slabs a calculated check (7.4.3) is more reliable.`
@@ -86,8 +88,13 @@ export function spanDepthCheck(
     }),
     step({
       id: 'f310', title: 'Steel stress modification', refs: [ref('7.17')],
-      latexSymbolic: '\\dfrac{310}{\\sigma_s} = \\dfrac{500}{f_{yk}}\\,\\dfrac{A_{s,prov}}{A_{s,req}}',
-      latexSubstituted: `\\dfrac{310}{\\sigma_s} = \\dfrac{500}{${a.fyk}} \\times ${ratioUsed < ratio ? texNum(ratioUsed, 2) : `\\dfrac{${texNum(a.AsProv, 1)}}{${texNum(a.AsReq, 1)}}`} = ${texNum(f310, 3)}`,
+      parts: [{
+        latexSymbolic: `A_{s,prov}/A_{s,req}${p.asProvRatioCap !== null ? ` \\quad (\\le ${p.asProvRatioCap})` : ''}`,
+        latexSubstituted: `A_{s,prov}/A_{s,req} = \\dfrac{${texNum(a.AsProv, 1)}}{${texNum(a.AsReq, 1)}}${ratioUsed < ratio ? ` = ${texNum(ratio, 3)} > ${p.asProvRatioCap}` : ''}`,
+        result: { symbol: 'A_{s,prov}/A_{s,req}', value: ratioUsed, unit: '', digits: 3 },
+      }],
+      latexSymbolic: '310/\\sigma_s = \\dfrac{500}{f_{yk}} \\times A_{s,prov}/A_{s,req}',
+      latexSubstituted: `310/\\sigma_s = \\dfrac{500}{${a.fyk}} \\times ${texNum(ratioUsed, 3)}`,
       result: { symbol: '310/\\sigma_s', value: f310, unit: '', digits: 3 },
       ndp: p.asProvRatioCap !== null ? ndpBadge(p, 'asProvRatioCap', 'A_{s,prov}/A_{s,req}', `≤ ${p.asProvRatioCap}`) : undefined,
       note: ratioUsed < ratio
@@ -98,14 +105,25 @@ export function spanDepthCheck(
     }),
     step({
       id: 'fspan', title: 'Long-span factor', refs: [ref()],
-      latexSymbolic: a.system === 'flat-slab' ? 'f = 8.5/l_{eff}\\ (l_{eff} > 8.5\\ \\text{m, brittle partitions})' : 'f = 7/l_{eff}\\ (l_{eff} > 7\\ \\text{m, brittle partitions})',
+      ...(fSpan < 1
+        ? { latexSymbolic: `f_{span} = ${spanLimit}/l_{eff}`, latexSubstituted: `f_{span} = ${spanLimit}/${texNum(leffM, 3)}` }
+        : {}),
       result: { symbol: 'f_{span}', value: fSpan, unit: '', digits: 3 },
-      note: fSpan === 1 ? (a.brittlePartitions ? 'Span is short enough; no reduction.' : 'No brittle partitions; no reduction.') : undefined,
+      note: fSpan < 1
+        ? `l_eff = ${texNum(leffM, 2)} m > ${spanLimit} m and the slab carries brittle partitions (l_eff in m).`
+        : a.brittlePartitions ? `l_eff ≤ ${spanLimit} m, so no reduction.` : 'No brittle partitions, so no reduction.',
     }),
     step({
       id: 'ld-check', title: 'Span/effective depth check', refs: [ref()],
-      latexSymbolic: '\\dfrac{l_{eff}}{d} \\le (l/d)_{basic} \\times \\dfrac{310}{\\sigma_s} \\times f_{span}',
-      latexSubstituted: `\\dfrac{${texNum(a.leff, 0)}}{${texNum(a.d, 1)}} = ${texNum(actual, 2)} ${ok ? '\\le' : '>'} ${texNum(basic, 2)} \\times ${texNum(f310, 3)} \\times ${texNum(fSpan, 3)} = ${texNum(allowable, 2)}`,
+      parts: [
+        { latexSubstituted: `l_{eff}/d = \\dfrac{${texNum(a.leff, 0)}}{${texNum(a.d, 1)}}`, result: { symbol: 'l_{eff}/d', value: actual, unit: '', digits: 2 } },
+        {
+          latexSymbolic: '(l/d)_{lim} = (l/d)_{basic} \\times 310/\\sigma_s \\times f_{span}',
+          latexSubstituted: `(l/d)_{lim} = ${texNum(basic, 2)} \\times ${texNum(f310, 3)} \\times ${texNum(fSpan, 3)}`,
+          result: { symbol: '(l/d)_{lim}', value: allowable, unit: '', digits: 2 },
+        },
+      ],
+      compare: { latexSymbolic: 'l_{eff}/d \\le (l/d)_{lim}', latexSubstituted: `${texNum(actual, 2)} ${ok ? '\\le' : '>'} ${texNum(allowable, 2)}` },
       status: ok ? 'pass' : 'fail',
       note: ok ? undefined : 'Increase the slab thickness or provide more tension steel, or check the deflection by calculation (7.4.3).',
     }),

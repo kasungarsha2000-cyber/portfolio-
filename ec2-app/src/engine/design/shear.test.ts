@@ -13,7 +13,7 @@ describe('shearNoLinks (6.2.2)', () => {
     expectRel(r.value.rhoL, 0.003351);
     expectRel(r.value.VRdc, 81332.65, 1e-6);
     expect(r.value.ok).toBe(true);
-    expect(r.steps.find((s) => s.id === 'k')!.note).toMatch(/2\.155.*capped at 2\.0/);
+    expect(r.steps.find((s) => s.id === 'k')!.latexSubstituted).toMatch(/= 2\.155 > 2\.0$/);
     expect(r.steps.find((s) => s.id === 'VRdc')!.note).toMatch(/v_min governs/);
   });
   test('Expression 6.2.a governs for more steel', () => {
