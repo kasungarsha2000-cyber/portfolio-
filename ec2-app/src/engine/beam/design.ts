@@ -193,7 +193,7 @@ function run(input: BeamInput): BeamResult {
     coverGroup,
     { id: 'actions', title: 'Actions and combinations (per metre run)', steps: L.steps },
   ];
-  if (input.na === 'custom' && input.customNa) groups.unshift(customValuesGroup(input.customNa, L.psiGroup, true));
+  if (input.na === 'custom' && input.customNa) groups.unshift(customValuesGroup(input.customNa, L.psiGroup, 'beam'));
   if (L.reversal) warnings.push('Wind uplift reverses the load: both faces are designed.');
 
   // ---------- analysis ----------

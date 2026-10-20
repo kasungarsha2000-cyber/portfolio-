@@ -97,3 +97,18 @@ describe('the National Annex values group does not displace the other groups', (
     }
   });
 });
+
+describe('column values in a student-entered National Annex', () => {
+  test('they start from the chosen profile and reach the engine', () => {
+    const c = customFrom(SRI_LANKA, 'Copy');
+    expect([c.theta0, c.phiMinColumn, c.asMinColumnFactor, c.asMaxColumn, c.asMaxColumnLap]).toEqual([1 / 200, 12, 0.004, 0.06, 0.1]);
+    const p = customProfile({ ...c, asMaxColumn: 0.05 });
+    expect(p.asMaxColumn).toBe(0.05);
+    expect(p.phiMinColumn).toBe(12);
+  });
+
+  test('values out of range are refused, naming the parameter', () => {
+    expect(() => validateCustom({ ...customFrom(RECOMMENDED, 'x'), asMaxColumn: 0.2 })).toThrow('Other National Annex: A_s,max (columns) must be between 0.02 and 0.1.');
+    expect(() => validateCustom({ ...customFrom(RECOMMENDED, 'x'), phiMinColumn: 4 })).toThrow('Other National Annex: φ_min (columns) must be between 6 and 16.');
+  });
+});

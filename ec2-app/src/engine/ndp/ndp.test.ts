@@ -82,3 +82,18 @@ describe('NA profiles', () => {
     expect(ndpBadge(getProfile('sri-lanka'), 'alphaCC', '\\alpha_{cc}', '0.85').verified).toBe(true);
   });
 });
+
+describe('column NDPs (9.5.2, 5.2(5))', () => {
+  test('Sri Lanka raises the bar size, the minimum and the maximum steel; θ0 stays recommended', () => {
+    expect([sl.phiMinColumn, sl.asMinColumnFactor, sl.asMaxColumn, sl.asMaxColumnLap, sl.theta0]).toEqual([12, 0.004, 0.06, 0.1, 1 / 200]);
+    expect([rec.phiMinColumn, rec.asMinColumnFactor, rec.asMaxColumn, rec.asMaxColumnLap, rec.theta0]).toEqual([8, 0.002, 0.04, 0.08, 1 / 200]);
+  });
+
+  test('each column NDP cites its clause', () => {
+    expect(ndpBadge(rec, 'theta0', '\theta_0', '1/200').ref.clause).toBe('5.2(5)');
+    expect(ndpBadge(sl, 'asMaxColumn', 'A_{s,max}', '0.06 A_c').ref).toEqual({ doc: 'NA-SL-EN1992-1-1', clause: '9.5.2(3)', table: 'NA.1' });
+    for (const p of [sl, rec])
+      for (const k of ['theta0', 'phiMinColumn', 'asMinColumnFactor', 'asMaxColumn', 'asMaxColumnLap', 'lambdaLim', 'sclTmax'])
+        expect(p.sources[k], `${p.id}.${k}`).toBeDefined();
+  });
+});

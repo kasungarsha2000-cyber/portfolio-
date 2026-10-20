@@ -28,6 +28,11 @@ export const SRI_LANKA: NdpProfile = {
   beta1: 0.3,
   beta2: 0.3,
   linkLegRule: 'sri-lanka',
+  // 9.5.2(3): the tool assumes vertically cast columns (6 %); 10 % at laps
+  phiMinColumn: 12,
+  asMinColumnFactor: 0.004,
+  asMaxColumn: 0.06,
+  asMaxColumnLap: 0.1,
   sources: {
     ...RECOMMENDED.sources,
     gammaC: na('2.4.2.4(1)'),
@@ -57,5 +62,12 @@ export const SRI_LANKA: NdpProfile = {
     beta1: na('9.2.1.3(1)'),
     beta2: na('9.2.1.4(1)'),
     linkLegRule: na('9.2.2(8)'),
+    theta0: na('5.2(5)'),
+    lambdaLim: na('5.8.3.1(1)'),
+    phiMinColumn: na('9.5.2(1)'),
+    asMinColumnFactor: na('9.5.2(2)'),
+    asMaxColumn: na('9.5.2(3)'),
+    asMaxColumnLap: na('9.5.2(3)'),
+    sclTmax: na('9.5.3(3)'),
   },
 };

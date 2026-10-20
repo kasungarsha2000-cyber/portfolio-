@@ -71,6 +71,17 @@ export interface NdpProfile {
   beta2: number;
   /** transverse spacing of link legs: 9.8N, or the Sri Lanka NA rule (≤ 400 mm, ≤ d, no bar > 150 mm from a leg) */
   linkLegRule: 'ec2' | 'sri-lanka';
+  // columns
+  /** basic inclination of the geometric imperfection θ0 (5.2(5)) */
+  theta0: number;
+  /** minimum diameter of longitudinal column bars, mm (9.5.2(1)) */
+  phiMinColumn: number;
+  /** A_s,min = max(0.10 N_Ed/f_yd; factor·A_c) (9.5.2(2)) */
+  asMinColumnFactor: number;
+  /** A_s,max outside laps, as a share of A_c (9.5.2(3)) */
+  asMaxColumn: number;
+  /** A_s,max at laps, as a share of A_c (9.5.2(3)) */
+  asMaxColumnLap: number;
   /** One reference per NDP field, used by the NDP badges in the calc sheet. */
   sources: Record<string, NdpSource>;
 }
@@ -110,4 +121,10 @@ export interface CustomNa {
   /** beams: support moment share β1 (9.2.1.2(1)) and end-support bottom steel share β2 (9.2.1.4(1)) */
   beta1: number;
   beta2: number;
+  /** columns: θ0 (5.2(5)), φ_min (9.5.2(1)), the A_s,min factor of A_c (9.5.2(2)), A_s,max outside and at laps (9.5.2(3)) */
+  theta0: number;
+  phiMinColumn: number;
+  asMinColumnFactor: number;
+  asMaxColumn: number;
+  asMaxColumnLap: number;
 }

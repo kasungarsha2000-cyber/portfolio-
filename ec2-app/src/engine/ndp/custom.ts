@@ -28,6 +28,11 @@ export function customFrom(p: NdpProfile, name: string): CustomNa {
     clearSpacing: { ...p.clearSpacing },
     beta1: p.beta1,
     beta2: p.beta2,
+    theta0: p.theta0,
+    phiMinColumn: p.phiMinColumn,
+    asMinColumnFactor: p.asMinColumnFactor,
+    asMaxColumn: p.asMaxColumn,
+    asMaxColumnLap: p.asMaxColumnLap,
   };
 }
 
@@ -57,6 +62,11 @@ export function customProfile(c: CustomNa): NdpProfile {
     clearSpacing: c.clearSpacing,
     beta1: c.beta1,
     beta2: c.beta2,
+    theta0: c.theta0,
+    phiMinColumn: c.phiMinColumn,
+    asMinColumnFactor: c.asMinColumnFactor,
+    asMaxColumn: c.asMaxColumn,
+    asMaxColumnLap: c.asMaxColumnLap,
     sources: Object.fromEntries(Object.entries(RECOMMENDED.sources).map(([k, v]) => [k, { ...v, verified: false }])),
   };
 }
@@ -107,12 +117,17 @@ export function validateCustom(c: CustomNa | undefined): asserts c is CustomNa {
   range('k₂ (clear spacing)', c.clearSpacing?.k2, 0, 20);
   range('β₁', c.beta1, 0, 0.5);
   range('β₂', c.beta2, 0, 0.5);
+  range('θ₀', c.theta0, 1 / 400, 1 / 100);
+  range('φ_min (columns)', c.phiMinColumn, 6, 16);
+  range('the A_s,min factor of A_c (columns)', c.asMinColumnFactor, 0.001, 0.01);
+  range('A_s,max (columns)', c.asMaxColumn, 0.02, 0.1);
+  range('A_s,max at laps (columns)', c.asMaxColumnLap, 0.04, 0.12);
 }
 
 const rows = (pairs: [string, number | string][]): Working[] => pairs.map(([sym, v]) => ({ latexSymbolic: `${sym} = ${v}` }));
 
 /** The calc-sheet group that lists the values entered, so the sheet records which annex it follows. */
-export function customValuesGroup(c: CustomNa, psiGroup: PsiGroup, beam = false): StepGroup {
+export function customValuesGroup(c: CustomNa, psiGroup: PsiGroup, member: 'slab' | 'beam' | 'column' = 'slab'): StepGroup {
   const ec2 = (clause: string) => ({ doc: 'EN1992-1-1' as const, clause });
   const info = (id: string, title: string, refs: Step['refs'], parts: Working[], note?: string) => step({ id, title, refs, parts, status: 'info', note });
   const psi = c.psi[psiGroup];
@@ -144,7 +159,16 @@ export function customValuesGroup(c: CustomNa, psiGroup: PsiGroup, beam = false)
           ...rows([['k_1', c.clearSpacing.k1], ['k_2', `${c.clearSpacing.k2}\\ \\text{mm}`]]),
         ],
         `In areas of maximum moment: main bars min(${c.smax.mainPeak[0]}h; ${c.smax.mainPeak[1]} mm), secondary bars min(${c.smax.secondaryPeak[0]}h; ${c.smax.secondaryPeak[1]} mm). k₁ and k₂ set the minimum clear spacing (8.2(2)).`),
-      ...(beam
+      ...(member === 'column'
+        ? [info('na-columns', 'Column values', [ec2('5.2(5)'), ec2('9.5.2(1)'), ec2('9.5.2(2)'), ec2('9.5.2(3)')],
+            rows([['\\theta_0', `1/${Math.round(1 / c.theta0)}`], ['\\phi_{min}', `${c.phiMinColumn}\\ \\text{mm}`]]).concat([
+              { latexSymbolic: `A_{s,min} = \\max(0.10\\,N_{Ed}/f_{yd};\\ ${c.asMinColumnFactor}\\,A_c)` },
+              { latexSymbolic: `A_{s,max} = ${c.asMaxColumn}\\,A_c` },
+              { latexSymbolic: `A_{s,max,lap} = ${c.asMaxColumnLap}\\,A_c` },
+            ]),
+            'θ₀: basic inclination of the imperfection; φ_min: smallest longitudinal bar; A_s,max at laps applies where the bars are lapped.')]
+        : []),
+      ...(member === 'beam'
         ? [info('na-beams', 'Beam detailing', [ec2('9.2.1.2(1)'), ec2('9.2.1.4(1)')], rows([['\\beta_1', c.beta1], ['\\beta_2', c.beta2]]),
             'β₁: share of the span moment taken at supports cast with the beam; β₂: share of the span bottom steel taken to an end support.')]
         : []),

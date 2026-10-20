@@ -282,8 +282,8 @@ export function verdict(groups: StepGroup[], checks: Check[], flexureOk: boolean
   return { status: 'pass' };
 }
 
-/** Materials, durability and options shared by every member type (slab or beam). Throws InputError. */
-export function validateMaterialsAndOptions(i: Omit<SlabCommonInput, 'h' | 'loads' | 'bars'>): void {
+/** Materials and durability shared by every member type. Throws InputError. */
+export function validateMaterials(i: Pick<SlabCommonInput, 'concrete' | 'exposure' | 'workingLife' | 'aggregate' | 'fireCover' | 'creep'>): void {
   if (!CONCRETE_CLASSES.includes(i.concrete)) throw new InputError(`Concrete class ${String(i.concrete)} is not available; choose C20/25 to C50/60.`);
   if (!(i.exposure in EXPOSURE_LABELS)) throw new InputError(`Exposure class ${String(i.exposure)} is not available; choose X0, XC, XD or XS classes.`);
   if (i.workingLife !== 50 && i.workingLife !== 100) throw new InputError('The design working life must be 50 or 100 years.');
@@ -291,6 +291,11 @@ export function validateMaterialsAndOptions(i: Omit<SlabCommonInput, 'h' | 'load
   if (i.fireCover !== undefined && !(i.fireCover >= 0)) throw new InputError('The cover for fire must be 0 mm or more.');
   if (!(i.creep.RH >= 20 && i.creep.RH <= 100)) throw new InputError('Relative humidity RH must be between 20 and 100 %.');
   if (!(i.creep.t0 >= 1)) throw new InputError('Age at first loading t₀ must be at least 1 day.');
+}
+
+/** Materials, durability and options shared by the slab and the beam. Throws InputError. */
+export function validateMaterialsAndOptions(i: Omit<SlabCommonInput, 'h' | 'loads' | 'bars'>): void {
+  validateMaterials(i);
   if (i.expression !== '6.10' && i.expression !== '6.10ab') throw new InputError('Choose Expression 6.10 or 6.10a/b.');
 }
 
