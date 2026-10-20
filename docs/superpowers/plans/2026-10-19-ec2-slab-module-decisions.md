@@ -93,3 +93,50 @@ All nine were carried out on the branch, each test-first:
 - Browser check (Task 21): single-span PDF generated in the browser (11 pages, 698 kB, 3D snapshot embedded, file EC2-Slab-library-annex-2026-10-19.pdf); rendered with PyMuPDF: equations vector-sharp at 400 %, values match the screen (A_s,req 341.0, H10 @ 225), logo 1.47:1 not stretched; two-way PDF (15 pages) also checked.
 - Browser check (Task 22): 1280 px and 375 px — all four slab types compute, NA switch changes results (97.7 % → 97.2 %), UK option disabled, calc groups expand (63 steps with all open), PDF generated at both widths (single span 11 pages, continuous 18 pages), navbar logo swaps on scroll (logo-on-dark → logo-on-light), no horizontal scroll at 375 px on any tab, 3D gate shown on phones; the one console error is a stale entry from the pre-fix PDF run in Task 21 (count unchanged after fresh PDFs); grep katex → nothing.
 - Browser check (final): uplift strip shows "Top, full length (uplift)" section and the load-reversal check; unreadable saves show the notice and load the example; a panel on two adjacent edges no longer passes; build committed.
+
+## Exam-style calc sheet, custom National Annex and UI overhaul (owner's request, 2026-10-20)
+
+Owner's brief: the calc sheet should read like a student's exam answer, step by step. The owner said to go ahead without more questions, so the calls below are mine.
+
+- **One relation per line.** Each step is written as an aligned chain (`\begin{aligned}`), one relation per row, with the `=` signs lined up: the formula, then the numbers put in, then any intermediate working, then the value with its unit. Example: f_ctm = 0.30 f_ck^(2/3), then = 0.30 × 30^(2/3), then = 2.896 MPa. When a value is capped or selected, the inequality gets its own row and a "∴ symbol = value" row ends the chain (k = 2.155 > 2.0 ∴ k = 2.000). A relation inside brackets, such as "(≤ 2.0)", is a condition and does not start a row.
+- **Combined expressions are solved separately.** A max/min of formulas is worked out term by term first (A_s,min,1 = 0.26 f_ctm/f_yk b_t d, then A_s,min,2 = 0.0013 b_t d), then the selection is taken on the numbers (A_s,min = max(188.3; 162.5) = 188.3). This applies to A_s,min, V_Rd,c (v_Rd,c, then max with v_min), c_min, l_bd/l_b,min, l_0/l_0,min, s_max, the minimum clear spacing and c_nom with fire. Steps that held two equations on one line (",\quad") are split into sub-calculations. Checks are shown as their own rows, for example "V_Ed ≤ V_Rd,c" then "20.77 ≤ 81.33 kN/m". The bending groups also show the effective depth (d = h − c_nom − φ/2) and the steel strain check (ε_s ≥ ε_yd), as an exam answer would.
+  - **Model change:** Step gains `parts` (sub-calculations worked first) and `compare` (a check shown after). Ruling: tests enforce the rule on every engine string (no ",\quad", and no max/min of unsolved formulas in a substituted line). Cost if wrong: none.
+- **Clause pop-ups:** page numbers are removed, since they depend on the edition and printing the reader has. The dialog scrolls vertically within the viewport. Equations are shown one per line and scroll sideways only inside their own box. The pop-up has a header (document chip, clause, title), the summary, "What the tool uses" with the equations, and a footer with the copyright note and Close.
+- **Custom National Annex:** a new "Other National Annex (enter values)" option. The student can start from the recommended values or the Sri Lanka NA, name the annex, and edit every NDP the tool uses:
+  - γ_G,sup, γ_G,inf, γ_Q, ξ, and ψ₀/ψ₁/ψ₂ for each category and wind;
+  - γ_C, γ_S, α_cc, α_ct and f_yk,max;
+  - Δc_dev and the three Δc_dur;
+  - k₁, k₂ and k₅ (redistribution, f_ck ≤ 50);
+  - the load arrangement rule;
+  - the C_Rd,c and v_min coefficients;
+  - w_max (X0/XC1 and other exposures);
+  - K for the five systems and the A_s,prov/A_s,req cap;
+  - the s_max rules;
+  - k₁ and k₂ for the clear spacing.
+
+  Values are range-checked, saved with the inputs, and listed in their own calc-sheet group and in the PDF. NDP badges read "entered by you" and are marked unverified. Ruling: UK stays disabled as a preset; a UK student can enter the UK values as a custom annex. Cost if wrong: none.
+- **Exam figures in the calc sheet and PDF:**
+  - loading diagram (actions);
+  - effective span sketch (analysis);
+  - cover and effective depth sketch;
+  - rectangular stress block with strain, stress, forces and lever arm (bending, with this design's numbers);
+  - cracked elastic section (cracking, when it is calculated);
+  - a reinforcement elevation for one-way slabs (detailing).
+- **UI overhaul:**
+  - a compact member strip;
+  - a sticky input panel with units shown as suffixes;
+  - a results header with the verdict and key outputs;
+  - the calc sheet styled as a calculation pad: a header block, ruled Ref | Calculation | Output columns, a contents list with pass/fail marks, and open-all/close-all controls.
+- **Drawings:**
+  - concrete stipple hatching drawn as explicit marks (no SVG patterns, so the PDF renders them);
+  - dimension lines with ticks;
+  - filled moment and shear envelopes;
+  - proper pin, fixed and free support symbols;
+  - bar labels with leaders.
+- **3D view:**
+  - soft shadows and a ground grid;
+  - concrete with edges and an X-ray/solid toggle;
+  - a section cut that shows the bars;
+  - smoother steel bars;
+  - view presets (3D, plan, elevation);
+  - dimension labels drawn into the canvas, so the PDF snapshot keeps them.
