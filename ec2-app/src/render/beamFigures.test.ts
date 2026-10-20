@@ -39,10 +39,10 @@ describe('beam figures', () => {
     expect(f.actions.map((x) => x.title)).toEqual(['Loading and supports']);
     expect(f.analysis.map((x) => x.title)).toEqual(['Effective span', 'Bending moment diagram', 'Shear force diagram']);
     expect(f.section.map((x) => x.title)).toEqual(['Effective flange width (EN 1992-1-1 Figure 5.3)']);
-    expect(f['bending-span-1'].map((x) => x.title)).toEqual(['Bending moment diagram', 'Cross-section: Span 1', 'Stress block, strains and forces']);
-    expect(f['bending-support-B'].map((x) => x.title)).toEqual(['Bending moment diagram', 'Cross-section: Support B', 'Stress block, strains and forces']);
+    expect(f['bending-span-1'].map((x) => x.title)).toEqual(['Bending moment diagram', 'Stress block, strains and forces']);
+    expect(f['bending-support-B'].map((x) => x.title)).toEqual(['Bending moment diagram', 'Stress block, strains and forces']);
     expect(f.shear.map((x) => x.title)).toEqual(['Shear force diagram', 'Truss model for the links']);
-    expect(f.detailing.map((x) => x.title)).toEqual(['Reinforcement detail']);
+    expect(f.detailing.map((x) => x.title)).toEqual(['Reinforcement detail', ...tee.sections.map((s) => `Cross-section: ${s.name}`)]);
   });
 
   test('moments and shears are per member', () => {

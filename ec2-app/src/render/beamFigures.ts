@@ -1,7 +1,7 @@
 // The diagrams each calc-sheet group of a beam design shows before its steps (screen and PDF).
 import type { BeamResult } from '../engine/beam/types';
 import { fmt } from '../engine/report/format';
-import type { GroupFigure } from './figures';
+import { lastStepId, type GroupFigure } from './figures';
 import { beamSectionSvg } from './svg/beamSection';
 import { beamElevationSvg, beamLoadingSvg, flangeWidthSvg, shearTrussSvg } from './svg/beamMembers';
 import { diagramSvg } from './svg/diagrams';
@@ -19,15 +19,6 @@ const CAP_BLOCK = 'Rectangular stress block of depth λx at ηf_cd balances the 
 const CAP_TRUSS = 'Concrete struts at θ and the links as ties; the flatter the strut (larger cot θ), the fewer links, within the limits of 6.7N.';
 const CAP_CRACKED = 'Elastic cracked section under the quasi-permanent load: the steel stress σ_s sets the bar size and spacing limits.';
 const CAP_DETAIL = 'Bar marks, layers and lengths as designed; check laps and anchorage against the Detailing steps.';
-
-/** the section design shown in a bending group */
-const sectionName = (id: string): string | null => {
-  const span = /^bending-span-(\d+)$/.exec(id);
-  if (span) return `Span ${span[1]}`;
-  const sup = /^bending-support-([A-Z])$/.exec(id);
-  if (sup) return `Support ${sup[1]}`;
-  return id === 'bending-top-reversal' ? 'Top, full length (uplift)' : null;
-};
 
 /** the span whose links go with a section (the span itself, or the first span next to a support) */
 function spanOf(r: BeamResult, name: string): number {
@@ -47,13 +38,13 @@ export function beamFigures(r: BeamResult): Record<string, GroupFigure[]> {
     const f = g.focus;
     const highlight = f && f.x !== undefined ? { x: f.x, text: `Design value: ${fmt(f.value, 2)} ${f.unit} at x = ${fmt(f.x / 1000, 2)} m` } : undefined;
     const env = r.envelope;
-    const bmd = (h = highlight): GroupFigure => ({ title: 'Bending moment diagram', svg: diagramSvg(env!, 'M', { width: W, height: 350, highlight: h, ends, units: 'member' }), caption: CAP_M });
-    const sfd = (h = highlight): GroupFigure => ({ title: 'Shear force diagram', svg: diagramSvg(env!, 'V', { width: W, height: 350, highlight: h, ends, units: 'member' }), caption: CAP_V });
-    if (g.id === 'actions') out[g.id] = [{ title: 'Loading and supports', svg: beamLoadingSvg(r), caption: CAP_LOAD }];
+    const bmd = (h = highlight, after?: string): GroupFigure => ({ title: 'Bending moment diagram', svg: diagramSvg(env!, 'M', { width: W, height: 350, highlight: h, ends, units: 'member' }), caption: CAP_M, after });
+    const sfd = (h = highlight, after?: string): GroupFigure => ({ title: 'Shear force diagram', svg: diagramSvg(env!, 'V', { width: W, height: 350, highlight: h, ends, units: 'member' }), caption: CAP_V, after });
+    if (g.id === 'actions') out[g.id] = [{ title: 'Loading and supports', svg: beamLoadingSvg(r), caption: CAP_LOAD, after: lastStepId(g, 'uls-') }];
     else if (g.id === 'analysis' && env)
       out[g.id] = [
-        { title: 'Effective span', svg: effectiveSpanOf({ h: inp.section.h, clearSpans: inp.clearSpans, supportWidths: inp.supportWidths, ends }), caption: CAP_LEFF },
-        bmd(undefined), sfd(undefined),
+        { title: 'Effective span', svg: effectiveSpanOf({ h: inp.section.h, clearSpans: inp.clearSpans, supportWidths: inp.supportWidths, ends }), caption: CAP_LEFF, after: lastStepId(g, 'leff-') },
+        bmd(undefined, 'governing'), sfd(undefined, 'governing'),
       ];
     else if (g.id === 'section' && inp.section.shape !== 'rect') {
       const spans = r.sections.filter((s) => s.face === 'bottom' && /^Span/.test(s.name));
@@ -63,25 +54,29 @@ export function beamFigures(r: BeamResult): Record<string, GroupFigure[]> {
           title: 'Effective flange width (EN 1992-1-1 Figure 5.3)',
           svg: flangeWidthSvg({ shape: inp.section.shape as 'T' | 'L', bw: inp.section.bw, hf: inp.section.hf, b1: inp.section.b1, beff: widest.section.beff }),
           caption: `${CAP_FLANGE} Drawn for ${widest.name.toLowerCase()}.`,
+          after: lastStepId(g, 'beff-span-'),
         }];
     } else if (g.id.startsWith('bending-') && env) {
-      const name = sectionName(g.id);
-      const s = name ? r.sections.find((x) => x.name === name) : undefined;
-      const figs: GroupFigure[] = [bmd()];
-      if (s) figs.push({ title: `Cross-section: ${s.name}`, svg: beamSectionSvg(s, r.layout.cnom, r.layout.links[spanOf(r, s.name)] ?? r.layout.links[0]), caption: CAP_SECTION });
-      if (g.block) figs.push({ title: 'Stress block, strains and forces', svg: stressBlockSvg(g.block), caption: CAP_BLOCK });
+      // the moment diagram after M_Ed, the stress block after A_s,req; the cross-sections go with the detailing
+      const figs: GroupFigure[] = [bmd(highlight, 'MEd')];
+      if (g.block) figs.push({ title: 'Stress block, strains and forces', svg: stressBlockSvg(g.block), caption: CAP_BLOCK, after: 'AsReq' });
       out[g.id] = figs;
     } else if (g.id === 'shear' && env) {
       const z = g.steps.find((s) => s.id === 'z-shear')?.result?.value;
       const cot = g.steps.find((s) => s.id === 'theta')?.result?.value ?? 2.5;
       const span = Number(/span (\d+)/.exec(g.title)?.[1] ?? 1) - 1;
       const l = r.layout.links[span] ?? r.layout.links[0];
-      const figs: GroupFigure[] = [sfd()];
+      const figs: GroupFigure[] = [sfd(highlight, 'VEd-d')];
       const failed = g.steps.some((s) => s.id === 'VRdmax-1');
-      if (z && l && !failed) figs.push({ title: 'Truss model for the links', svg: shearTrussSvg({ d: z / 0.9, z, cotTheta: cot, spacing: l.spacing, legs: l.legs, dia: l.dia }), caption: CAP_TRUSS });
+      if (z && l && !failed) figs.push({ title: 'Truss model for the links', svg: shearTrussSvg({ d: z / 0.9, z, cotTheta: cot, spacing: l.spacing, legs: l.legs, dia: l.dia }), caption: CAP_TRUSS, after: 'links' });
       out[g.id] = figs;
-    } else if (g.id === 'cracking' && g.cracked) out[g.id] = [{ title: 'Cracked section', svg: crackedSvg(g.cracked), caption: CAP_CRACKED }];
-    else if (g.id === 'detailing') out[g.id] = [{ title: 'Reinforcement detail', svg: beamElevationSvg(r), caption: CAP_DETAIL }];
+    } else if (g.id === 'cracking' && g.cracked) out[g.id] = [{ title: 'Cracked section', svg: crackedSvg(g.cracked), caption: CAP_CRACKED, after: 'sigmaS' }];
+    else if (g.id === 'detailing')
+      // after the detailing calculations: the elevation, then every designed section with its links
+      out[g.id] = [
+        { title: 'Reinforcement detail', svg: beamElevationSvg(r), caption: CAP_DETAIL },
+        ...r.sections.map((s) => ({ title: `Cross-section: ${s.name}`, svg: beamSectionSvg(s, r.layout.cnom, r.layout.links[spanOf(r, s.name)] ?? r.layout.links[0]), caption: CAP_SECTION })),
+      ];
   }
   return out;
 }

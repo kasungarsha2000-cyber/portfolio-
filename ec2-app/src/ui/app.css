@@ -1442,13 +1442,16 @@ tr.is-fail .ec2-util-bar {
 }
 
 /* figures drawn before the steps that use them */
-.ec2-group-figures {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding: 18px 16px 6px calc(var(--ec2-ref-w) + 12px);
+/* a sketch between the steps, aligned with the Calculation column */
+.ec2-step-figure {
+    min-width: 0;
+    padding: 14px 16px 14px calc(var(--ec2-ref-w) + 12px);
     border-bottom: 1px solid var(--ec2-rule);
     background: repeating-linear-gradient(0deg, transparent 0 23px, #f3f6f4 23px 24px);
+}
+
+.ec2-step-figure:last-child {
+    border-bottom: 0;
 }
 
 .ec2-group-figure {
@@ -1898,7 +1901,7 @@ tr.is-fail .ec2-util-bar {
         border-left: 0;
     }
 
-    .ec2-group-figures {
+    .ec2-step-figure {
         padding-left: 12px;
         padding-right: 12px;
     }

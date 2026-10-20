@@ -1,7 +1,9 @@
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../engine/slab/examples';
 import { designOneWaySlab } from '../engine/slab/oneWay';
 import { designTwoWaySlab } from '../engine/slab/twoWay';
-import { groupFigures } from './figures';
+import { designBeam } from '../engine/beam/design';
+import { BEAM_EXAMPLES } from '../engine/beam/examples';
+import { groupFigures, placeFigures } from './figures';
 
 describe('groupFigures: diagrams shown before the steps that use them', () => {
   const r = designOneWaySlab(EXAMPLES.singleSpan);
@@ -19,10 +21,10 @@ describe('groupFigures: diagrams shown before the steps that use them', () => {
 
   test('a bending group ends its figures with the stress block, strains and forces of this design', () => {
     const g = f['bending-span-1'];
-    expect(g.map((x) => x.title)).toEqual(['Bending moment diagram', 'Cross-section: Span 1', 'Stress block, strains and forces']);
+    expect(g.map((x) => x.title)).toEqual(['Bending moment diagram', 'Stress block, strains and forces']);
     const b = r.groups.find((x) => x.id === 'bending-span-1')!.block!;
-    expect(g[2].svg).toContain(`z = ${b.z.toFixed(1)}`);
-    expect(g[2].svg).toContain('Section (sagging)');
+    expect(g[1].svg).toContain(`z = ${b.z.toFixed(1)}`);
+    expect(g[1].svg).toContain('Section (sagging)');
   });
 
   test('a support (hogging) stress block has its compression at the bottom', () => {
@@ -44,7 +46,7 @@ describe('groupFigures: diagrams shown before the steps that use them', () => {
   test('a bending group marks its design moment on the diagram and shows its section', () => {
     const g = f['bending-span-1'];
     expect(g[0].svg).toContain('Design value: 21.59 kNm/m');
-    expect(g.some((x) => x.title.startsWith('Cross-section'))).toBe(true);
+    expect(f.detailing.some((x) => x.title === 'Cross-section: Span 1')).toBe(true);
   });
 
   test('the shear group marks the design shear at the support face', () => {
@@ -59,5 +61,53 @@ describe('groupFigures: diagrams shown before the steps that use them', () => {
     expect(t.actions[0].svg).toContain('simply supported');
     expect(t.detailing[0].svg).toContain('x bars: H');
     expect(t['bending-x'].slice(-1)[0].title).toBe('Stress block, strains and forces');
+  });
+});
+
+describe('figures sit beside the steps that use them', () => {
+  const designs = [
+    designOneWaySlab(EXAMPLES.singleSpan),
+    designOneWaySlab({ ...EXAMPLES.continuous, h: 300, clearSpans: [7000, 7000, 7000] }),
+    designTwoWaySlab(TWO_WAY_EXAMPLE),
+    designBeam(BEAM_EXAMPLES.single),
+    designBeam(BEAM_EXAMPLES.continuous),
+  ];
+
+  test('no group opens with a figure, and every anchor names a step of its group', () => {
+    for (const r of designs) {
+      const f = groupFigures(r);
+      for (const g of r.groups) {
+        const figs = f[g.id] ?? [];
+        const items = placeFigures(g.steps, figs);
+        expect(items.length).toBe(g.steps.length + figs.length);
+        if (items.length) expect(items[0].kind, g.id).toBe('step');
+        for (const fig of figs) if (fig.after) expect(g.steps.map((s) => s.id), `${g.id}: ${fig.title}`).toContain(fig.after);
+      }
+    }
+  });
+
+  test('bending: the moment diagram follows M_Ed and the stress block follows A_s,req', () => {
+    const r = designOneWaySlab(EXAMPLES.singleSpan);
+    const g = r.groups.find((x) => x.id === 'bending-span-1')!;
+    const order = placeFigures(g.steps, groupFigures(r)[g.id]).map((x) => (x.kind === 'step' ? x.step.id : x.figure.title));
+    expect(order.slice(0, 2)).toEqual(['MEd', 'Bending moment diagram']);
+    expect(order[order.indexOf('AsReq') + 1]).toBe('Stress block, strains and forces');
+  });
+
+  test('detailing ends with its drawings: the reinforcement detail, then a cross-section of every designed section', () => {
+    for (const r of [designOneWaySlab(EXAMPLES.continuous), designBeam(BEAM_EXAMPLES.continuous)]) {
+      const g = r.groups.find((x) => x.id === 'detailing')!;
+      const items = placeFigures(g.steps, groupFigures(r).detailing);
+      const tail = items.slice(-(r.sections.length + 1)).map((x) => (x.kind === 'figure' ? x.figure.title : x.step.id));
+      expect(tail).toEqual(['Reinforcement detail', ...r.sections.map((s) => `Cross-section: ${s.name}`)]);
+    }
+  });
+
+  test('shear: the shear force diagram follows the design shear; cracking: the cracked section follows σ_s', () => {
+    const r = designBeam(BEAM_EXAMPLES.single);
+    const f = groupFigures(r);
+    expect(f.shear.find((x) => x.title === 'Shear force diagram')!.after).toBe('VEd-d');
+    expect(f.shear.find((x) => x.title === 'Truss model for the links')!.after).toBe('links');
+    expect(f.cracking[0].after).toBe('sigmaS');
   });
 });

@@ -11,7 +11,7 @@ import type { BeamResult } from '../engine/beam/types';
 import type { MemberResult } from '../engine/member';
 import type { OneWaySlabInput, TwoWaySlabInput } from '../engine/slab/types';
 import { barLabel, isInnerLayer } from '../render/svg/section';
-import { groupFigures, type GroupFigure } from '../render/figures';
+import { groupFigures, placeFigures, type GroupFigure } from '../render/figures';
 import { richParts } from '../render/richText';
 import { workingTex } from '../render/working';
 import { utilisationSvg } from '../render/svg/utilisation';
@@ -86,7 +86,7 @@ class Figures {
   }
 }
 
-/** A diagram across the full width of a group's table, before its steps. */
+/** A sketch across the full width of a group's table, after the step it illustrates. */
 const figureRow = (f: GroupFigure, figs: Figures): Content[] => [
   {
     colSpan: 3,
@@ -249,7 +249,7 @@ function groupBlock(g: StepGroup, number: string, tex: PdfAssets['tex'], figs: F
   return [
     heading(`${number} ${richPlain(g.title)}`, 2),
     {
-      table: { widths: [COL.ref, '*', COL.out], headerRows: 1, keepWithHeaderRows: 1, dontBreakRows: true, body: [head, ...figures.map((f) => figureRow(f, figs)), ...g.steps.map((s) => stepRow(s, tex))] },
+      table: { widths: [COL.ref, '*', COL.out], headerRows: 1, keepWithHeaderRows: 1, dontBreakRows: true, body: [head, ...placeFigures(g.steps, figures).map((item) => (item.kind === 'step' ? stepRow(item.step, tex) : figureRow(item.figure, figs)))] },
       layout: {
         hLineWidth: (i: number) => (i === 0 ? 0 : i === 1 ? 0.8 : 0.5),
         vLineWidth: (i: number, node: ContentTable) => (i === 0 || i === node.table.widths!.length ? 0 : 0.5),

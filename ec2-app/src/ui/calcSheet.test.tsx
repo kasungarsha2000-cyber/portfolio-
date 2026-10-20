@@ -84,14 +84,23 @@ describe('clause popups', () => {
 });
 
 describe('diagrams inside the calc sheet', () => {
-  test('the shear group opens with the shear force diagram marking the design shear', () => {
+  test('the shear force diagram marking the design shear follows the design shear steps, not the group heading', () => {
     const { container } = render(<CalcSheet groups={result.groups} figures={groupFigures(result)} openAll />);
     const shear = container.querySelector('[data-group="shear"]')!;
     const fig = shear.querySelector('.ec2-group-figure')!;
     expect(fig.textContent).toContain('Shear force diagram');
     expect(fig.innerHTML).toContain('Design value: 20.77 kN/m');
-    // the figure comes before the first step
-    expect(fig.compareDocumentPosition(shear.querySelector('.ec2-step')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const items = [...shear.querySelectorAll('.ec2-steps > li')];
+    const at = items.findIndex((li) => li.classList.contains('ec2-step-figure'));
+    expect(at).toBeGreaterThan(0);
+    expect(items[at - 1].textContent).toContain('Design shear at distance d from the face');
+  });
+
+  test('the detailing ends with the reinforcement drawings, cross-sections included', () => {
+    const { container } = render(<CalcSheet groups={result.groups} figures={groupFigures(result)} openAll />);
+    const items = [...container.querySelectorAll('[data-group="detailing"] .ec2-steps > li')];
+    const titles = items.slice(-2).map((li) => li.querySelector('.ec2-group-figure-title')?.textContent);
+    expect(titles).toEqual(['Reinforcement detail', 'Cross-section: Span 1']);
   });
 });
 

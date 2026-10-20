@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { refText } from '../engine/report/docs';
 import type { Status, Step, StepGroup } from '../engine/report/types';
-import type { GroupFigure } from '../render/figures';
+import { placeFigures, type GroupFigure } from '../render/figures';
 import { workingTex } from '../render/working';
 import { ClauseDialog, type ClauseTarget } from './ClauseDialog';
 import { Equation } from './Equation';
@@ -62,21 +62,21 @@ function Group({ g, index, open, onToggle, onRef, figures }: {
           <span className="ec2-group-sum">{summary}</span>
         </button>
       </h3>
-      {open && figures && figures.length > 0 && (
-        <div className="ec2-group-figures">
-          {figures.map((f) => (
-            <figure key={f.title} className="ec2-group-figure">
-              <figcaption className="ec2-group-figure-title">{f.title}</figcaption>
-              {/* engine-built SVG: numbers and engine labels only, escaped */}
-              <div className="ec2-figure-svg" dangerouslySetInnerHTML={{ __html: f.svg }} />
-              <p className="ec2-hint"><Rich text={f.caption} /></p>
-            </figure>
-          ))}
-        </div>
-      )}
       {open && (
         <ol className="ec2-steps">
-          {g.steps.map((s) => <StepRow key={s.id} s={s} onRef={onRef} />)}
+          {/* each sketch follows the step it illustrates; the detailing drawings come after its steps */}
+          {placeFigures(g.steps, figures).map((item) => (item.kind === 'step'
+            ? <StepRow key={item.step.id} s={item.step} onRef={onRef} />
+            : (
+              <li key={`figure-${item.figure.title}`} className="ec2-step-figure">
+                <figure className="ec2-group-figure">
+                  <figcaption className="ec2-group-figure-title">{item.figure.title}</figcaption>
+                  {/* engine-built SVG: numbers and engine labels only, escaped */}
+                  <div className="ec2-figure-svg" dangerouslySetInnerHTML={{ __html: item.figure.svg }} />
+                  <p className="ec2-hint"><Rich text={item.figure.caption} /></p>
+                </figure>
+              </li>
+            )))}
         </ol>
       )}
     </section>
