@@ -18,8 +18,8 @@ import { customValuesGroup } from '../ndp/custom';
 import type { CustomNa, NaId, NdpProfile, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
-import type { Check, DocId, Quantity, Step, StepGroup, Working } from '../report/types';
-import { allOf, barsStep, chooseBars, crackAccept, depthStep, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, supportLetter, validateCommon, verdict, withDepth, type BarChoice } from './common';
+import type { Check, CrackedSection, DocId, Quantity, Step, StepGroup, Working } from '../report/types';
+import { allOf, barsStep, chooseBars, crackAccept, depthStep, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, stressBlockOf, supportLetter, validateCommon, verdict, withDepth, type BarChoice } from './common';
 import type { OneWaySlabInput, SectionDesign, SlabResult, TopBarLayout } from './types';
 
 const q = (symbol: string, value: number, unit: string, digits = 2) => ({ symbol, value, unit, digits });
@@ -242,6 +242,7 @@ function run(input: OneWaySlabInput): SlabResult {
     groups.push({
       id: `bending-span-${i + 1}`, title: `Bending — span ${i + 1} (bottom bars)`,
       ...(Mbot[i] > 0 ? { focus: { x: env.spanSagging[i].x, value: Mbot[i] / 1e6, unit: 'kNm/m' } } : {}),
+      block: stressBlockOf(f.value, { face: 'bottom', h, d: bottom.d, fcd, fyd, c, M: Mbot[i] }),
       steps: [...withDepth(f.steps, depthStep({ h, cnom: bottom.cnom, dia: bottom.dia, d: bottom.d })), barsStep('bars', 'Bottom bars provided', { ...bottom, AsReq: Math.max(AsReq, 0) }, bottomPick.tried, !manual)],
     });
   }
@@ -256,6 +257,7 @@ function run(input: OneWaySlabInput): SlabResult {
     groups.push({
       id: `bending-support-${letter}`, title: `Bending — support ${letter} (top bars${t.partial ? ', partial fixity' : ''})`,
       ...(t.partial ? {} : { focus: { x: supportX[t.s], value: -t.M / 1e6, unit: 'kNm/m' } }),
+      block: stressBlockOf(f.value, { face: 'top', h, d: t.choice.d, fcd, fyd, c, M: t.M }),
       steps: [...withDepth(f.steps, depthStep({ h, cnom: t.choice.cnom, dia: t.choice.dia, d: t.choice.d })), barsStep('bars', 'Top bars provided', { ...t.choice, AsReq }, t.tried, !manual)],
     });
     groups[1].steps.push(...t.choice.coverSteps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} (top bars at ${letter}, H${t.choice.dia})` })));
@@ -271,6 +273,7 @@ function run(input: OneWaySlabInput): SlabResult {
     groups.push({
       id: 'bending-top-reversal', title: 'Bending — top bars over the full length (load reversal)',
       focus: { x: xRev, value: -rv.M / 1e6, unit: 'kNm/m' },
+      block: stressBlockOf(f.value, { face: 'top', h, d: rv.choice.d, fcd, fyd, c, M: rv.M }),
       steps: [
         step({
           id: 'reversal-moment', title: 'Hogging in the spans under wind uplift', refs: [{ doc: 'EN1990', clause: '6.4.3.2(3)' }], status: 'info',
@@ -377,6 +380,7 @@ function run(input: OneWaySlabInput): SlabResult {
 
   // ---------- cracking ----------
   const crackSteps: Step[] = [];
+  let crackedSketch: CrackedSection | undefined;
   if (!crackCreep) {
     crackSteps.push(...crackControl({ h, d: bottom.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: 0, barDia: bottom.dia, spacing: bottom.spacing, AsProv: bottom.AsProv, exposure: input.exposure }, p).steps);
   } else {
@@ -385,20 +389,21 @@ function run(input: OneWaySlabInput): SlabResult {
       ...tops.map((t) => ({ sct: sections.find((x) => x.name === `Support ${supportLetter(t.s)}`)!, Mqp: t.partial ? 0 : MqpSupport(t.s) })),
     ].filter((x) => x.Mqp > 0);
     crackSteps.push(...crackCreep.steps);
-    let worst: { util: number; demand: Quantity; capacity: Quantity; steps: Step[] } | null = null;
+    let worst: { util: number; demand: Quantity; capacity: Quantity; steps: Step[]; cracked: CrackedSection } | null = null;
     for (const { sct, Mqp } of crackSections) {
       const ss = crackedSteelStress({ M: Mqp, As: sct.AsProv, b: 1000, d: sct.d, Ecm: c.Ecm, phi: crackCreep.value.phi });
       const cc = crackControl({ h, d: sct.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: ss.value.sigmaS, barDia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv, exposure: input.exposure }, p);
       const qty = crackCheckQuantities(cc.value, { dia: sct.dia, spacing: sct.spacing, AsProv: sct.AsProv });
       if (!worst || qty.util > worst.util)
-        worst = { ...qty, steps: [step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info', result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }), ...ss.steps, ...cc.steps] };
+        worst = { ...qty, cracked: { face: sct.face, name: sct.name, h, d: sct.d, x: ss.value.x, sigmaS: ss.value.sigmaS, As: sct.AsProv, M: Mqp / 1e6 }, steps: [step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info', result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }), ...ss.steps, ...cc.steps] };
     }
     if (worst) {
       crackSteps.push(...worst.steps);
+      crackedSketch = worst.cracked;
       checks.push(makeCheck('cracking', 'Crack control', worst.demand, worst.capacity, [{ doc: 'EN1992-1-1', clause: '7.3.3(2)' }]));
     }
   }
-  groups.push({ id: 'cracking', title: 'Cracking', steps: crackSteps });
+  groups.push({ id: 'cracking', title: 'Cracking', steps: crackSteps, ...(crackedSketch ? { cracked: crackedSketch } : {}) });
 
   // ---------- detailing ----------
   const anc = anchorage({ dia: bottom.dia, fctd, sigmaSd: fyd, goodBond: true });

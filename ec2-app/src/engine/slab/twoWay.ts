@@ -16,8 +16,8 @@ import { customValuesGroup } from '../ndp/custom';
 import type { SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { makeCheck, step } from '../report/step';
-import type { Check, Quantity, Step, StepGroup } from '../report/types';
-import { allOf, barsStep, chooseBars, crackAccept, depthStep, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, validateCommon, verdict, withDepth, type BarChoice } from './common';
+import type { Check, CrackedSection, Quantity, Step, StepGroup } from '../report/types';
+import { allOf, barsStep, chooseBars, crackAccept, depthStep, loadsBlock, materialsBlock, noBarsMessage, spanDepthAccept, stressBlockOf, validateCommon, verdict, withDepth, type BarChoice } from './common';
 import { docsFor, profileLabel } from './oneWay';
 import type { PanelEdge, SectionDesign, SlabResult, TwoWaySlabInput } from './types';
 
@@ -170,16 +170,16 @@ function run(original: TwoWaySlabInput): SlabResult {
   const checks: Check[] = [];
   let allFlexOk = true;
   const noSec = { dia: 0, spacing: 0, AsProv: 0 };
-  const flexGroup = (id: string, title: string, M: number, choice: BarChoice, tried: BarChoice[], label: string, outerDia?: number) => {
+  const flexGroup = (id: string, title: string, M: number, choice: BarChoice, tried: BarChoice[], label: string, outerDia?: number, face: 'bottom' | 'top' = 'top') => {
     const f = designFlexure({ MEd: M, b: 1000, d: choice.d, fcd, fyd, c, delta: 1 }, p);
     allFlexOk &&= f.value.ok;
     const AsReq = f.value.ok ? f.value.AsReq : choice.AsMax;
-    groups.push({ id, title, steps: [...withDepth(f.steps, depthStep({ h, cnom: choice.cnom, dia: choice.dia, d: choice.d, outerDia })), barsStep('bars', label, { ...choice, AsReq }, tried, !manual)] });
+    groups.push({ id, title, block: stressBlockOf(f.value, { face, h, d: choice.d, fcd, fyd, c, M }), steps: [...withDepth(f.steps, depthStep({ h, cnom: choice.cnom, dia: choice.dia, d: choice.d, outerDia })), barsStep('bars', label, { ...choice, AsReq }, tried, !manual)] });
     return AsReq;
   };
-  const AsX = flexGroup('bending-x', 'Bending — short span l_x (bottom, outer layer)', MxBot, X, bx.tried, 'Bottom bars in x provided');
+  const AsX = flexGroup('bending-x', 'Bending — short span l_x (bottom, outer layer)', MxBot, X, bx.tried, 'Bottom bars in x provided', undefined, 'bottom');
   sections.push({ name: 'Short span (x)', face: 'bottom', MEd: MxBot, d: X.d, dia: X.dia, spacing: X.spacing, AsReq: AsX, AsProv: X.AsProv, secondary: { dia: Y.dia, spacing: Y.spacing, AsProv: Y.AsProv } });
-  const AsY = flexGroup('bending-y', 'Bending — long span l_y (bottom, inner layer)', MyBot, Y, by.tried, 'Bottom bars in y provided', X.dia);
+  const AsY = flexGroup('bending-y', 'Bending — long span l_y (bottom, inner layer)', MyBot, Y, by.tried, 'Bottom bars in y provided', X.dia, 'bottom');
   sections.push({ name: 'Long span (y)', face: 'bottom', MEd: MyBot, d: Y.d, dia: Y.dia, spacing: Y.spacing, AsReq: AsY, AsProv: Y.AsProv, secondary: { dia: X.dia, spacing: X.spacing, AsProv: X.AsProv } });
   groups[1].steps.push(...X.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${X.dia})` })));
   checks.push(makeCheck('flexure-x', 'Bending — short span (A_s,req / A_s,prov)', q('A_{s,req}', AsX, 'mm²/m', 1), q('A_{s,prov}', X.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
@@ -325,11 +325,12 @@ function run(original: TwoWaySlabInput): SlabResult {
 
   // ---------- cracking ----------
   const crackSteps: Step[] = [];
+  let crackedSketch: CrackedSection | undefined;
   if (!crackCreep) {
     crackSteps.push(...crackControl({ h, d: X.d, b: 1000, fctm: c.fctm, fyk: input.fyk, sigmaS: 0, barDia: X.dia, spacing: X.spacing, AsProv: X.AsProv, exposure: input.exposure }, p).steps);
   } else {
     crackSteps.push(...crackCreep.steps);
-    let worst: { util: number; demand: Quantity; capacity: Quantity; steps: Step[] } | null = null;
+    let worst: { util: number; demand: Quantity; capacity: Quantity; steps: Step[]; cracked: CrackedSection } | null = null;
     const qpOf = (sct: SectionDesign) => (sct.reversal ? 0 : sct.name === 'Short span (x)' ? MxSpan * kqp : sct.name === 'Long span (y)' ? MySpan * kqp : sct.MEd * kqp);
     for (const sct of sections) {
       const Mqp = qpOf(sct);
@@ -340,6 +341,7 @@ function run(original: TwoWaySlabInput): SlabResult {
       if (!worst || qty.util > worst.util)
         worst = {
           ...qty,
+          cracked: { face: sct.face, name: sct.name, h, d: sct.d, x: ss.value.x, sigmaS: ss.value.sigmaS, As: sct.AsProv, M: Mqp / 1e6 },
           steps: [
             step({ id: 'crack-section', title: `${sct.name} (${sct.face} bars) governs`, refs: [], status: 'info' }),
             step({ id: 'mqp', title: 'Quasi-permanent moment', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.16b' }], latexSymbolic: 'M_{qp} = M_{Ed}\\,w_{qp}/w_d', latexSubstituted: `M_{qp} = ${texNum(Mqp / kqp / 1e6, 2)} \\times ${texNum(loads.sls.quasiPermanent, 3)}/${texNum(wdMax, 3)}`, result: q('M_{qp}', Mqp / 1e6, 'kNm/m') }),
@@ -349,10 +351,11 @@ function run(original: TwoWaySlabInput): SlabResult {
     }
     if (worst) {
       crackSteps.push(...worst.steps);
+      crackedSketch = worst.cracked;
       checks.push(makeCheck('cracking', 'Crack control', worst.demand, worst.capacity, [{ doc: 'EN1992-1-1', clause: '7.3.3(2)' }]));
     }
   }
-  groups.push({ id: 'cracking', title: 'Cracking', steps: crackSteps });
+  groups.push({ id: 'cracking', title: 'Cracking', steps: crackSteps, ...(crackedSketch ? { cracked: crackedSketch } : {}) });
 
   // ---------- detailing ----------
   const anc = anchorage({ dia: X.dia, fctd, sigmaSd: fyd, goodBond: true });

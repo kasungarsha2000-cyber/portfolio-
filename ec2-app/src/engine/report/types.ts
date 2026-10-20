@@ -51,6 +51,43 @@ export interface StepGroup {
   steps: Step[];
   /** where on the diagrams this group's design value comes from (x along the member in mm, or a panel edge) */
   focus?: { x?: number; edge?: 'left' | 'right' | 'bottom' | 'top'; value: number; unit: string };
+  /** the numbers for the stress-block sketch of a bending group (EN 1992-1-1 Figure 3.5) */
+  block?: StressBlock;
+  /** the numbers for the cracked-section sketch of the cracking group */
+  cracked?: CrackedSection;
+}
+
+/** Section, strains, stresses and forces at the ultimate moment. Lengths in mm, stresses in MPa, strains in ‰, forces in kN/m. */
+export interface StressBlock {
+  /** the tension face */
+  face: 'bottom' | 'top';
+  h: number;
+  d: number;
+  x: number;
+  /** depth of the stress block, λx */
+  s: number;
+  z: number;
+  etaFcd: number;
+  fyd: number;
+  As: number;
+  epsCu: number;
+  epsS: number;
+  /** F_c = F_s */
+  F: number;
+  /** design moment, kNm/m */
+  M: number;
+}
+
+/** Elastic cracked section under the quasi-permanent moment. Lengths in mm, stress in MPa, moment in kNm/m. */
+export interface CrackedSection {
+  face: 'bottom' | 'top';
+  name: string;
+  h: number;
+  d: number;
+  x: number;
+  sigmaS: number;
+  As: number;
+  M: number;
 }
 
 export interface Check {

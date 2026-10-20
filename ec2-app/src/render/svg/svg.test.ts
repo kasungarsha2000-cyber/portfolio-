@@ -5,6 +5,7 @@ import { designTwoWaySlab } from '../../engine/slab/twoWay';
 import { diagramSvg, edgeReactionSvg, plateStripSvg } from './diagrams';
 import { sectionSvg } from './section';
 import { utilisationSvg } from './utilisation';
+import { groupFigures } from '../figures';
 
 const count = (svg: string, tag: string) => (svg.match(new RegExp(`<${tag}[\\s>]`, 'g')) ?? []).length;
 const isXml = (svg: string) => !new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror');
@@ -98,3 +99,25 @@ describe('annotations', () => {
   });
 });
 
+
+describe('exam sketches', () => {
+  const cases = [
+    single,
+    continuous,
+    designOneWaySlab(EXAMPLES.cantilever),
+    designOneWaySlab({ ...EXAMPLES.continuous, h: 300, clearSpans: [7000, 7000, 7000] }),
+    designOneWaySlab(EXAMPLES.canopy),
+    twoWay,
+    designTwoWaySlab({ ...TWO_WAY_EXAMPLE, edges: { left: 'continuous', right: 'simple', bottom: 'continuous', top: 'free' } }),
+  ];
+  test('every sketch is well-formed SVG with no NaN coordinates and nothing pdfmake cannot draw', () => {
+    for (const r of cases) {
+      const figs = Object.values(groupFigures(r)).flat();
+      expect(figs.length).toBeGreaterThan(4);
+      for (const f of figs) {
+        expect(isXml(f.svg)).toBe(true);
+        expect(f.svg).not.toMatch(/NaN|Infinity|<use|<pattern|<marker|rgba\(/);
+      }
+    }
+  });
+});

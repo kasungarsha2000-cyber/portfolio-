@@ -13,7 +13,7 @@ import { steel } from '../materials/steel';
 import type { Exposure, NdpProfile, PsiGroup, SpanDepthSystem } from '../ndp/types';
 import { fmt, texNum } from '../report/format';
 import { step } from '../report/step';
-import type { Calc, Check, Step, StepGroup } from '../report/types';
+import type { Calc, Check, Step, StepGroup, StressBlock } from '../report/types';
 import type { SlabCommonInput } from './types';
 
 export const AUTO_DIAMETERS = [8, 10, 12, 16, 20];
@@ -256,6 +256,15 @@ export function depthStep(a: { h: number; cnom: number; dia: number; d: number; 
     result: { symbol: 'd', value: a.d, unit: 'mm', digits: Number.isInteger(a.d) ? 0 : 1 },
     note: inner ? `H${a.dia} bars lie on the H${a.outerDia} bars of the outer layer.` : `H${a.dia} bars with the nominal cover c_nom.`,
   });
+}
+
+/** The numbers for a bending group's stress-block sketch, when the section works (no sketch for a failed or zero moment). */
+export function stressBlockOf(f: FlexureResult, a: { face: 'bottom' | 'top'; h: number; d: number; fcd: number; fyd: number; c: Concrete; M: number }): StressBlock | undefined {
+  if (!f.ok || !(f.x > 0) || !(f.AsReq > 0)) return undefined;
+  return {
+    face: a.face, h: a.h, d: a.d, x: f.x, s: f.a, z: f.z, etaFcd: a.c.eta * a.fcd, fyd: a.fyd, As: f.AsReq,
+    epsCu: a.c.ecu2 * 1000, epsS: f.epsS, F: (f.AsReq * a.fyd) / 1000, M: a.M / 1e6,
+  };
 }
 
 /** A bending group's steps with the effective depth worked out right after M_Ed. */
