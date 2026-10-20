@@ -21,8 +21,9 @@ export interface FlexureResult {
   reason?: string;
 }
 
-const REASON = 'Compression reinforcement would be needed — increase the slab thickness.';
-const NO_YIELD = 'The tension steel would not yield (ε_s < ε_yd) — increase the slab thickness.';
+const DEPTH: Record<Basis, string> = { strip: 'slab thickness', member: 'beam depth' };
+const reasonFor = (b: Basis) => `Compression reinforcement would be needed — increase the ${DEPTH[b]}.`;
+const noYieldFor = (b: Basis) => `The tension steel would not yield (ε_s < ε_yd) — increase the ${DEPTH[b]}.`;
 const ES = 200000;
 
 export function designFlexure(
@@ -32,6 +33,8 @@ export function designFlexure(
   const { MEd, b, d, fcd, fyd, c, delta } = a;
   const { lambda, eta, ecu2 } = c;
   const u = UNITS[a.basis ?? 'strip'];
+  const REASON = reasonFor(a.basis ?? 'strip');
+  const NO_YIELD = noYieldFor(a.basis ?? 'strip');
   const k1 = p.redistribution.k1;
   const k2 = p.redistribution.k2(ecu2);
   const xdLimit = (delta - k1) / k2;
