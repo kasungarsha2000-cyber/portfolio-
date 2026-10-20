@@ -29,7 +29,10 @@ export function docsFor(na: NaId): DocId[] {
 }
 
 export function profileLabel(input: { na: NaId; customNa?: CustomNa }): string {
-  if (input.na === 'custom') return `Other National Annex: ${(typeof input.customNa?.name === 'string' && input.customNa.name.trim()) || 'values entered by you'}`;
+  if (input.na === 'custom') {
+    const name = typeof input.customNa?.name === 'string' ? input.customNa.name.trim() : '';
+    return name ? `Other National Annex: ${name}` : 'Other National Annex';
+  }
   return listProfiles().find((p) => p.id === input.na)?.label ?? input.na;
 }
 

@@ -63,12 +63,6 @@ export function SlabInputs({ form, result, onChange }: Props) {
         />
       </FieldGroup>
 
-      {input.na === 'custom' && input.customNa && (
-        <FieldGroup title="National Annex values" note="entered by you" icon={<Icon name="annex" />}>
-          <CustomNaInputs value={input.customNa} onChange={(customNa) => set({ customNa })} />
-        </FieldGroup>
-      )}
-
       <FieldGroup title="Geometry" icon={<Icon name="geometry" />}>
         <NumberField label={LABELS.h} value={input.h} min={60} max={600} step={5} onChange={(h) => set({ h })} />
         {form.kind === 'two-way'
@@ -166,6 +160,12 @@ export function SlabInputs({ form, result, onChange }: Props) {
         <NumberField label={LABELS.RH} value={input.creep.RH} min={20} max={100} step={5} onChange={(RH) => set({ creep: { ...input.creep, RH } })} />
         <NumberField label={LABELS.t0} value={input.creep.t0} min={1} step={1} onChange={(t0) => set({ creep: { ...input.creep, t0 } })} />
       </FieldGroup>
+
+      {input.na === 'custom' && input.customNa && (
+        <FieldGroup title="National Annex values" icon={<Icon name="annex" />}>
+          <CustomNaInputs value={input.customNa} onChange={(customNa) => set({ customNa })} />
+        </FieldGroup>
+      )}
     </div>
   );
 }

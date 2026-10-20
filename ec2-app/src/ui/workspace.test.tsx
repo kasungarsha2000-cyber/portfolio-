@@ -41,6 +41,10 @@ describe('slab workspace', () => {
     act(() => { vi.advanceTimersByTime(200); });
     expect(flexRow()).not.toBe(before);
     expect(document.querySelector('[data-group="na-values"]')!.textContent).toContain('My NA');
+    expect(document.body.textContent).not.toMatch(/entered by you/i);
+    // the annex values are the last group of inputs
+    const groups = [...document.querySelectorAll('.ec2-fgroup-title')].map((e) => e.textContent);
+    expect(groups[groups.length - 1]).toBe('National Annex values');
   });
 
   test('other members are shown as coming soon', () => {

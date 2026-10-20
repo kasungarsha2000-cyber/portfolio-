@@ -36,13 +36,14 @@ describe('a National Annex entered by the student', () => {
     expect(p.smax.mainGeneral).toEqual([3, 300]);
   });
 
-  test('it is labelled with its name, and every value is marked as entered by the student', () => {
+  test('it is labelled with its name, its values are marked unverified, and the badges cite the clause only', () => {
     const p = resolveProfile({ na: 'custom', customNa: customFrom(RECOMMENDED, 'NA to BS EN 1992-1-1') });
     expect(p.id).toBe('custom');
     expect(p.label).toBe('Other National Annex: NA to BS EN 1992-1-1');
     expect(Object.values(p.sources).every((s) => !s.verified)).toBe(true);
     const badge = ndpBadge(p, 'alphaCC', '\\alpha_{cc}', '1.0');
-    expect(badge.source).toBe('Entered by you, EN 1992-1-1 §3.1.6(1)P, Eq. (3.15)');
+    expect(badge.source).toBe('EN 1992-1-1 §3.1.6(1)P, Eq. (3.15)');
+    expect(resolveProfile({ na: 'custom', customNa: customFrom(RECOMMENDED, '  ') }).label).toBe('Other National Annex');
     expect(badge.verified).toBe(false);
     expect(listProfiles().find((x) => x.id === 'custom')).toEqual({ id: 'custom', label: 'Other National Annex (enter the values)', available: true });
   });

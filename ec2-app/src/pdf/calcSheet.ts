@@ -300,7 +300,7 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
   const title = 'EC2 RC Design Studio';
   return {
     pageSize: 'A4',
-    pageMargins: [42, 72, 42, 64],
+    pageMargins: [42, 72, 42, 70],
     info: { title: `${title}: calculation report${meta.project ? `, ${meta.project}` : ''}`, author: meta.student, creator: 'EC2 RC Design Studio, kasunsamarasinghe.com' },
     header: (page: number) => (page === 1 ? null : {
       margin: [42, 24, 42, 0],
@@ -311,20 +311,23 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
             { text: [{ text: `${title} `, bold: true }, { text: `calculation report, ${kindLabel(r).toLowerCase()}`, color: GREY }], fontSize: 9, margin: [10, 5, 0, 0], width: '*' },
             { text: meta.project ?? '', fontSize: 8.5, color: GREY, alignment: 'right', margin: [0, 6, 0, 0], width: 'auto' },
           ],
+          lineHeight: 1.2,
         },
         { canvas: [{ type: 'line', x1: 0, y1: 8, x2: PAGE_W, y2: 8, lineWidth: 0.6, lineColor: RULE }] },
       ],
     }) as Content,
     footer: (page: number, pages: number) => (page === 1 ? coverFooter() : {
-      margin: [42, 18, 42, 0],
+      // its own line height and room: the body's 1.5 spacing would push the footer text against the page edge
+      margin: [42, 16, 42, 0],
       stack: [
         { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE_W, y2: 0, lineWidth: 0.6, lineColor: RULE }] },
         {
           columns: [
-            { text: 'For learning. A qualified engineer must check this design before any real use.', fontSize: 7.5, color: GREY, width: '*' },
-            { text: `Page ${page} of ${pages}`, fontSize: 8.5, alignment: 'right', width: 80 },
+            { text: 'For learning. A qualified engineer must check this design before any real use.', fontSize: 8.5, color: '#4b5563', width: '*' },
+            { text: `Page ${page} of ${pages}`, fontSize: 9, bold: true, alignment: 'right', width: 80 },
           ],
-          margin: [0, 6, 0, 0],
+          lineHeight: 1.2,
+          margin: [0, 8, 0, 0],
         },
       ],
     }) as Content,

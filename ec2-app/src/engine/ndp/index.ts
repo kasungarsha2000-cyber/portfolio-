@@ -35,7 +35,7 @@ export function ndpBadge(p: NdpProfile, key: string, symbol: string, value: stri
   const ref = p.sources[key];
   if (!ref) throw new Error(`No source recorded for NDP "${key}"`);
   const { verified, ...plain } = ref;
-  return { symbol, value, source: p.sourcePrefix ? `${p.sourcePrefix}, ${refText(ref)}` : refText(ref), verified, ref: plain };
+  return { symbol, value, source: refText(ref), verified, ref: plain };
 }
 
 export function listProfiles(): { id: NaId; label: string; available: boolean }[] {

@@ -60,8 +60,6 @@ export interface NdpProfile {
   clearSpacing: { k1: number; k2: number };
   /** One reference per NDP field, used by the NDP badges in the calc sheet. */
   sources: Record<string, NdpSource>;
-  /** shown before the reference on every NDP badge (a student-entered annex says so) */
-  sourcePrefix?: string;
 }
 
 /** A National Annex entered by the student: every NDP the tool uses, as numbers (k₂ for f_ck ≤ 50 MPa). */

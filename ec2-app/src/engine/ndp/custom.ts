@@ -37,9 +37,9 @@ export function customProfile(c: CustomNa): NdpProfile {
   return {
     ...RECOMMENDED,
     id: 'custom',
-    label: `Other National Annex: ${name || 'values entered by you'}`,
+    label: name ? `Other National Annex: ${name}` : 'Other National Annex',
     available: true,
-    en1990Label: 'EN 1990 values entered by you',
+    en1990Label: 'EN 1990 values from the other National Annex',
     gammaGsup: c.gammaGsup, gammaGinf: c.gammaGinf, gammaQ: c.gammaQ, xi: c.xi,
     psi: Object.fromEntries(PSI_GROUPS.map((g) => [g, { ...c.psi[g] }])) as NdpProfile['psi'],
     gammaC: c.gammaC, gammaS: c.gammaS, alphaCC: c.alphaCC, alphaCT: c.alphaCT, fykMax: c.fykMax,
@@ -54,7 +54,6 @@ export function customProfile(c: CustomNa): NdpProfile {
     smax: c.smax,
     clearSpacing: c.clearSpacing,
     sources: Object.fromEntries(Object.entries(RECOMMENDED.sources).map(([k, v]) => [k, { ...v, verified: false }])),
-    sourcePrefix: 'Entered by you',
   };
 }
 
@@ -114,7 +113,7 @@ export function customValuesGroup(c: CustomNa, psiGroup: PsiGroup): StepGroup {
   const w = c.psi.wind;
   return {
     id: 'na-values',
-    title: `National Annex values (entered by you${c.name.trim() ? `: ${c.name.trim()}` : ''})`,
+    title: `National Annex values${c.name.trim() ? `: ${c.name.trim()}` : ''}`,
     steps: [
       info('na-actions', 'Partial factors for actions', [{ doc: 'EN1990', clause: 'A1.3.1(4)', table: 'A1.2(B)' }],
         rows([['\\gamma_{G,sup}', c.gammaGsup], ['\\gamma_{G,inf}', c.gammaGinf], ['\\gamma_{Q}', c.gammaQ], ['\\xi', c.xi]])),
