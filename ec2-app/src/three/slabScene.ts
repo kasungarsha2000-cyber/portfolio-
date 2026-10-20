@@ -1,9 +1,10 @@
 // 3D model of the designed slab: concrete, supports, reinforcement (instanced cylinders) and optional load arrows.
 // Units are mm; x along the span (l_x for a panel), y up, z across (l_y for a panel).
 import {
-  ArrowHelper, BoxGeometry, CylinderGeometry, EdgesGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments,
+  ArrowHelper, BoxGeometry, CylinderGeometry, DoubleSide, EdgesGeometry, Group, InstancedMesh, LineBasicMaterial, LineSegments,
   Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Material, type Object3D,
 } from 'three';
+import { fmt } from '../engine/report/format';
 import { selfWeight } from '../engine/actions/imposed';
 import type { OneWaySlabInput, SlabResult, TwoWaySlabInput } from '../engine/slab/types';
 import { SCENE_COLOURS } from './colours';
@@ -24,7 +25,7 @@ function spread(length: number, s: number): number[] {
 
 function barMesh(name: string, bars: Bar[], colour: string): InstancedMesh | null {
   if (bars.length === 0) return null;
-  const mesh = new InstancedMesh(new CylinderGeometry(1, 1, 1, 10), new MeshStandardMaterial({ color: colour, roughness: 0.55, metalness: 0.25 }), bars.length);
+  const mesh = new InstancedMesh(new CylinderGeometry(1, 1, 1, 14), new MeshStandardMaterial({ color: colour, roughness: 0.38, metalness: 0.55 }), bars.length);
   const up = new Vector3(0, 1, 0);
   const m = new Matrix4();
   bars.forEach((b, i) => {
@@ -41,14 +42,15 @@ function barMesh(name: string, bars: Bar[], colour: string): InstancedMesh | nul
 
 function box(name: string, min: Vector3, max: Vector3, colour: string, opts: { opacity?: number; edges?: boolean } = {}): Object3D {
   const size = max.clone().sub(min);
-  const mat = new MeshStandardMaterial({ color: colour, roughness: 0.9, transparent: opts.opacity !== undefined, opacity: opts.opacity ?? 1, depthWrite: opts.opacity === undefined });
+  const mat = new MeshStandardMaterial({ color: colour, roughness: 0.92, metalness: 0, side: DoubleSide, transparent: opts.opacity !== undefined, opacity: opts.opacity ?? 1, depthWrite: opts.opacity === undefined });
+  mat.userData.concrete = true;
   const mesh = new Mesh(new BoxGeometry(size.x, size.y, size.z), mat);
   mesh.position.copy(min.clone().add(max).multiplyScalar(0.5));
   mesh.name = name;
   if (!opts.edges) return mesh;
   const g = new Group();
   g.name = name;
-  const lines = new LineSegments(new EdgesGeometry(mesh.geometry), new LineBasicMaterial({ color: '#9ca3af' }));
+  const lines = new LineSegments(new EdgesGeometry(mesh.geometry), new LineBasicMaterial({ color: '#5f6b65' }));
   lines.position.copy(mesh.position);
   mesh.name = `${name}-body`;
   g.add(mesh, lines);
@@ -234,4 +236,54 @@ export function disposeScene(o: Object3D): void {
     if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
     else mat?.dispose();
   });
+}
+
+export interface LabelSpec {
+  /** engineering shorthand (l_eff, h), drawn with subscripts */
+  text: string;
+  /** mm, in the model's coordinates */
+  at: [number, number, number];
+  tone?: 'dim' | 'bar' | 'top';
+}
+
+/** The span lengths, depth and bar marks the 3D view writes beside the model (kept out of the model itself). */
+export function labelSpecs(r: SlabResult): LabelSpec[] {
+  const { h } = r.layout;
+  const out: LabelSpec[] = [];
+  if (r.kind === 'two-way' && r.layout.twoWay) {
+    const inp = r.input as TwoWaySlabInput;
+    const tw = r.layout.twoWay;
+    const lx = Math.min(inp.lxClear, inp.lyClear);
+    const ly = Math.max(inp.lxClear, inp.lyClear);
+    out.push(
+      { text: `l_x = ${fmt(tw.lx / 1000, 2)} m`, at: [lx / 2, h + 160, ly + 80], tone: 'dim' },
+      { text: `l_y = ${fmt(tw.ly / 1000, 2)} m`, at: [lx + 80, h + 160, ly / 2], tone: 'dim' },
+      { text: `h = ${h} mm`, at: [-120, h / 2, ly], tone: 'dim' },
+      { text: `H${r.layout.bottom.dia} @ ${r.layout.bottom.spacing} B1`, at: [lx * 0.3, -160, ly], tone: 'bar' },
+      { text: `H${tw.bottomY.dia} @ ${tw.bottomY.spacing} B2`, at: [lx, -160, ly * 0.4], tone: 'bar' },
+    );
+    for (const [e, t] of Object.entries(tw.topEdges) as [string, { dia: number; spacing: number }][]) {
+      const at: [number, number, number] = e === 'left' ? [0, h + 380, ly / 2] : e === 'right' ? [lx, h + 380, ly / 2] : e === 'bottom' ? [lx / 2, h + 380, 0] : [lx / 2, h + 380, ly];
+      out.push({ text: `H${t.dia} @ ${t.spacing} T1`, at, tone: 'top' });
+    }
+    return out;
+  }
+  if (r.layout.spans.length === 0) return out;
+  const inp = r.input as OneWaySlabInput;
+  const n = inp.clearSpans.length;
+  const W = Math.min(inp.slabWidth > 0 ? inp.slabWidth : DISPLAY_WIDTH, DISPLAY_WIDTH);
+  const X: number[] = [];
+  let x = 0;
+  for (let s = 0; s <= n; s++) {
+    X[s] = x;
+    x += inp.supportWidths[s] + (s < n ? inp.clearSpans[s] : 0);
+  }
+  for (let i = 0; i < n; i++)
+    out.push({ text: `l_eff = ${fmt(r.layout.spans[i] / 1000, 2)} m`, at: [X[i] + inp.supportWidths[i] + inp.clearSpans[i] / 2, h + 170, W / 2 + 60], tone: 'dim' });
+  out.push({ text: `h = ${h} mm`, at: [-140, h / 2, W / 2], tone: 'dim' });
+  if (r.layout.bottom.dia > 0)
+    out.push({ text: `H${r.layout.bottom.dia} @ ${r.layout.bottom.spacing} B1`, at: [X[0] + inp.supportWidths[0] + inp.clearSpans[0] * 0.8, -200, W / 2 + 200], tone: 'bar' });
+  for (const t of r.layout.top) out.push({ text: `H${t.dia} @ ${t.spacing} T1`, at: [X[t.atSupport] + inp.supportWidths[t.atSupport] / 2, h + 260, -W / 2], tone: 'top' });
+  if (r.layout.topFull) out.push({ text: `H${r.layout.topFull.dia} @ ${r.layout.topFull.spacing} T (uplift)`, at: [x / 2, h + 460, -W / 2], tone: 'top' });
+  return out;
 }

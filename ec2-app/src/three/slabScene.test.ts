@@ -2,7 +2,7 @@ import { Box3, Vector3, type InstancedMesh, type Object3D } from 'three';
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../engine/slab/examples';
 import { designOneWaySlab } from '../engine/slab/oneWay';
 import { designTwoWaySlab } from '../engine/slab/twoWay';
-import { buildSlabScene } from './slabScene';
+import { buildSlabScene, labelSpecs } from './slabScene';
 
 const count = (g: Object3D, name: string) => (g.getObjectByName(name) as InstancedMesh | undefined)?.count ?? 0;
 const size = (g: Object3D) => new Box3().setFromObject(g).getSize(new Vector3());
@@ -58,3 +58,25 @@ describe('buildSlabScene', () => {
   });
 });
 
+
+describe('labelSpecs: the dimensions and bar marks written into the 3D view', () => {
+  test('a one-way strip labels each effective span, the depth and the bars', () => {
+    const r = designOneWaySlab(EXAMPLES.continuous);
+    const t = labelSpecs(r).map((l) => l.text);
+    expect(t.filter((x) => x.startsWith('l_eff'))).toHaveLength(3);
+    expect(t).toContain('h = 175 mm');
+    expect(t).toContain(`H${r.layout.bottom.dia} @ ${r.layout.bottom.spacing} B1`);
+    expect(t).toContain(`H${r.layout.top[0].dia} @ ${r.layout.top[0].spacing} T1`);
+  });
+
+  test('a two-way panel labels both spans', () => {
+    const t = labelSpecs(designTwoWaySlab(TWO_WAY_EXAMPLE)).map((l) => l.text);
+    expect(t).toContain('l_x = 4.00 m');
+    expect(t).toContain('l_y = 6.00 m');
+  });
+
+  test('labels are kept out of the model, so they never change its size', () => {
+    const g = buildSlabScene(designOneWaySlab(EXAMPLES.singleSpan), { showLoads: false });
+    expect(g.getObjectByName('labels')).toBeUndefined();
+  });
+});
