@@ -5,6 +5,7 @@ import type { NdpProfile } from '../ndp/types';
 import { texNum } from '../report/format';
 import { step } from '../report/step';
 import type { Calc, Step } from '../report/types';
+import { UNITS, type Basis } from '../report/units';
 
 export interface FlexureResult {
   a: number;
@@ -25,11 +26,12 @@ const NO_YIELD = 'The tension steel would not yield (ε_s < ε_yd) — increase 
 const ES = 200000;
 
 export function designFlexure(
-  a: { MEd: number; b: number; d: number; fcd: number; fyd: number; c: Concrete; delta: number },
+  a: { MEd: number; b: number; d: number; fcd: number; fyd: number; c: Concrete; delta: number; basis?: Basis },
   p: NdpProfile,
 ): Calc<FlexureResult> {
   const { MEd, b, d, fcd, fyd, c, delta } = a;
   const { lambda, eta, ecu2 } = c;
+  const u = UNITS[a.basis ?? 'strip'];
   const k1 = p.redistribution.k1;
   const k2 = p.redistribution.k2(ecu2);
   const xdLimit = (delta - k1) / k2;
@@ -38,8 +40,8 @@ export function designFlexure(
   const M = MEd > 1e-6 ? MEd : 0;
   const steps: Step[] = [
     step({
-      id: 'MEd', title: 'Design bending moment (per metre width)', refs: [],
-      result: { symbol: 'M_{Ed}', value: M / 1e6, unit: 'kNm/m', digits: 2 },
+      id: 'MEd', title: `Design bending moment${u.perWidth}`, refs: [],
+      result: { symbol: 'M_{Ed}', value: M / 1e6, unit: u.moment, digits: 2 },
       status: 'info',
     }),
   ];
@@ -55,7 +57,7 @@ export function designFlexure(
       id: 'block-fails', title: 'Depth of the rectangular stress block', refs: blockRef, status: 'fail',
       parts: [equilibrium],
       latexSymbolic: 'a = d - \\sqrt{d^2 - \\dfrac{2 M_{Ed}}{\\eta f_{cd} b}}',
-      note: `The concrete compression zone cannot develop M_Ed = ${texNum(M / 1e6, 2)} kNm/m at d = ${d} mm. ${REASON}`,
+      note: `The concrete compression zone cannot develop M_Ed = ${texNum(M / 1e6, 2)} ${u.moment} at d = ${d} mm. ${REASON}`,
     }));
     return { value: { a: NaN, x: NaN, xd: Infinity, xdLimit, z: 0, AsReq: Infinity, epsS: 0, epsYd, ok: false, reason: REASON }, steps: sanitize(steps) };
   }
@@ -115,7 +117,7 @@ export function designFlexure(
       id: 'AsReq', title: 'Required tension reinforcement', refs: [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }],
       latexSymbolic: 'A_{s,req} = \\dfrac{M_{Ed}}{f_{yd}\\,z}',
       latexSubstituted: `A_{s,req} = \\dfrac{${texNum(M, 0)}}{${texNum(fyd, 1)} \\times ${texNum(z, 1)}}`,
-      result: { symbol: 'A_{s,req}', value: AsReq, unit: 'mm²/m', digits: 2 },
+      result: { symbol: 'A_{s,req}', value: AsReq, unit: u.area, digits: 2 },
     }),
   );
   return { value: { a: ab, x, xd, xdLimit, z, AsReq, epsS, epsYd, ok, reason: ok ? undefined : ductile ? NO_YIELD : REASON }, steps };

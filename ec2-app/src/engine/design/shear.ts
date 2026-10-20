@@ -4,15 +4,17 @@ import type { NdpProfile } from '../ndp/types';
 import { texNum } from '../report/format';
 import { step } from '../report/step';
 import type { Calc, Ref, Step } from '../report/types';
+import { UNITS, type Basis } from '../report/units';
 
 const R = (expression: string): Ref => ({ doc: 'EN1992-1-1', clause: '6.2.2(1)', expression });
 const coef = (v: number) => String(Math.round(v * 10000) / 10000);
 
 export function shearNoLinks(
-  a: { VEd: number; bw: number; d: number; AsL: number; fck: number; gammaC: number },
+  a: { VEd: number; bw: number; d: number; AsL: number; fck: number; gammaC: number; basis?: Basis },
   p: NdpProfile,
 ): Calc<{ k: number; rhoL: number; vmin: number; VRdc: number; ok: boolean }> {
   const { VEd, bw, d, AsL, fck, gammaC } = a;
+  const u = UNITS[a.basis ?? 'strip'];
   const kRaw = 1 + Math.sqrt(200 / d);
   const k = Math.min(kRaw, 2.0);
   const rhoRaw = AsL / (bw * d);
@@ -61,7 +63,7 @@ export function shearNoLinks(
       ],
       latexSymbolic: 'V_{Rd,c} = \\max(v_{Rd,c};\\ v_{min})\\,b_w d',
       latexSubstituted: `V_{Rd,c} = \\max(${texNum(v1, 3)};\\ ${texNum(vmin, 3)}) \\times ${bw} \\times ${texNum(d, 1)} = ${texNum(v, 3)} \\times ${bw} \\times ${texNum(d, 1)}`,
-      result: { symbol: 'V_{Rd,c}', value: VRdc / 1000, unit: 'kN/m', digits: 2 },
+      result: { symbol: 'V_{Rd,c}', value: VRdc / 1000, unit: u.force, digits: 2 },
       ndp: ndpBadge(p, 'CRdc', 'C_{Rd,c}', `${coef(CRdc * gammaC)}/γ_C = ${texNum(CRdc, 3)}`),
       note: vmin > v1 ? 'v_min governs (Expression 6.2.b). σ_cp = 0 (no axial force); N in N, lengths in mm.' : 'Expression 6.2.a governs. σ_cp = 0 (no axial force).',
     }),
@@ -69,7 +71,7 @@ export function shearNoLinks(
       id: 'shear-check', title: 'Shear check',
       refs: ok ? [{ doc: 'EN1992-1-1', clause: '6.2.1(3)' }] : [{ doc: 'EN1992-1-1', clause: '6.2.1(3)' }, { doc: 'EN1992-1-1', clause: '9.3.2(1)' }],
       latexSymbolic: 'V_{Ed} \\le V_{Rd,c}',
-      latexSubstituted: `${texNum(VEd / 1000, 2)} ${ok ? '\\le' : '>'} ${texNum(VRdc / 1000, 2)}\\ \\text{kN/m}`,
+      latexSubstituted: `${texNum(VEd / 1000, 2)} ${ok ? '\\le' : '>'} ${texNum(VRdc / 1000, 2)}\\ \\text{${u.force}}`,
       status: ok ? 'pass' : 'fail',
       note: ok
         ? 'No shear reinforcement is needed.'

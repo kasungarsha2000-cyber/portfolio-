@@ -4,6 +4,7 @@ import type { NdpProfile, PsiGroup } from '../ndp/types';
 import { texNum } from '../report/format';
 import { step } from '../report/step';
 import type { Calc, Ref, Step } from '../report/types';
+import { UNITS, type Basis } from '../report/units';
 
 export interface UlsCase {
   id: string;
@@ -36,7 +37,8 @@ const T_A11: Ref = { doc: 'EN1990', clause: 'A1.2.2', table: 'A1.1' };
 
 const n = (v: number) => texNum(v, 3);
 
-export function ulsCases(a: Loads & { expression: '6.10' | '6.10ab' }, p: NdpProfile): Calc<UlsCase[]> {
+export function ulsCases(a: Loads & { expression: '6.10' | '6.10ab'; basis?: Basis }, p: NdpProfile): Calc<UlsCase[]> {
+  const u = UNITS[a.basis ?? 'strip'];
   const W = a.wk ?? 0;
   const down = W > 0;
   const up = W < 0;
@@ -55,8 +57,8 @@ export function ulsCases(a: Loads & { expression: '6.10' | '6.10ab' }, p: NdpPro
     cases.push({ ...c, qd, wd });
     steps.push(step({
       id: `uls-${c.id}`, title: c.label, refs,
-      latexSymbolic: sym, latexSubstituted: `${sub} = ${n(wd)}\\ \\text{kN/m}^2`,
-      result: { symbol: 'w_d', value: wd, unit: 'kN/m²', digits: 3 },
+      latexSymbolic: sym, latexSubstituted: `${sub} = ${n(wd)}\\ ${u.loadTex}`,
+      result: { symbol: 'w_d', value: wd, unit: u.load, digits: 3 },
     }));
   };
   const windTerm = withWind ? ` + \\gamma_{Q}\\psi_{0,w} W_k` : '';
@@ -124,7 +126,8 @@ export function ulsCases(a: Loads & { expression: '6.10' | '6.10ab' }, p: NdpPro
   return { value: cases, steps: [intro, ...roofStep, ...steps] };
 }
 
-export function slsLoads(a: Loads, p: NdpProfile): Calc<{ characteristic: number; frequent: number; quasiPermanent: number }> {
+export function slsLoads(a: Loads & { basis?: Basis }, p: NdpProfile): Calc<{ characteristic: number; frequent: number; quasiPermanent: number }> {
+  const u = UNITS[a.basis ?? 'strip'];
   const W = a.wk ?? 0;
   const down = W > 0;
   const ps = p.psi[a.psiGroup];
@@ -138,17 +141,17 @@ export function slsLoads(a: Loads, p: NdpProfile): Calc<{ characteristic: number
     step({
       id: 'sls-char', title: 'Characteristic combination', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.14b' }],
       latexSymbolic: `w_k = G_k + Q_k${wT('0')}`, latexSubstituted: `w_k = ${n(a.gk)} + ${n(a.qk)}${wS(pw.psi0)}`,
-      result: { symbol: 'w_k', value: characteristic, unit: 'kN/m²', digits: 3 },
+      result: { symbol: 'w_k', value: characteristic, unit: u.load, digits: 3 },
     }),
     step({
       id: 'sls-freq', title: 'Frequent combination', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.15b' }, T_A11],
       latexSymbolic: `w_{fr} = G_k + \\psi_1 Q_k${wT('2')}`, latexSubstituted: `w_{fr} = ${n(a.gk)} + ${ps.psi1} \\times ${n(a.qk)}${wS(pw.psi2)}`,
-      result: { symbol: 'w_{fr}', value: frequent, unit: 'kN/m²', digits: 3 },
+      result: { symbol: 'w_{fr}', value: frequent, unit: u.load, digits: 3 },
     }),
     step({
       id: 'sls-qp', title: 'Quasi-permanent combination', refs: [{ doc: 'EN1990', clause: '6.5.3(2)', expression: '6.16b' }, T_A11],
       latexSymbolic: `w_{qp} = G_k + \\psi_2 Q_k${wT('2')}`, latexSubstituted: `w_{qp} = ${n(a.gk)} + ${ps.psi2} \\times ${n(a.qk)}${wS(pw.psi2)}`,
-      result: { symbol: 'w_{qp}', value: quasiPermanent, unit: 'kN/m²', digits: 3 },
+      result: { symbol: 'w_{qp}', value: quasiPermanent, unit: u.load, digits: 3 },
       ndp: ndpBadge(p, 'psi', '\\psi_0,\\ \\psi_1,\\ \\psi_2', `${ps.psi0}, ${ps.psi1}, ${ps.psi2}`),
     }),
   ];
