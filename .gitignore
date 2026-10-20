@@ -9,3 +9,6 @@ Thumbs.db
 
 # Claude Code tooling
 .claude/
+
+# Plan execution workspace (ledgers, previews, sample PDFs)
+.superpowers/

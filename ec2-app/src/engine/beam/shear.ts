@@ -75,7 +75,7 @@ export function designLinks(
   const fywd = fyk / gammaS;
   const [cotMin, cotMax] = p.cotThetaRange;
   const crush = (cot: number) => (bw * z * nu * fcd) / (cot + 1 / cot);
-  const nuBadge = ndpBadge(p, 'nu', '\\nu', '0.6(1 - f_{ck}/250)');
+  const nuBadge = ndpBadge(p, 'nu', '\\nu', '0.6(1 − f_ck/250)');
   const strutRefs = [ec2('6.2.3(3)', '6.9'), ec2('6.2.3(2)', '6.7N')];
   steps.push(
     step({
@@ -101,7 +101,7 @@ export function designLinks(
     result: { symbol: 'V_{Rd,max}', value: max25 / 1000, unit: 'kN', digits: 2 },
     compare: { latexSymbolic: VEdFace <= max25 ? 'V_{Ed} \\le V_{Rd,max}' : 'V_{Ed} > V_{Rd,max}', latexSubstituted: `${kN(VEdFace)} ${VEdFace <= max25 ? '\\le' : '>'} ${kN(max25)}\\ \\text{kN}` },
     status: 'info',
-    ndp: ndpBadge(p, 'cotThetaRange', '\\cot\\theta', `${cotMin} \\text{ to } ${cotMax}`),
+    ndp: ndpBadge(p, 'cotThetaRange', '\\cot\\theta', `${cotMin} to ${cotMax}`),
     note: VEdFace <= max25
       ? `V_Ed at the face is within V_Rd,max, so the flattest strut, cot θ = ${cotMax}, is used (fewest links).`
       : 'V_Ed at the face exceeds V_Rd,max at the flattest strut: θ is found from V_Ed = V_Rd,max.',
@@ -178,7 +178,7 @@ export function designLinks(
       latexSymbolic: '\\left(\\dfrac{A_{sw}}{s}\\right)_{min} = \\rho_{w,min}\\,b_w \\sin\\alpha',
       latexSubstituted: `\\left(\\dfrac{A_{sw}}{s}\\right)_{min} = ${texNum(rhoW, 5)} \\times ${bw} \\times 1.0`,
       result: { symbol: '\\left(\\dfrac{A_{sw}}{s}\\right)_{min}', value: AswsMin, unit: 'mm²/mm', digits: 3 },
-      ndp: ndpBadge(p, 'rhoWMin', '\\rho_{w,min}', '0.08\\sqrt{f_{ck}}/f_{yk}'),
+      ndp: ndpBadge(p, 'rhoWMin', '\\rho_{w,min}', '0.08√f_ck / f_yk'),
       note: 'Vertical links: α = 90°, sin α = 1.',
     }),
     step({
@@ -186,7 +186,7 @@ export function designLinks(
       latexSymbolic: 's_{l,max} = 0.75\\,d\\,(1 + \\cot\\alpha)',
       latexSubstituted: `s_{l,max} = 0.75 \\times ${d} \\times (1 + 0)`,
       result: { symbol: 's_{l,max}', value: slMax, unit: 'mm', digits: 1 },
-      ndp: ndpBadge(p, 'slMax', 's_{l,max}', '0.75d(1 + \\cot\\alpha)'),
+      ndp: ndpBadge(p, 'slMax', 's_{l,max}', '0.75d(1 + cot α)'),
     }),
   );
 
@@ -225,7 +225,7 @@ export function designLinks(
     result: { symbol: 's_{t,max}', value: stMax, unit: 'mm', digits: 1 },
     compare: { latexSymbolic: 's_t \\le s_{t,max}', latexSubstituted: `${texNum(legCheck.st, 0)} ${legCheck.st <= stMax + 1e-9 ? '\\le' : '>'} ${texNum(stMax, 1)}\\ \\text{mm}` },
     status: legCheck.ok ? 'pass' : 'fail',
-    ndp: ndpBadge(p, 'linkLegRule', 's_{t,max}', sri ? '\\le 400\\ \\text{mm},\\ \\le d' : '0.75d \\le 600\\ \\text{mm}'),
+    ndp: ndpBadge(p, 'linkLegRule', 's_{t,max}', sri ? '≤ 400 mm and ≤ d' : '0.75d ≤ 600 mm'),
     note: `${link.legs} legs, ${texNum(legCheck.st, 0)} mm apart.`
       + (sri ? ` Sri Lanka NA: no tension bar more than 150 mm from a leg — the farthest bar is ${fmt(legCheck.far, 0)} mm from one.` : ''),
   }));

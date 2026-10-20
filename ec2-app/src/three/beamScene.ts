@@ -154,14 +154,18 @@ export function beamLabelSpecs(r: BeamResult): LabelSpec[] {
   const zBack = shape === 'rect' ? -bw / 2 : flangeZ(r)[0];
   for (let i = 0; i < n; i++) {
     const mid = X[i] + inp.supportWidths[i] + inp.clearSpans[i] / 2;
-    out.push({ text: `l_eff = ${fmt(lay.spans[i] / 1000, 2)} m`, at: [mid, h + 220, zFront + 80], tone: 'dim' });
+    out.push({ text: `l_eff = ${fmt(lay.spans[i] / 1000, 2)} m`, at: [mid, h + 300, zFront + 80], tone: 'dim' });
     const l = lay.links[i];
-    if (l) out.push({ text: `H${l.dia} @ ${l.spacing}`, at: [mid, h * 0.45, zFront + 260], tone: 'bar' });
+    // links below the beam, clear of the span length above it
+    if (l) out.push({ text: `H${l.dia} @ ${l.spacing}`, at: [mid, -380, zFront + 160], tone: 'bar' });
   }
-  out.push({ text: `h = ${h} mm`, at: [-160, h / 2, zFront], tone: 'dim' });
-  out.push({ text: `b_w = ${bw} mm`, at: [-160, -120, 0], tone: 'dim' });
-  if (shape !== 'rect') out.push({ text: `b_eff = ${fmt(beff, 0)} mm`, at: [-160, h + 120, zBack], tone: 'dim' });
-  out.push({ text: `${lay.bottom.n}H${lay.bottom.dia} B`, at: [X[0] + inp.supportWidths[0] + inp.clearSpans[0] * 0.75, -260, zFront + 200], tone: 'bar' });
+  // section sizes spread along the first span so they do not pile up at the end of the beam
+  const x1 = X[0] + inp.supportWidths[0];
+  const ln1 = inp.clearSpans[0];
+  out.push({ text: `h = ${h} mm`, at: [-320, h / 2, zFront], tone: 'dim' });
+  out.push({ text: `b_w = ${bw} mm`, at: [L + 320, h / 2, zFront], tone: 'dim' });
+  if (shape !== 'rect') out.push({ text: `b_eff = ${fmt(beff, 0)} mm`, at: [x1 + ln1 * 0.25, h + 140, zBack], tone: 'dim' });
+  out.push({ text: `${lay.bottom.n}H${lay.bottom.dia} B`, at: [X[0] + inp.supportWidths[0] + inp.clearSpans[0] * 0.8, -700, zFront + 200], tone: 'bar' });
   for (const t of lay.top) out.push({ text: `${t.n}H${t.dia} T`, at: [X[t.atSupport] + inp.supportWidths[t.atSupport] / 2, h + 380, zBack], tone: 'top' });
   if (lay.topFull.n > 0) out.push({ text: `${lay.topFull.n}H${lay.topFull.dia} T (full length)`, at: [L / 2, h + 560, zBack], tone: 'top' });
   return out;

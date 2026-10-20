@@ -1,6 +1,8 @@
 // Dev aid: build the calc-sheet PDF in Node for a few designs and write them to the folder given as the first argument.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { designBeam } from '../src/engine/beam/design';
+import { BEAM_EXAMPLES } from '../src/engine/beam/examples';
 import { customFrom } from '../src/engine/ndp/custom';
 import { RECOMMENDED } from '../src/engine/ndp/recommended';
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../src/engine/slab/examples';
@@ -20,6 +22,9 @@ const designs = {
   continuous: designOneWaySlab(EXAMPLES.continuous),
   custom: designOneWaySlab({ ...EXAMPLES.singleSpan, na: 'custom', customNa: { ...customFrom(RECOMMENDED, 'Sample NA'), gammaC: 1.4 } }),
   twoway: designTwoWaySlab({ ...TWO_WAY_EXAMPLE, h: 250, edges: { left: 'continuous', right: 'simple', bottom: 'continuous', top: 'simple' } }),
+  'beam-single': designBeam(BEAM_EXAMPLES.single),
+  'beam-tee': designBeam(BEAM_EXAMPLES.continuous),
+  'beam-doubly': designBeam({ ...BEAM_EXAMPLES.single, loads: { ...BEAM_EXAMPLES.single.loads, superimposedG: 30, qk: 25 } }),
 };
 for (const [name, r] of Object.entries(designs)) {
   const def = buildDocDefinition(r, { project: 'Sample', student: 'A. Student', date: '2026-10-20' }, { logoSvg: logo, tex: texToSvg });

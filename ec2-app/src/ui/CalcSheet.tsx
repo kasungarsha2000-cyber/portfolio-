@@ -23,7 +23,7 @@ function StepRow({ s, onRef }: { s: Step; onRef: (t: ClauseTarget) => void }) {
         {working && <div className="ec2-working"><Equation tex={working} display /></div>}
         {s.ndp && (
           <p className="ec2-ndp" data-testid="ndp-badge" title={s.ndp.verified ? 'Value checked against the source document' : 'Value not checked against a source document'}>
-            NDP — {s.ndp.ref ? <button type="button" className="ec2-ref ec2-ref--inline" onClick={() => onRef({ ref: s.ndp!.ref!, from: s.title })}>{s.ndp.source}</button> : s.ndp.source}: <Equation tex={s.ndp.symbol} /> = {s.ndp.value}
+            NDP — {s.ndp.ref ? <button type="button" className="ec2-ref ec2-ref--inline" onClick={() => onRef({ ref: s.ndp!.ref!, from: s.title })}>{s.ndp.source}</button> : s.ndp.source}: <Equation tex={s.ndp.symbol} /> = <Rich text={s.ndp.value} />
           </p>
         )}
         {s.note && <p className="ec2-step-note"><Rich text={s.note} /></p>}

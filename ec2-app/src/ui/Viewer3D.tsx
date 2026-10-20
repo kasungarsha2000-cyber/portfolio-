@@ -32,6 +32,8 @@ interface Ctx {
   model: Group | null;
   box: Box3 | null;
   lastSize: number;
+  /** the 3D view direction for the member shown */
+  dir3d: [number, number, number];
   mod: typeof SceneModule;
   stage: typeof StageModule;
   render: () => void;
@@ -132,10 +134,10 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
         ro.observe(el);
         const c: Ctx = {
           THREE, renderer, scene, camera, controls, sun, ground, labels: labelGroup, cut: new THREE.Plane(new THREE.Vector3(0, 0, -1), 0),
-          model: null, box: null, lastSize: 0, mod, stage, render,
+          model: null, box: null, lastSize: 0, dir3d: VIEWS[0].dir, mod, stage, render,
           home: (v: View = '3d') => {
             if (!c.box) return;
-            controls.target.copy(stage.frame(camera, c.box, VIEWS.find((x) => x.id === v)!.dir));
+            controls.target.copy(stage.frame(camera, c.box, v === '3d' ? c.dir3d : VIEWS.find((x) => x.id === v)!.dir));
             controls.update();
             render();
           },
@@ -172,6 +174,7 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
       c.mod.disposeScene(c.model);
     }
     c.model = c.mod.buildScene(result, { showLoads });
+    c.dir3d = c.mod.homeView(result);
     c.scene.add(c.model);
     c.box = c.stage.fitStage(c.model, result, { ground: c.ground, labels: c.labels, sun: c.sun }, 0.024);
     // the section cut runs along the span through the middle of the slab

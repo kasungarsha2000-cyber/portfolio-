@@ -6,7 +6,7 @@ import {
 } from 'three';
 import type { MemberResult } from '../engine/member';
 import { richParts } from '../render/richText';
-import { buildScene, disposeScene, sceneLabels, type LabelSpec } from './scene';
+import { buildScene, disposeScene, homeView, sceneLabels, type LabelSpec } from './scene';
 
 const TONE: Record<NonNullable<LabelSpec['tone']>, string> = { dim: '#1f2937', bar: '#2b3440', top: '#15803d' };
 
@@ -156,7 +156,7 @@ export function renderSnapshot(r: MemberResult, size: { width: number; height: n
     applyLook(model, { xray: true, cut: null });
     const box = fitStage(model, r, stage, 0.032);
     const camera = new PerspectiveCamera(35, size.width / size.height, 10, 500000);
-    frame(camera, box, [0.55, 0.62, 1]);
+    frame(camera, box, homeView(r));
     renderer.render(scene, camera);
     return canvas.toDataURL('image/png');
   } catch {

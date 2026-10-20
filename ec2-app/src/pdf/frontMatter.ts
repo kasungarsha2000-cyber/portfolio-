@@ -36,11 +36,11 @@ const SHAPE_NAME: Record<BeamResult['input']['section']['shape'], string> = { re
 export const beamBarMarks = (s: BeamResult['sections'][number]): string =>
   `${s.bars.n}H${s.bars.dia} ${s.face === 'bottom' ? 'B' : 'T'}${s.bars.layers === 2 ? ' (2 layers)' : ''}${s.comp.used ? ` + ${s.comp.n}H${s.comp.dia} ${s.face === 'bottom' ? 'T' : 'B'} (compression)` : ''}`;
 
-/** The size of a member: h for a slab, b_w × h (and h_f) for a beam. */
+/** The size of a member as plain text: h for a slab, web width × depth (and the flange) for a beam. */
 export const memberSize = (r: MemberResult): string => {
   if (r.kind !== 'beam') return `h = ${r.layout.h} mm`;
   const s = r.input.section;
-  return `${s.bw} × ${s.h} mm${s.shape !== 'rect' ? `, h_f = ${s.hf} mm` : ''}`;
+  return `${s.bw} × ${s.h} mm${s.shape !== 'rect' ? `, flange ${s.hf} mm thick` : ''}`;
 };
 
 export function kindLabel(r: MemberResult): string {

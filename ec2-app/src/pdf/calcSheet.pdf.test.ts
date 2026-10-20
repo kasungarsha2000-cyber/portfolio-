@@ -161,7 +161,8 @@ describe('beam report', () => {
   test('the cover names the beam and its section', () => {
     expect(bjson).toContain('Continuous T-beam');
     expect(bjson).toContain('300 × 550 mm');
-    expect(JSON.stringify((bdef.header as Fn)(2, 3))).toContain('continuous t-beam');
+    expect(JSON.stringify((bdef.header as Fn)(2, 3))).toContain('continuous T-beam');
+    expect(bjson).not.toContain('h_f =');
   });
 
   test('the inputs: member and section, materials, loads per metre run, options, National Annex, 3D view', () => {

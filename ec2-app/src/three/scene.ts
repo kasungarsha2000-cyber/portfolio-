@@ -10,6 +10,9 @@ export function buildScene(r: MemberResult, opts: { showLoads: boolean }): Group
   return r.kind === 'beam' ? buildBeamScene(r, opts) : buildSlabScene(r, opts);
 }
 
+/** The default 3D view direction: a long, slender beam is seen more from the side so it fills the picture. */
+export const homeView = (r: MemberResult): [number, number, number] => (r.kind === 'beam' ? [0.22, 0.42, 1] : [0.55, 0.62, 1]);
+
 export function sceneLabels(r: MemberResult): LabelSpec[] {
   return r.kind === 'beam' ? beamLabelSpecs(r) : labelSpecs(r);
 }

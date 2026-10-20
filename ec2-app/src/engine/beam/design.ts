@@ -332,12 +332,14 @@ function run(input: BeamInput): BeamResult {
       let d = h - side - 10;
       let bars: Bars | null = null;
       let flex: Calc<BeamFlexure>[] = [];
-      for (let it = 0; it < 6; it++) {
+      // the area aimed at only grows: bars that raise d need less steel, so the choice could otherwise flip forever
+      let target = 0;
+      for (let it = 0; it < 8; it++) {
         flex = a.cases.map((k) => designBeamFlexure({ MEd: k.M, b: k.b, bw, hf: k.hfC, d, d2: a.d2, fcd, fyd, c, delta: k.delta }, p));
         const bad = flex.find((f) => !f.value.ok);
         if (bad) return { message: bad.value.reason ?? 'The section cannot resist the moment.' };
-        const As = Math.max(...flex.map((f) => f.value.AsReq), asMin(d), a.floor ?? 0) * factor;
-        const pick = a.manual ? fit(a.manual) : chooseBeamBars({ As, bw, sideCover: side, clear });
+        target = Math.max(target, Math.max(...flex.map((f) => f.value.AsReq), asMin(d), a.floor ?? 0) * factor);
+        const pick = a.manual ? fit(a.manual) : chooseBeamBars({ As: target, bw, sideCover: side, clear });
         if ('message' in pick) return pick;
         if ('closest' in pick) return { message: pick.closest };
         bars = pick;

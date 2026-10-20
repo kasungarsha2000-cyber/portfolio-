@@ -45,7 +45,7 @@ export function shearNoLinks(
       latexSymbolic: 'v_{min} = 0.035\\,k^{3/2} f_{ck}^{1/2}',
       latexSubstituted: `v_{min} = 0.035 \\times ${texNum(k, 3)}^{3/2} \\times ${fck}^{1/2}`,
       result: { symbol: 'v_{min}', value: vmin, unit: 'MPa', digits: 3 },
-      ndp: ndpBadge(p, 'vmin', 'v_{min}', '0.035 k^{3/2} f_{ck}^{1/2}'),
+      ndp: ndpBadge(p, 'vmin', 'v_{min}', '0.035 k^1.5 √f_ck'),
     }),
     step({
       id: 'VRdc', title: 'Shear resistance without shear reinforcement', refs: [R('6.2.a'), R('6.2.b')],

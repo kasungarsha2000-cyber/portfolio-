@@ -119,6 +119,17 @@ describe('designBeam: special cases', () => {
     expect(r.layout.top[0].lengthRight).toBeGreaterThan(2000);
   });
 
+  test('bars and effective depth that would flip between two arrangements still end with enough steel', () => {
+    // 4H12 at d = 566 needs 401.5 mm², so 2H16 (402.1) is tried; at its d = 564 it needs 402.9 mm²
+    const r = designBeam({
+      ...BEAM_EXAMPLES.continuous, na: 'recommended', clearSpans: [5000, 7000, 5000, 6000], supportWidths: [300, 300, 300, 300, 300],
+      ends: { left: 'fixed', right: 'pin' }, section: { shape: 'T', bw: 300, h: 600, hf: 150, b1: 1200 },
+      loads: { superimposedG: 10, category: 'B', qk: 8, wk: null }, delta: 0.85, endFixityNotModelled: true,
+    });
+    for (const s of r.sections) expect.soft(s.AsProv, s.name).toBeGreaterThanOrEqual(s.AsReq - 1e-6);
+    expect(r.status).toBe('pass');
+  });
+
   test('recommended values and a custom annex run', () => {
     expect(designBeam({ ...BEAM_EXAMPLES.continuous, na: 'recommended' }).status).toBe('pass');
   });

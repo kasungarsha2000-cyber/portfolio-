@@ -230,7 +230,7 @@ function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
   const working = workingTex(s);
   if (working) calc.push(eq(tex, working, true, CALC_W, 0.95));
   if (s.ndp)
-    calc.push({ columns: [{ text: `NDP — ${s.ndp.source}: `, width: 'auto' }, inlineCol(eq(tex, s.ndp.symbol, false, 80)), { text: ` = ${s.ndp.value}`, width: 'auto' }], columnGap: 0, fontSize: 8, color: GREEN_INK, margin: [0, 2, 0, 2] } as Content);
+    calc.push({ columns: [{ text: `NDP — ${s.ndp.source}: `, width: 'auto' }, inlineCol(eq(tex, s.ndp.symbol, false, 80)), { text: [{ text: ' = ' }, ...rich(s.ndp.value)], width: 'auto' }], columnGap: 0, fontSize: 8, color: GREEN_INK, margin: [0, 2, 0, 2] } as Content);
   if (s.note) calc.push({ text: rich(s.note), fontSize: 8.5, color: '#374151', margin: [0, 2, 0, 0], lineHeight: 1.35 });
   const status = s.status ? STATUS[s.status] : null;
   const out: Content[] = [];
@@ -367,7 +367,7 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
         {
           columns: [
             { svg: assets.logoSvg, height: 20, width: logoWidth(assets.logoSvg, 20) },
-            { text: [{ text: `${title} `, bold: true }, { text: `calculation report, ${kindLabel(r).toLowerCase()}`, color: GREY }], fontSize: 9, margin: [10, 5, 0, 0], width: '*' },
+            { text: [{ text: `${title} `, bold: true }, { text: `calculation report, ${kindLabel(r).replace(/^./, (ch) => ch.toLowerCase())}`, color: GREY }], fontSize: 9, margin: [10, 5, 0, 0], width: '*' },
             { text: meta.project ?? '', fontSize: 8.5, color: GREY, alignment: 'right', margin: [0, 6, 0, 0], width: 'auto' },
           ],
           lineHeight: 1.2,
