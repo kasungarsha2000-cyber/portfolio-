@@ -70,9 +70,10 @@ function run(original: TwoWaySlabInput): SlabResult {
   const sc = structuralClass({ exposure: input.exposure, workingLife: input.workingLife, cls: input.concrete, slabGeometry: true, qualityControl: input.qualityControl });
   const loads = loadsBlock(input, p);
   if (loads.reversal) warnings.push('Wind uplift reverses the load: both faces are designed.');
+  const coverGroup: StepGroup = { id: 'cover', title: 'Durability and cover', steps: [...sc.steps] };
   const groups: StepGroup[] = [
     { id: 'materials', title: 'Materials', steps: mat.steps },
-    { id: 'cover', title: 'Durability and cover', steps: [...sc.steps] },
+    coverGroup,
     { id: 'actions', title: 'Actions and combinations', steps: loads.steps },
   ];
   if (input.na === 'custom' && input.customNa) groups.unshift(customValuesGroup(input.customNa, loads.psiGroup));
@@ -181,7 +182,7 @@ function run(original: TwoWaySlabInput): SlabResult {
   sections.push({ name: 'Short span (x)', face: 'bottom', MEd: MxBot, d: X.d, dia: X.dia, spacing: X.spacing, AsReq: AsX, AsProv: X.AsProv, secondary: { dia: Y.dia, spacing: Y.spacing, AsProv: Y.AsProv } });
   const AsY = flexGroup('bending-y', 'Bending — long span l_y (bottom, inner layer)', MyBot, Y, by.tried, 'Bottom bars in y provided', X.dia, 'bottom');
   sections.push({ name: 'Long span (y)', face: 'bottom', MEd: MyBot, d: Y.d, dia: Y.dia, spacing: Y.spacing, AsReq: AsY, AsProv: Y.AsProv, secondary: { dia: X.dia, spacing: X.spacing, AsProv: X.AsProv } });
-  groups[1].steps.push(...X.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${X.dia})` })));
+  coverGroup.steps.push(...X.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${X.dia})` })));
   checks.push(makeCheck('flexure-x', 'Bending — short span (A_s,req / A_s,prov)', q('A_{s,req}', AsX, 'mm²/m', 1), q('A_{s,prov}', X.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
   checks.push(makeCheck('flexure-y', 'Bending — long span (A_s,req / A_s,prov)', q('A_{s,req}', AsY, 'mm²/m', 1), q('A_{s,prov}', Y.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
 

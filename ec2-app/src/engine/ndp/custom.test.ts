@@ -83,3 +83,16 @@ describe('a National Annex entered by the student', () => {
     expect(r.message).toMatch(/Enter the National Annex values/);
   });
 });
+
+describe('the National Annex values group does not displace the other groups', () => {
+  test('cover steps stay in the cover group (one-way and two-way)', () => {
+    for (const r of [
+      designOneWaySlab({ ...EXAMPLES.continuous, na: 'custom', customNa: customFrom(SRI_LANKA, 'X') }),
+      designTwoWaySlab({ ...TWO_WAY_EXAMPLE, na: 'custom', customNa: customFrom(SRI_LANKA, 'X') }),
+    ]) {
+      const ids = (g: string) => r.groups.find((x) => x.id === g)!.steps.map((s) => s.id);
+      expect(ids('cover')).toContain('bottom-cnom');
+      expect(ids('materials').some((id) => id.includes('cnom'))).toBe(false);
+    }
+  });
+});

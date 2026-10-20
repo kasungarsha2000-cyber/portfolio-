@@ -92,9 +92,10 @@ function run(input: OneWaySlabInput): SlabResult {
   const sClass = sc.value.sClass;
   const loads = loadsBlock(input, p);
   const warnings: string[] = [];
+  const coverGroup: StepGroup = { id: 'cover', title: 'Durability and cover', steps: [...sc.steps] };
   const groups: StepGroup[] = [
     { id: 'materials', title: 'Materials', steps: mat.steps },
-    { id: 'cover', title: 'Durability and cover', steps: [...sc.steps] },
+    coverGroup,
     { id: 'actions', title: 'Actions and combinations', steps: loads.steps },
   ];
   if (input.na === 'custom' && input.customNa) groups.unshift(customValuesGroup(input.customNa, loads.psiGroup));
@@ -233,7 +234,7 @@ function run(input: OneWaySlabInput): SlabResult {
   const sections: SectionDesign[] = [];
   const checks: Check[] = [];
   let allFlexOk = true;
-  groups[1].steps.push(...bottom.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${bottom.dia})` })));
+  coverGroup.steps.push(...bottom.coverSteps.map((s) => ({ ...s, id: `bottom-${s.id}`, title: `${s.title} (bottom bars H${bottom.dia})` })));
   for (let i = 0; i < n; i++) {
     const f = designFlexure({ MEd: Mbot[i], b: 1000, d: bottom.d, fcd, fyd, c, delta: 1 }, p);
     allFlexOk &&= f.value.ok;
@@ -260,7 +261,7 @@ function run(input: OneWaySlabInput): SlabResult {
       block: stressBlockOf(f.value, { face: 'top', h, d: t.choice.d, fcd, fyd, c, M: t.M }),
       steps: [...withDepth(f.steps, depthStep({ h, cnom: t.choice.cnom, dia: t.choice.dia, d: t.choice.d })), barsStep('bars', 'Top bars provided', { ...t.choice, AsReq }, t.tried, !manual)],
     });
-    groups[1].steps.push(...t.choice.coverSteps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} (top bars at ${letter}, H${t.choice.dia})` })));
+    coverGroup.steps.push(...t.choice.coverSteps.map((s) => ({ ...s, id: `top-${letter}-${s.id}`, title: `${s.title} (top bars at ${letter}, H${t.choice.dia})` })));
     checks.push(makeCheck(`flexure-support-${letter}`, `Bending — support ${letter} (A_s,req / A_s,prov)`, q('A_{s,req}', AsReq, 'mm²/m', 1), q('A_{s,prov}', t.choice.AsProv, 'mm²/m', 1), [{ doc: 'EN1992-1-1', clause: '6.1(2)P' }]));
   }
 
