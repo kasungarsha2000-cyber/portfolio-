@@ -63,11 +63,9 @@ export function App() {
       {!inputError && (
         <>
           <ResultsSummary checks={result.checks} status={result.status} />
-          {result.kind !== 'beam' && (
-            <div data-slot="pdf" className="ec2-pdf-slot">
-              <PdfButton result={result} viewerRef={viewerRef} />
-            </div>
-          )}
+          <div data-slot="pdf" className="ec2-pdf-slot">
+            <PdfButton result={result} viewerRef={viewerRef} />
+          </div>
         </>
       )}
     </>

@@ -1,5 +1,5 @@
 import { useId, useState, type RefObject } from 'react';
-import type { SlabResult } from '../engine/slab/types';
+import type { MemberResult } from '../engine/member';
 import { texToSvg } from '../render/tex';
 import { loadInputs, saveInputs } from '../state/persist';
 import type { Viewer3DHandle } from './Viewer3D';
@@ -8,7 +8,7 @@ const META_KEY = 'ec2-design-studio:pdf-meta';
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
 
 /** Project and student fields plus the Download PDF button; pdfmake and the logo load on the first click. */
-export function PdfButton({ result, viewerRef }: { result: SlabResult; viewerRef?: RefObject<Viewer3DHandle> }) {
+export function PdfButton({ result, viewerRef }: { result: MemberResult; viewerRef?: RefObject<Viewer3DHandle> }) {
   const [meta, setMeta] = useState(() => loadInputs<{ project: string; student: string }>(META_KEY, { project: '', student: '' }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

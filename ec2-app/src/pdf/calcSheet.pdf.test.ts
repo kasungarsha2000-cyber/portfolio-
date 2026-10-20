@@ -1,3 +1,5 @@
+import { designBeam } from '../engine/beam/design';
+import { BEAM_EXAMPLES } from '../engine/beam/examples';
 import { DOCS, refText } from '../engine/report/docs';
 import { EXAMPLES } from '../engine/slab/examples';
 import { designOneWaySlab } from '../engine/slab/oneWay';
@@ -148,5 +150,45 @@ describe('drawings in the PDF', () => {
   test('text is set in Roboto and the gap pdfmake puts at each run boundary is taken back, except before a space', () => {
     const svg = '<svg><text x="0" y="0" font-family="\'Plus Jakarta Sans\', Arial" font-size="12"><tspan>ε</tspan><tspan dy="3.6" font-size="8.6">cu2</tspan><tspan dy="-3.6"> = 3.5</tspan></text></svg>';
     expect(pdfSvg(svg)).toBe('<svg><text x="0" y="0" font-family="Roboto" font-size="12"><tspan>ε</tspan><tspan dx="-2.97" dy="3.6" font-size="8.6">cu2</tspan><tspan dy="-3.6"> = 3.5</tspan></text></svg>');
+  });
+});
+
+describe('beam report', () => {
+  const beam = designBeam(BEAM_EXAMPLES.continuous);
+  const bdef = buildDocDefinition(beam, { project: 'Library annex', date: '2026-10-20' }, { logoSvg: LOGO, tex: texToSvg });
+  const bjson = JSON.stringify(bdef.content);
+
+  test('the cover names the beam and its section', () => {
+    expect(bjson).toContain('Continuous T-beam');
+    expect(bjson).toContain('300 × 550 mm');
+    expect(JSON.stringify((bdef.header as Fn)(2, 3))).toContain('continuous t-beam');
+  });
+
+  test('the inputs: member and section, materials, loads per metre run, options, National Annex, 3D view', () => {
+    for (const s of ['1.1 Member and geometry', '1.2 Materials and durability', '1.3 Loads and combinations', '1.4 Analysis and design options', '1.5 National Annex', '1.6 3D view of the design'])
+      expect(bjson).toContain(`"text":"${s}"`);
+    expect(bjson).toContain('Flange thickness');
+    expect(bjson).toContain('15.00 kN/m"');
+    expect(bjson).not.toContain('kN/m²');
+  });
+
+  test('the results list the bars as marks and the links of each span', () => {
+    expect(bjson).toContain(`${beam.layout.bottom.n}H${beam.layout.bottom.dia} B`);
+    expect(bjson).toMatch(/Links: span 1 H8 @ \d+, 2 legs/);
+    expect(bjson).not.toContain('per metre width');
+  });
+
+  test('the list of figures includes the beam sketches', () => {
+    for (const t of ['Effective flange width (EN 1992-1-1 Figure 5.3)', 'Cross-section: Span 1', 'Truss model for the links', 'Reinforcement detail'])
+      expect(bjson).toMatch(new RegExp(`"text":"Figure \\d+: ${t.replace(/[()]/g, '\\$&')}","tocItem":"figures"`));
+  });
+
+  test('every group of the beam calculation appears, and the about page describes the beam method', () => {
+    for (const g of beam.groups) expect(bjson).toContain(JSON.stringify(g.title).slice(1, -1));
+    expect(bjson).toContain('analysed as a continuous beam');
+  });
+
+  test('file name says Beam', () => {
+    expect(pdfFileName({ project: 'Library annex', date: '2026-10-20' }, 'beam')).toBe('EC2-Beam-library-annex-2026-10-20.pdf');
   });
 });

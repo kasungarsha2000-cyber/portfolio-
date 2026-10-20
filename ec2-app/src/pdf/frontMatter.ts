@@ -2,6 +2,8 @@
 import type { Content } from 'pdfmake/interfaces';
 import type { NdpProfile } from '../engine/ndp/types';
 import { DOCS } from '../engine/report/docs';
+import type { BeamResult } from '../engine/beam/types';
+import type { MemberResult } from '../engine/member';
 import type { SlabResult } from '../engine/slab/types';
 import { barLabel, isInnerLayer } from '../render/svg/section';
 
@@ -28,17 +30,36 @@ const logoWidth = (svg: string, height: number) => {
   return vb ? (height * Number(vb[1])) / Number(vb[2]) : height * 1.47;
 };
 
-export function kindLabel(r: SlabResult): string {
+const SHAPE_NAME: Record<BeamResult['input']['section']['shape'], string> = { rect: 'rectangular beam', T: 'T-beam', L: 'L-beam' };
+
+/** The bar marks of a beam section: the tension bars, and the compression bars when the design uses them. */
+export const beamBarMarks = (s: BeamResult['sections'][number]): string =>
+  `${s.bars.n}H${s.bars.dia} ${s.face === 'bottom' ? 'B' : 'T'}${s.bars.layers === 2 ? ' (2 layers)' : ''}${s.comp.used ? ` + ${s.comp.n}H${s.comp.dia} ${s.face === 'bottom' ? 'T' : 'B'} (compression)` : ''}`;
+
+/** The size of a member: h for a slab, b_w × h (and h_f) for a beam. */
+export const memberSize = (r: MemberResult): string => {
+  if (r.kind !== 'beam') return `h = ${r.layout.h} mm`;
+  const s = r.input.section;
+  return `${s.bw} × ${s.h} mm${s.shape !== 'rect' ? `, h_f = ${s.hf} mm` : ''}`;
+};
+
+export function kindLabel(r: MemberResult): string {
+  if (r.kind === 'beam') {
+    const shape = SHAPE_NAME[r.input.section.shape];
+    return r.input.kind === 'continuous' ? `Continuous ${shape}` : r.input.kind === 'cantilever' ? `Cantilever ${shape}` : `Single-span ${shape}`;
+  }
   if (r.kind === 'two-way') return 'Two-way slab panel';
   const k = (r.input as { kind: string }).kind;
   return k === 'continuous' ? 'One-way continuous slab' : k === 'cantilever' ? 'Cantilever slab' : 'One-way slab, single span';
 }
 
 /** Cover: the tool, the report title, the member, whether it passes, and who, what and when. */
-export function coverPage(r: SlabResult, meta: { project?: string; student?: string; date: string }, logoSvg: string, profile: NdpProfile): Content[] {
+export function coverPage(r: MemberResult, meta: { project?: string; student?: string; date: string }, logoSvg: string, profile: NdpProfile): Content[] {
   const pass = r.status === 'pass';
   const governing = r.checks.reduce<SlabResult['checks'][number] | null>((g, c) => (!g || c.utilisation > g.utilisation ? c : g), null);
-  const bars = r.sections.map((s) => `${s.name}: ${barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1)}`).join('\n') || '—';
+  const bars = (r.kind === 'beam'
+    ? r.sections.map((s) => `${s.name}: ${beamBarMarks(s)}`)
+    : r.sections.map((s) => `${s.name}: ${barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1)}`)).join('\n') || '—';
   const row = (k: string, v: string): Content[] => [{ text: k, color: PAL.grey, fontSize: 10 }, { text: v, fontSize: 10.5 }];
   return [
     { canvas: [{ type: 'rect', x: -42, y: -60, w: 595, h: 8, color: '#22c55e' }] } as Content,
@@ -70,7 +91,7 @@ export function coverPage(r: SlabResult, meta: { project?: string; student?: str
           row('Project', meta.project || '—'),
           row('Prepared by', meta.student || '—'),
           row('Date', meta.date),
-          row('Member', `${kindLabel(r)}, h = ${r.layout.h} mm, ${r.input.concrete}`),
+          row('Member', `${kindLabel(r)}, ${memberSize(r)}, ${r.input.concrete}`),
           row('National Annex', r.profileLabel),
           row('Basis of design', profile.en1990Label),
           row('Reinforcement', bars),
@@ -91,7 +112,7 @@ export const coverFooter = (): Content => ({
 }) as Content;
 
 /** Disclaimer: what the report is for, who must check it, what it does not cover, and the standards' copyright. */
-export function disclaimerPage(disclaimer: string): Content[] {
+export function disclaimerPage(disclaimer: string, member: 'slab' | 'beam' = 'slab'): Content[] {
   const li = (t: string) => ({ text: t, margin: [0, 0, 0, 4] });
   return [
     heading('Disclaimer', 1, { pageBreak: true }),
@@ -101,7 +122,9 @@ export function disclaimerPage(disclaimer: string): Content[] {
     { text: 'What the tool does not cover', style: 'h3' },
     {
       ul: [
-        li('Shear reinforcement and punching shear: slabs are checked for shear without shear reinforcement only.'),
+        ...(member === 'beam'
+          ? [li('Torsion, point loads, bent-up bars, curtailment of bars along the span, and deep beams (span less than 3 times the depth).')]
+          : [li('Shear reinforcement and punching shear: slabs are checked for shear without shear reinforcement only.')]),
         li('Deflection by calculation (EN 1992-1-1 7.4.3): deflection is checked by span/effective depth ratios.'),
         li('Crack widths by calculation (7.3.4): cracking is controlled by bar size or spacing (7.3.3).'),
         li('Fire design (EN 1992-1-2): a cover for fire can be entered, but fire resistance is not checked.'),
@@ -119,9 +142,11 @@ export function disclaimerPage(disclaimer: string): Content[] {
 }
 
 /** About the tool: how the calculation is set out, the conventions, the methods and the editions used. */
-export function aboutPage(r: SlabResult): Content[] {
+export function aboutPage(r: MemberResult): Content[] {
   const li = (t: string) => ({ text: t, margin: [0, 0, 0, 4] });
-  const method = r.kind === 'two-way'
+  const method = r.kind === 'beam'
+    ? 'The beam is analysed as a continuous beam by the stiffness method (linear elastic, uniform stiffness), under every load arrangement the National Annex requires; the design moments and shears are the envelopes of all cases. Spans with a flange in compression use the effective flange width of 5.3.2.1; supports, where the flange is in tension, use the web.'
+    : r.kind === 'two-way'
     ? 'The panel is analysed as a linear elastic plate (finite elements, Poisson\'s ratio 0.2); the bars are designed for the Wood–Armer moments, which add the twisting moment to the bending moments.'
     : 'The slab is analysed as a 1 m wide strip by the stiffness method (linear elastic, uniform stiffness), under every load arrangement the National Annex requires; the design moments and shears are the envelopes of all cases.';
   return [
@@ -140,15 +165,20 @@ export function aboutPage(r: SlabResult): Content[] {
     { text: 'Units and conventions', style: 'h3' },
     {
       ul: [
-        li('Lengths in mm, forces in kN, moments in kNm and stresses in MPa (N/mm²), all per metre width of slab unless stated.'),
-        li('Sagging moments are positive and plotted below the axis, on the tension side. Bars are described as H (high-yield) diameter @ spacing, with B for bottom, T for top and 1 for the outer layer.'),
+        ...(r.kind === 'beam'
+          ? [li('Lengths in mm, loads in kN per metre run, forces in kN, moments in kNm and stresses in MPa (N/mm²), for the whole beam.'),
+            li('Sagging moments are positive and plotted below the axis, on the tension side. Bars are described as number, H (high-yield) and diameter, with B for bottom and T for top; links as H diameter @ spacing with the number of legs.')]
+          : [li('Lengths in mm, forces in kN, moments in kNm and stresses in MPa (N/mm²), all per metre width of slab unless stated.'),
+            li('Sagging moments are positive and plotted below the axis, on the tension side. Bars are described as H (high-yield) diameter @ spacing, with B for bottom, T for top and 1 for the outer layer.')]),
         li('NDP marks a Nationally Determined Parameter, with the National Annex row it comes from.'),
       ],
       margin: [0, 0, 0, 8],
     } as Content,
     { text: 'Method', style: 'h3' },
     para(method),
-    para('Sections are designed with the rectangular stress block of EN 1992-1-1 3.1.7 and checked for the ductility limit on x/d and for yielding of the steel. Cover follows section 4, minimum and maximum steel and spacing section 9, shear 6.2.2, cracking 7.3 and deflection 7.4.2.'),
+    para(r.kind === 'beam'
+      ? 'Sections are designed with the rectangular stress block of EN 1992-1-1 3.1.7, in the flange or the web, with compression steel where x/d would pass the ductility limit, and checked for yielding of the steel. Links are designed by the variable strut inclination method of 6.2.3. Cover follows section 4, minimum and maximum steel, links and detailing section 9, cracking 7.3 and deflection 7.4.2.'
+      : 'Sections are designed with the rectangular stress block of EN 1992-1-1 3.1.7 and checked for the ductility limit on x/d and for yielding of the steel. Cover follows section 4, minimum and maximum steel and spacing section 9, shear 6.2.2, cracking 7.3 and deflection 7.4.2.'),
     { text: 'Editions used', style: 'h3' },
     { ul: r.docs.map((d) => li(DOCS[d].full)), margin: [0, 0, 0, 8] } as Content,
   ];

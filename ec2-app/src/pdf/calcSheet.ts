@@ -7,13 +7,15 @@ import { resolveProfile } from '../engine/ndp';
 import { DOCS, refText } from '../engine/report/docs';
 import { fmt } from '../engine/report/format';
 import type { Quantity, Status, Step, StepGroup } from '../engine/report/types';
-import type { OneWaySlabInput, SlabResult, TwoWaySlabInput } from '../engine/slab/types';
+import type { BeamResult } from '../engine/beam/types';
+import type { MemberResult } from '../engine/member';
+import type { OneWaySlabInput, TwoWaySlabInput } from '../engine/slab/types';
 import { barLabel, isInnerLayer } from '../render/svg/section';
 import { groupFigures, type GroupFigure } from '../render/figures';
 import { richParts } from '../render/richText';
 import { workingTex } from '../render/working';
 import { utilisationSvg } from '../render/svg/utilisation';
-import { aboutPage, contentsPages, coverFooter, coverPage, disclaimerPage, heading, kindLabel, PAGE_W } from './frontMatter';
+import { aboutPage, beamBarMarks, contentsPages, coverFooter, coverPage, disclaimerPage, heading, kindLabel, PAGE_W } from './frontMatter';
 
 export const DISCLAIMER = 'Educational tool for learning Eurocode 2 design. Results must be checked by a qualified engineer before use in any real project.';
 
@@ -39,9 +41,9 @@ const rich = (text: string): Content[] => richParts(text).map((p) => (p.sub ? { 
 
 const valueText = (q: Quantity) => `${fmt(q.value, q.digits)}${q.unit ? ` ${q.unit}` : ''}`;
 
-export function pdfFileName(meta: { project?: string; date: string }): string {
+export function pdfFileName(meta: { project?: string; date: string }, member: 'slab' | 'beam' = 'slab'): string {
   const slug = (meta.project ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  return `EC2-Slab-${slug || 'design'}-${meta.date}.pdf`;
+  return `EC2-${member === 'beam' ? 'Beam' : 'Slab'}-${slug || 'design'}-${meta.date}.pdf`;
 }
 
 /** MathJax SVG sized in pt (pdfmake reads "12.3ex" as 12.3 pt), shrunk to fit maxWidth. */
@@ -116,8 +118,58 @@ const logoWidth = (svg: string, height: number) => {
 
 type Rows = [string, string][];
 
+const END_NAME = { pin: 'pinned', fixed: 'fixed', free: 'free' } as const;
+
+/** A beam's inputs, grouped as its input panel groups them. */
+function beamInputSections(r: BeamResult): { title: string; rows: Rows }[] {
+  const i = r.input;
+  const s = i.section;
+  const geometry: Rows = [
+    ['Beam type', { single: 'Single span', continuous: 'Continuous', cantilever: 'Cantilever' }[i.kind]],
+    ['Section', { rect: 'Rectangular', T: 'T-beam', L: 'L-beam' }[s.shape]],
+    ['Web width b_w', `${s.bw} mm`],
+    ['Overall depth h', `${s.h} mm`],
+  ];
+  if (s.shape !== 'rect') geometry.push(['Flange thickness h_f', `${s.hf} mm`], [s.shape === 'T' ? 'Flange outstand b_1 (each side)' : 'Flange outstand b_1', `${s.b1} mm`]);
+  geometry.push(['Clear spans l_n', `${i.clearSpans.join(', ')} mm`], ['Support widths t', `${i.supportWidths.join(', ')} mm`],
+    ['End supports (left / right)', `${END_NAME[i.ends.left]} / ${END_NAME[i.ends.right]}`]);
+  if (i.endFixityNotModelled) geometry.push(['Pinned ends cast into supports', 'yes (9.2.1.2(1))']);
+  const options: Rows = [];
+  if (i.kind === 'continuous') {
+    if (r.profileLabel.startsWith('Sri Lanka')) options.push(['Load arrangement (Sri Lanka NA)', `option (${i.slOption === 'a' ? 'a' : 'b'})`]);
+    options.push(['Redistribution δ', i.delta !== undefined ? fmt(i.delta, 2) : 'none']);
+  }
+  const b = i.bars;
+  options.push(
+    ['Bars and links', b.mode === 'auto'
+      ? 'chosen by the tool (fewest bars within 5 % of the lightest arrangement that fits and passes)'
+      : `bottom ${b.bottom.n}H${b.bottom.dia}, top ${b.top.n}H${b.top.dia}, links H${b.link.dia} @ ${b.link.spacing}, ${b.link.legs} legs`],
+    ['Brittle partitions', i.brittlePartitions ? 'yes' : 'no'], ['Relative humidity RH', `${i.creep.RH} %`], ['Age at first loading t₀', `${i.creep.t0} days`],
+  );
+  return [
+    { title: 'Member and geometry', rows: geometry },
+    {
+      title: 'Materials and durability',
+      rows: [
+        ['Concrete', i.concrete], ['Steel f_yk', `${i.fyk} MPa`], ['Exposure class', EXPOSURE_LABELS[i.exposure]], ['Design working life', `${i.workingLife} years`],
+        ['Special quality control', i.qualityControl ? 'yes' : 'no'], ['Cover for fire', i.fireCover !== undefined ? `${i.fireCover} mm` : 'not given'], ['Maximum aggregate d_g', `${i.aggregate} mm`],
+      ],
+    },
+    {
+      title: 'Loads and combinations',
+      rows: [
+        ['Superimposed dead load g_k', `${fmt(i.loads.superimposedG, 2)} kN/m`], ['Use category', imposedLabel(i.loads.category)], ['Imposed load q_k', `${fmt(i.loads.qk, 2)} kN/m`],
+        ['Wind load w_k', i.loads.wk ? `${fmt(i.loads.wk, 2)} kN/m` : 'none'],
+        ['ULS combination', i.expression === '6.10' ? 'Expression 6.10' : 'Less favourable of 6.10a and 6.10b'],
+      ],
+    },
+    { title: 'Analysis and design options', rows: options },
+  ];
+}
+
 /** The inputs, grouped as the input panel groups them. */
-function inputSections(r: SlabResult): { title: string; rows: Rows }[] {
+function inputSections(r: MemberResult): { title: string; rows: Rows }[] {
+  if (r.kind === 'beam') return beamInputSections(r);
   const i = r.input;
   const geometry: Rows = [];
   const options: Rows = [];
@@ -215,14 +267,14 @@ function groupBlock(g: StepGroup, number: string, tex: PdfAssets['tex'], figs: F
 /** Engineering shorthand as plain text for a heading (the contents list cannot hold subscripts): "l_x" → "lx". */
 const richPlain = (t: string) => richParts(t).map((p) => p.text).join('');
 
-export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAssets): TDocumentDefinitions {
+export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAssets): TDocumentDefinitions {
   const { tex } = assets;
   const profile = resolveProfile(r.input);
   const figs = new Figures();
   const content: Content[] = [];
 
   // front matter
-  content.push(...coverPage(r, meta, assets.logoSvg, profile), ...disclaimerPage(DISCLAIMER), ...aboutPage(r), ...contentsPages());
+  content.push(...coverPage(r, meta, assets.logoSvg, profile), ...disclaimerPage(DISCLAIMER, r.kind === 'beam' ? 'beam' : 'slab'), ...aboutPage(r), ...contentsPages());
 
   // 1 input data, ending with the 3D view
   content.push(heading('1 Input data', 1, { pageBreak: true }));
@@ -233,7 +285,9 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
   content.push(heading('1.6 3D view of the design', 2));
   content.push(assets.snapshotPng
     ? figureBlock(figs, '3D view of the design', { image: assets.snapshotPng, width: PAGE_W, margin: [0, 2, 0, 0] } as Content,
-      'The slab, its supports and the reinforcement as designed, with the concrete drawn see-through. Bottom bars dark grey, top bars green, corner bars orange.')
+      r.kind === 'beam'
+        ? 'The beam, its supports and the reinforcement as designed, with the concrete drawn see-through. Bottom bars dark grey, top bars over the supports green, full-length top bars dark green, links grey.'
+        : 'The slab, its supports and the reinforcement as designed, with the concrete drawn see-through. Bottom bars dark grey, top bars green, corner bars orange.')
     : { text: '3D view not available: this browser could not draw it (WebGL is turned off or not supported).', color: GREY, fontSize: 9.5 });
 
   // 2 results summary
@@ -246,9 +300,9 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
         widths: ['*', 110, 50, 70, 70], headerRows: 1,
         body: [
           ['Where', 'Bars', 'd (mm)', 'A_s,req', 'A_s,prov'].map((t, k) => ({ text: rich(t), bold: true, fontSize: 8.5, color: GREY, alignment: k >= 2 ? 'right' : 'left' })),
-          ...r.sections.map((s) => [
+          ...(r.kind === 'beam' ? r.sections.map((s) => ({ s, bars: beamBarMarks(s) })) : r.sections.map((s) => ({ s, bars: barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1) }))).map(({ s, bars }) => [
             { text: s.name },
-            { text: barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1), bold: true },
+            { text: bars, bold: true },
             { text: fmt(s.d, 0), alignment: 'right' },
             { text: fmt(s.AsReq, 1), alignment: 'right' },
             { text: fmt(s.AsProv, 1), alignment: 'right' },
@@ -258,7 +312,12 @@ export function buildDocDefinition(r: SlabResult, meta: PdfMeta, assets: PdfAsse
       layout: { hLineWidth: (i: number) => (i === 1 ? 0.8 : i === 0 ? 0 : 0.5), vLineWidth: () => 0, hLineColor: (i: number) => (i === 1 ? INK : RULE), paddingTop: () => 3, paddingBottom: () => 3 },
       fontSize: 9.5,
     } as Content);
-    content.push({ text: rich(`Areas in mm² per metre width. B = bottom, T = top; 1 is the outer layer. Nominal cover c_nom = ${r.layout.cnom} mm.`), fontSize: 8.5, color: GREY, margin: [0, 4, 0, 4] });
+    content.push({
+      text: rich(r.kind === 'beam'
+        ? `Links: ${r.layout.links.map((l, k) => `${r.layout.links.length > 1 ? `span ${k + 1} ` : ''}H${l.dia} @ ${l.spacing}, ${l.legs} legs`).join('; ')}. Top bars over the full length: ${r.layout.topFull.n}H${r.layout.topFull.dia}. Areas in mm². B = bottom, T = top. Cover to the links c_nom = ${fmt(r.layout.cnom, 0)} mm.`
+        : `Areas in mm² per metre width. B = bottom, T = top; 1 is the outer layer. Nominal cover c_nom = ${r.layout.cnom} mm.`),
+      fontSize: 8.5, color: GREY, margin: [0, 4, 0, 4],
+    });
   }
   content.push(heading('2.2 Checks', 2));
   if (r.checks.length === 0) content.push({ text: r.message ?? 'No checks were run.', color: '#dc2626' });
@@ -387,9 +446,9 @@ export function savePdf(pdfMake: PdfMakeLike, def: TDocumentDefinitions, name: s
 }
 
 /** Build and download the PDF; pdfmake and its fonts load on first use. */
-export async function downloadPdf(r: SlabResult, meta: PdfMeta, assets: PdfAssets): Promise<void> {
+export async function downloadPdf(r: MemberResult, meta: PdfMeta, assets: PdfAssets): Promise<void> {
   const [pm, fonts] = await Promise.all([import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts.js?raw')]);
   const pdfMake = ((pm as { default?: unknown }).default ?? pm) as PdfMakeLike;
   pdfMake.vfs = vfsFromSource(fonts.default);
-  await savePdf(pdfMake, buildDocDefinition(r, meta, assets), pdfFileName(meta));
+  await savePdf(pdfMake, buildDocDefinition(r, meta, assets), pdfFileName(meta, r.kind === 'beam' ? 'beam' : 'slab'));
 }
