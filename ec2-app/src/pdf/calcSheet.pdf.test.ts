@@ -161,7 +161,7 @@ describe('beam report', () => {
   test('the cover names the beam and its section', () => {
     expect(bjson).toContain('Continuous T-beam');
     expect(bjson).toContain('300 × 550 mm');
-    expect(JSON.stringify((bdef.header as Fn)(2, 3))).toContain('Continuous T-beam, 300 × 550 mm');
+    expect(JSON.stringify((bdef.header as Fn)(2, 3))).toContain('calculation report, continuous T-beam');
     expect(bjson).not.toContain('h_f =');
   });
 
@@ -197,9 +197,10 @@ describe('beam report', () => {
 describe('professional report format', () => {
   const header = (p: number, n: number) => JSON.stringify((def.header as Fn)(p, n));
 
-  test('every sheet after the cover carries a title block: project, member, prepared by, date, checked by, sheet n of N', () => {
+  test('the running header is the tool, the member and the project over a thin rule', () => {
     const h = header(4, 31);
-    for (const s of ['Project', 'Library annex', 'Member', 'One-way slab, single span', 'Prepared by', 'A. Student', 'Date', '2026-10-19', 'Checked by', 'Sheet', '4 of 31']) expect(h).toContain(s);
+    for (const s of ['EC2 RC Design Studio', 'calculation report, one-way slab, single span', 'Library annex', '"canvas"']) expect(h).toContain(s);
+    expect(h).not.toContain('Checked by');
   });
 
   test('section headings are banded and still feed the contents', () => {

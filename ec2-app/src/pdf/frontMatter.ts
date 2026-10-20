@@ -227,6 +227,8 @@ export function contentsPages(): Content[] {
   return [
     {
       stack: [{ toc: { title: { text: 'Contents', style: 'h1' }, numberStyle: { bold: true } } }],
+      // a closer line spacing keeps the contents of a long calculation on one page
+      lineHeight: 1.3,
       pageBreak: 'before',
     } as Content,
     {

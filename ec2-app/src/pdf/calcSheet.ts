@@ -15,7 +15,7 @@ import { groupFigures, placeFigures, type GroupFigure } from '../render/figures'
 import { richParts } from '../render/richText';
 import { workingTex } from '../render/working';
 import { utilisationSvg } from '../render/svg/utilisation';
-import { aboutPage, beamBarMarks, contentsPages, coverFooter, coverPage, disclaimerPage, heading, kindLabel, memberSize, PAGE_W } from './frontMatter';
+import { aboutPage, beamBarMarks, contentsPages, coverFooter, coverPage, disclaimerPage, heading, kindLabel, PAGE_W } from './frontMatter';
 
 export const DISCLAIMER = 'Educational tool for learning Eurocode 2 design. Results must be checked by a qualified engineer before use in any real project.';
 
@@ -384,40 +384,22 @@ export function buildDocDefinition(r: MemberResult, meta: PdfMeta, assets: PdfAs
   const title = 'EC2 RC Design Studio';
   return {
     pageSize: 'A4',
-    pageMargins: [42, 92, 42, 64],
+    pageMargins: [42, 72, 42, 70],
     info: { title: `${title}: calculation report${meta.project ? `, ${meta.project}` : ''}`, author: meta.student, creator: 'EC2 RC Design Studio, kasunsamarasinghe.com' },
-    // a design-office title block on every sheet: who, what, when, who checks, and the sheet number
-    header: (page: number, pages: number) => {
-      if (page === 1) return null;
-      const field = (label: string, value: string, extra: Record<string, unknown> = {}): Content => ({
-        stack: [{ text: label, fontSize: 6.5, color: GREY }, { text: value || ' ', fontSize: 8.5, bold: true }],
-        lineHeight: 1.15,
-        ...extra,
-      }) as Content;
-      return {
-        margin: [42, 20, 42, 0],
-        table: {
-          widths: [74, '*', 112, 62, 50],
-          body: [
-            [
-              { stack: [{ svg: assets.logoSvg, height: 18, width: logoWidth(assets.logoSvg, 18) }, { text: title, fontSize: 6.5, color: GREY, margin: [0, 3, 0, 0] }], rowSpan: 2, margin: [0, 3, 0, 0] },
-              field('Project', meta.project ?? '—'),
-              field('Prepared by', meta.student ?? '—'),
-              field('Date', meta.date),
-              { stack: [{ text: 'Sheet', fontSize: 6.5, color: GREY }, { text: `${page} of ${pages}`, fontSize: 9, bold: true }], rowSpan: 2, alignment: 'center', margin: [0, 6, 0, 0], lineHeight: 1.2 },
-            ],
-            [
-              {},
-              field('Member', `${kindLabel(r)}, ${memberSize(r, true)}`),
-              field('Checked by', ' '),
-              field('Rev.', 'A'),
-              {},
-            ],
+    header: (page: number) => (page === 1 ? null : {
+      margin: [42, 24, 42, 0],
+      stack: [
+        {
+          columns: [
+            { svg: assets.logoSvg, height: 20, width: logoWidth(assets.logoSvg, 20) },
+            { text: [{ text: `${title} `, bold: true }, { text: `calculation report, ${kindLabel(r).replace(/^./, (ch) => ch.toLowerCase())}`, color: GREY }], fontSize: 9, margin: [10, 5, 0, 0], width: '*' },
+            { text: meta.project ?? '', fontSize: 8.5, color: GREY, alignment: 'right', margin: [0, 6, 0, 0], width: 'auto' },
           ],
+          lineHeight: 1.2,
         },
-        layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#9ca3af', vLineColor: () => '#9ca3af', paddingLeft: () => 5, paddingRight: () => 5, paddingTop: () => 2, paddingBottom: () => 2 },
-      } as Content;
-    },
+        { canvas: [{ type: 'line', x1: 0, y1: 8, x2: PAGE_W, y2: 8, lineWidth: 0.6, lineColor: RULE }] },
+      ],
+    }) as Content,
     footer: (page: number, pages: number) => (page === 1 ? coverFooter() : {
       // its own line height and room: the body's 1.5 spacing would push the footer text against the page edge
       margin: [42, 16, 42, 0],
