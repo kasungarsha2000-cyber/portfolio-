@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { refText } from '../engine/report/docs';
 import type { Ref, Step, StepGroup } from '../engine/report/types';
 import type { GroupFigure } from '../render/figures';
-import { solvedLines } from '../render/solved';
+import { workingTex } from '../render/working';
 import { ClauseDialog } from './ClauseDialog';
 import { Equation } from './Equation';
 import { Rich } from './Rich';
@@ -10,7 +10,7 @@ import { STATUS_MARK, valueText } from './format';
 
 function StepRow({ s, onRef }: { s: Step; onRef: (r: Ref) => void }) {
   const status = s.status ?? (s.result ? undefined : 'info');
-  const lines = solvedLines(s);
+  const working = workingTex(s);
   return (
     <li className={`ec2-step${s.status ? ` is-${s.status}` : ''}`}>
       <div className="ec2-step-ref">
@@ -20,8 +20,7 @@ function StepRow({ s, onRef }: { s: Step; onRef: (r: Ref) => void }) {
       </div>
       <div className="ec2-step-body">
         <p className="ec2-step-title"><Rich text={s.title} /></p>
-        {lines.symbolic && <Equation tex={lines.symbolic} display />}
-        {lines.substituted && <Equation tex={lines.substituted} display />}
+        {working && <Equation tex={working} display />}
         {s.ndp && (
           <p className="ec2-ndp" data-testid="ndp-badge" title={s.ndp.verified ? 'Value checked against the source document' : 'Value not yet checked against the source document'}>
             NDP — {s.ndp.ref ? <button type="button" className="ec2-ref ec2-ref--inline" onClick={() => onRef(s.ndp!.ref!)}>{s.ndp.source}</button> : s.ndp.source}: <Equation tex={s.ndp.symbol} /> = {s.ndp.value}

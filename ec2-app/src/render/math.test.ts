@@ -1,5 +1,5 @@
 import { richParts } from './richText';
-import { solvedLines, unitTex } from './solved';
+import { unitTex, workingRows } from './working';
 import { texToSvg, uprightSubscripts } from './tex';
 
 describe('uprightSubscripts', () => {
@@ -33,21 +33,16 @@ describe('richParts', () => {
   });
 });
 
-describe('solvedLines: every calculation ends in its value', () => {
-  test('the substituted line is completed with the result and unit', () => {
-    const l = solvedLines({ latexSubstituted: 'f_{cm} = 30 + 8', result: { symbol: 'f_{cm}', value: 38, unit: 'MPa', digits: 0 } });
-    expect(l.substituted).toBe('f_{cm} = 30 + 8 = 38\\ \\mathrm{MPa}');
-  });
-  test('a line that already ends in the value is left alone', () => {
-    const l = solvedLines({ latexSubstituted: 'w_d = 1.35 \\times 5.875 + 1.5 \\times 2 = 10.931\\ \\text{kN/m}^2', result: { symbol: 'w_d', value: 10.93125, unit: 'kN/m²', digits: 3 } });
-    expect(l.substituted).toBe('w_d = 1.35 \\times 5.875 + 1.5 \\times 2 = 10.931\\ \\text{kN/m}^2');
+describe('aligned working', () => {
+  test('MathJax typesets an aligned block with a "therefore" row', () => {
+    const svg = texToSvg('\\begin{aligned} k &= 1 + \\sqrt{200/150} \\\\ &> 2.0 \\\\ \\therefore\\ k &= 2.000 \\end{aligned}', true);
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).not.toContain('merror');
+    expect(svg).not.toContain('<use');
   });
   test('a line whose last part is still working (1 × 2.028/1.5) is completed', () => {
-    const l = solvedLines({ latexSubstituted: 'f_{ctd} = 1 \\times 2.028/1.5', result: { symbol: 'f_{ctd}', value: 1.352, unit: 'MPa', digits: 3 } });
-    expect(l.substituted).toBe('f_{ctd} = 1 \\times 2.028/1.5 = 1.352\\ \\mathrm{MPa}');
-  });
-  test('a looked-up value with no working is shown as symbol = value', () => {
-    expect(solvedLines({ result: { symbol: 'f_{ck}', value: 30, unit: 'MPa', digits: 0 } }).substituted).toBe('f_{ck} = 30\\ \\mathrm{MPa}');
+    const rows = workingRows({ latexSubstituted: 'f_{ctd} = 1 \\times 2.028/1.5', result: { symbol: 'f_{ctd}', value: 1.352, unit: 'MPa', digits: 3 } })[0];
+    expect(rows.map((r) => r.rhs)).toEqual(['1 \\times 2.028/1.5', '1.352\\ \\mathrm{MPa}']);
   });
   test('units are typeset', () => {
     expect(unitTex('mm²/m')).toBe('\\mathrm{mm^{2}/m}');

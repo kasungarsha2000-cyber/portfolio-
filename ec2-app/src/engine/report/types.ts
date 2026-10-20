@@ -21,15 +21,25 @@ export interface Quantity {
   digits: number;
 }
 
-export interface Step {
-  id: string;
-  title: string;
-  refs: Ref[];
+/**
+ * One piece of working, written as an exam answer: the formula, the numbers put in, the value it comes to.
+ * Each relation (=, ≤, >, …) goes on its own line when shown; a relation inside brackets is a condition.
+ */
+export interface Working {
   latexSymbolic?: string;
   latexSubstituted?: string;
   result?: Quantity;
+}
+
+export interface Step extends Working {
+  id: string;
+  title: string;
+  refs: Ref[];
+  /** worked out before the step's own equation: each term of a max/min, a limit, an intermediate value */
+  parts?: Working[];
+  /** a check shown after the step's own equation, e.g. V_Ed ≤ V_Rd,c */
+  compare?: Working;
   status?: Status;
-  /** Set when the value used is a Nationally Determined Parameter. */
   /** a Nationally Determined Parameter used by this step; `verified` = checked against the source page */
   ndp?: { symbol: string; value: string; source: string; verified?: boolean; ref?: Ref };
   note?: string;

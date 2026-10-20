@@ -11,7 +11,7 @@ import { diagramSvg, plateStripSvg } from '../render/svg/diagrams';
 import { sectionSvg } from '../render/svg/section';
 import { groupFigures, type GroupFigure } from '../render/figures';
 import { richParts } from '../render/richText';
-import { solvedLines } from '../render/solved';
+import { workingTex } from '../render/working';
 import { utilisationSvg } from '../render/svg/utilisation';
 
 export const DISCLAIMER = 'Educational tool for learning Eurocode 2 design. Results must be checked by a qualified engineer before use in any real project.';
@@ -123,9 +123,8 @@ function quantityCell(tex: PdfAssets['tex'], q: Quantity, maxWidth: number, righ
 
 function stepRow(s: Step, tex: PdfAssets['tex']): Content[] {
   const calc: Content[] = [{ text: rich(s.title), bold: true, margin: [0, 0, 0, 2] }];
-  const lines = solvedLines(s);
-  if (lines.symbolic) calc.push(eq(tex, lines.symbolic, true, CALC_W, 0.95));
-  if (lines.substituted) calc.push(eq(tex, lines.substituted, true, CALC_W, 0.95));
+  const working = workingTex(s);
+  if (working) calc.push(eq(tex, working, true, CALC_W, 0.95));
   if (s.ndp)
     calc.push({ columns: [{ text: `NDP — ${s.ndp.source}: `, width: 'auto' }, inlineCol(eq(tex, s.ndp.symbol, false, 80)), { text: ` = ${s.ndp.value}`, width: 'auto' }], columnGap: 0, fontSize: 8, color: GREEN_INK, margin: [0, 2, 0, 2] } as Content);
   if (s.note) calc.push({ text: rich(s.note), fontSize: 8.5, color: '#374151', margin: [0, 2, 0, 0] });
