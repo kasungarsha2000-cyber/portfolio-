@@ -1,7 +1,7 @@
 import { RECOMMENDED } from '../ndp/recommended';
 import { SRI_LANKA } from '../ndp/sriLanka';
 import { expectRel } from '../../test/expectRel';
-import { clearGaps, columnSteelLimits, linkDiameter, linkSpacing, restrainBars, tiesFor } from './detailing';
+import { clearGaps, columnSteelLimits, linkDiameter, linkLevels, linkSpacing, restrainBars, tiesFor } from './detailing';
 
 describe('links (9.5.3)', () => {
   test('diameter: the smallest of 8, 10, 12 mm that is at least max(6, φ_max/4)', () => {
@@ -54,5 +54,18 @@ describe('clear spacing of the bars (8.2)', () => {
     const g = clearGaps({ b: 300, h: 400, side: 33, dia: 20, nb: 3, nh: 3 });
     expectRel(g.gapB, (300 - 66 - 20) / 2 - 20);
     expectRel(g.gapH, (400 - 66 - 20) / 2 - 20);
+  });
+});
+
+describe('link levels up the column', () => {
+  test('closer links over the bottom zone (end zone or lap) and the top end zone, never further apart than s', () => {
+    const lv = linkLevels({ l: 3500, spacing: 225, spacingEnd: 125, endZone: 400, bottomZone: 643 });
+    expect(lv[0]).toBe(50);
+    expect(lv[lv.length - 1]).toBeLessThanOrEqual(3450);
+    expect(lv[lv.length - 1]).toBeGreaterThan(3500 - 125);
+    const gaps = lv.slice(1).map((z, k) => z - lv[k]);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(225);
+    expect(gaps.filter((_g, k) => lv[k] < 600).every((g) => g <= 125)).toBe(true);
+    expect(gaps.filter((_g, k) => lv[k + 1] > 3100).every((g) => g <= 125)).toBe(true);
   });
 });

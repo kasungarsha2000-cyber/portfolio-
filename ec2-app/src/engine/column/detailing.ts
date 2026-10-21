@@ -117,3 +117,23 @@ export function columnSteelLimits(a: { NEd: number; fyd: number; Ac: number; p: 
     ],
   };
 }
+
+/**
+ * Link levels from the top of the floor below (mm): the first and last 50 mm in from the faces of the floors, at the
+ * reduced spacing over the bottom zone (end zone, or the lap when it is longer) and over the top end zone, at s between.
+ */
+export function linkLevels(a: { l: number; spacing: number; spacingEnd: number; endZone: number; bottomZone: number }): number[] {
+  if (!(a.spacing > 0 && a.spacingEnd > 0 && a.l > 100)) return [];
+  const top = a.l - 50;
+  const out = [50];
+  let z = 50;
+  for (let guard = 0; guard < 2000; guard++) {
+    const close = z < a.bottomZone || z + a.spacing > a.l - a.endZone;
+    const step = close ? a.spacingEnd : a.spacing;
+    if (z + step > top) break;
+    z += step;
+    out.push(z);
+  }
+  if (top - z > 1) out.push(top);
+  return out;
+}

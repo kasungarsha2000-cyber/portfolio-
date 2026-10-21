@@ -82,8 +82,8 @@ export interface ColumnLayout {
   l: number;
   cnom: number;
   bars: { dia: number; nb: number; nh: number; n: number; AsProv: number; at: ColumnBar[] };
-  /** links: spacing in the middle, the reduced spacing over endZone at each end and at the lap, and the extra ties */
-  link: { dia: number; spacing: number; spacingEnd: number; endZone: number; ties: number };
+  /** links: spacing in the middle, the reduced spacing over endZone at the top and bottomZone at the bottom (the lap), the extra ties */
+  link: { dia: number; spacing: number; spacingEnd: number; endZone: number; bottomZone: number; ties: number };
   /** compression lap length at the bottom, mm */
   lap: number;
 }
@@ -97,8 +97,8 @@ export interface ColumnResult {
   groups: StepGroup[];
   checks: Check[];
   axes: Record<ColumnAxis, ColumnAxisDesign> | null;
-  /** 5.39 when 5.38 is not met: exponent a, N_Ed/N_Rd and the left-hand side */
-  biaxial: { needed: boolean; a: number; nRatio: number; value: number; imperfectionIn: ColumnAxis } | null;
+  /** 5.39 when 5.38 is not met: exponent a, N_Ed/N_Rd, the left-hand side and the governing moments M_Edz, M_Edy (Nmm) */
+  biaxial: { needed: boolean; a: number; nRatio: number; value: number; imperfectionIn: ColumnAxis; Mz: number; My: number } | null;
   layout: ColumnLayout;
   docs: DocId[];
   warnings: string[];

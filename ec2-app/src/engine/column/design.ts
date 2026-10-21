@@ -30,7 +30,7 @@ export const columnDocs = (na: NaId): DocId[] => (na === 'sri-lanka' ? ['EN1992-
 const emptyLayout = (i: ColumnInput): ColumnLayout => ({
   b: i.b ?? 0, h: i.h ?? 0, l: i.l ?? 0, cnom: 0,
   bars: { dia: 0, nb: 0, nh: 0, n: 0, AsProv: 0, at: [] },
-  link: { dia: 0, spacing: 0, spacingEnd: 0, endZone: 0, ties: 0 },
+  link: { dia: 0, spacing: 0, spacingEnd: 0, endZone: 0, bottomZone: 0, ties: 0 },
   lap: 0,
 });
 
@@ -296,7 +296,7 @@ function run(input: ColumnInput): ColumnResult {
       const cases = [caseFor('z'), caseFor('y')];
       const needed = cases.some((k) => !k.ok538);
       const gov = needed ? cases.filter((k) => !k.ok538).reduce((g, k) => (k.value > g.value ? k : g)) : cases[0];
-      biaxial = { needed, a, nRatio, value: gov.value, imperfectionIn: gov.impIn };
+      biaxial = { needed, a, nRatio, value: gov.value, imperfectionIn: gov.impIn, Mz: gov.Mz, My: gov.My };
       biaxSteps.push(
         step({
           id: 'biax-lambda', title: 'Slenderness ratios of the two directions', refs: [ec2('5.8.9(3)', { expression: '5.38a' })],
@@ -435,7 +435,7 @@ function run(input: ColumnInput): ColumnResult {
       layout: {
         b, h, l, cnom,
         bars: { dia, nb, nh, n, AsProv, at },
-        link: { dia: linkDia, spacing: s, spacingEnd: sEnd, endZone: sp.value.endZone, ties: ties.ties },
+        link: { dia: linkDia, spacing: s, spacingEnd: sEnd, endZone: sp.value.endZone, bottomZone: lapZone, ties: ties.ties },
         lap: lap.value.l0,
       },
     };

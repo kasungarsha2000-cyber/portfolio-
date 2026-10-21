@@ -1,5 +1,7 @@
 // Every note, title, warning and caption the tool can show reads with proper subscripts: no raw "_" left in plain text.
 import { designBeam } from '../engine/beam/design';
+import { designColumn } from '../engine/column/design';
+import { COLUMN_EXAMPLES } from '../engine/column/examples';
 import { BEAM_EXAMPLES } from '../engine/beam/examples';
 import { customFrom } from '../engine/ndp/custom';
 import { SRI_LANKA } from '../engine/ndp/sriLanka';
@@ -59,6 +61,30 @@ test('no text shown on screen or in the PDF keeps a raw underscore', () => {
     if (plain.includes('_')) raw.push(t);
   };
   for (const r of designs) {
+    r.groups.forEach((g) => { check(g.title); g.steps.forEach((s) => { check(s.title); check(s.note); }); });
+    r.checks.forEach((c) => check(c.title));
+    r.warnings.forEach(check);
+    check(r.message);
+    Object.values(groupFigures(r)).flat().forEach((f) => { check(f.title); check(f.caption); });
+  }
+  expect([...new Set(raw)]).toEqual([]);
+});
+
+test('no column text keeps a raw underscore', () => {
+  const col = COLUMN_EXAMPLES;
+  const columns = [
+    designColumn(col.braced), designColumn(col.slender), designColumn(col.unbraced), designColumn(col.biaxial),
+    designColumn({ ...col.braced, na: 'custom', customNa: customFrom(SRI_LANKA, 'X'), b: 400, h: 600, bars: { mode: 'manual', dia: 20, nb: 3, nh: 4, link: { dia: 8, spacing: 250 } } }),
+    designColumn({ ...col.slender, NEd: 20000 }),
+    designColumn({ ...col.braced, restraint: { z: { mode: 'k', braced: false, k1: 0.05, k2: 2 }, y: { mode: 'figure', case: 'c' } } }),
+  ];
+  const raw: string[] = [];
+  const check = (t?: string) => {
+    if (!t) return;
+    const plain = richParts(t).filter((p) => !p.sub).map((p) => p.text).join('');
+    if (plain.includes('_')) raw.push(t);
+  };
+  for (const r of columns) {
     r.groups.forEach((g) => { check(g.title); g.steps.forEach((s) => { check(s.title); check(s.note); }); });
     r.checks.forEach((c) => check(c.title));
     r.warnings.forEach(check);

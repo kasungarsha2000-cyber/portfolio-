@@ -101,16 +101,16 @@ export function resistanceAt(NEd: number, sec: Sec): { MRd: number; x: number } 
 }
 
 /** The N–M interaction curve (kN, kNm) from pure tension up to N_Rd,max, compressed face at the top. */
-export function interactionCurve(sec: Sec, points = 48): { N: number; M: number }[] {
+export function interactionCurve(sec: Sec): { N: number; M: number }[] {
   const xm = xAtMax(sec);
-  const x0 = 1e-3 * sec.D;
-  const out: { N: number; M: number }[] = [];
-  for (let k = 0; k <= points; k++) {
-    const x = x0 * (xm / x0) ** (k / points);
+  const xs: number[] = [1e-3 * sec.D];
+  // dense within the section (the balance point and the knee), then out to the squash load
+  for (let k = 1; k <= 60; k++) xs.push(sec.D * (k / 60) ** 1.4);
+  for (let k = 1; k <= 30 && xm > sec.D; k++) xs.push(sec.D * (xm / sec.D) ** (k / 30));
+  return xs.filter((x) => x <= xm * (1 + 1e-9)).map((x) => {
     const f = sectionForces(sec, x);
-    out.push({ N: f.N / 1e3, M: f.M / 1e6 });
-  }
-  return out;
+    return { N: f.N / 1e3, M: f.M / 1e6 };
+  });
 }
 
 /**
