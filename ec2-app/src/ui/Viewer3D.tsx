@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { Box3, DirectionalLight, Group, PerspectiveCamera, Plane, Scene, WebGLRenderer } from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { memberDepth, type MemberResult } from '../engine/member';
+import { memberExtent, type MemberResult } from '../engine/member';
 import type * as SceneModule from '../three/scene';
 import type * as StageModule from '../three/stage';
 import { SCENE_COLOURS } from '../three/colours';
@@ -42,6 +42,15 @@ interface Ctx {
 
 /** The colour key under the model: what is drawn, in the colours the model uses. */
 function legendFor(result: MemberResult, showLoads: boolean): [string, string][] {
+  if (result.kind === 'column')
+    return [
+      [SCENE_COLOURS.bottom, 'Column bars'],
+      [SCENE_COLOURS.top, 'Starter bars, lapped at the bottom'],
+      [SCENE_COLOURS.link, 'Links and cross-ties'],
+      [SCENE_COLOURS.slab, 'Concrete'],
+      [SCENE_COLOURS.support, 'Floors above and below'],
+      ...(showLoads ? [[SCENE_COLOURS.G, 'Axial load N_Ed'] as [string, string]] : []),
+    ];
   const loads: [string, string][] = showLoads
     ? [[SCENE_COLOURS.G, 'Permanent load G'], [SCENE_COLOURS.Q, 'Imposed load Q'], ...(result.input.loads.wk ? [[SCENE_COLOURS.W, 'Wind W'] as [string, string]] : [])]
     : [];
@@ -180,7 +189,7 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
     // the section cut runs along the span through the middle of the slab
     c.cut.set(new c.THREE.Vector3(0, 0, -1), c.box.getCenter(new c.THREE.Vector3()).z);
     // re-frame when the model's size changes noticeably (new geometry), keep the student's view otherwise
-    const total = result.layout.spans.reduce((a, s) => a + s, 0) + memberDepth(result);
+    const total = memberExtent(result);
     if (!c.lastSize || Math.abs(total - c.lastSize) / c.lastSize > 0.2) c.home(view);
     c.lastSize = total;
   }, [state, result, showLoads]);
@@ -208,7 +217,7 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
   return (
     <div className="ec2-3d">
       <div className="ec2-3d-frame">
-        <div className="ec2-3d-canvas" ref={host} role="img" aria-label={`3D model of the ${result.kind === 'beam' ? 'beam' : 'slab'} with its supports and reinforcement`} />
+        <div className="ec2-3d-canvas" ref={host} role="img" aria-label={`3D model of the ${result.kind === 'beam' ? 'beam' : result.kind === 'column' ? 'column' : 'slab'} with its supports and reinforcement`} />
         {state === 'ready' && (
           <div className="ec2-3d-views" role="group" aria-label="View">
             {VIEWS.map((v) => (

@@ -15,7 +15,7 @@ import { profileLabel } from '../slab/oneWay';
 import { clearGaps, columnSteelLimits, linkDiameter, linkSpacing, tiesFor } from './detailing';
 import { asRequired, barPositions, biaxialExponent, interactionCurve, layersFor, nRdMax, resistanceAt, steelRadius, type Sec } from './interaction';
 import { axialRatios, curvature, designMoment, designMomentValue, firstOrder, secondOrder } from './moments';
-import { effectiveLength, imperfection, phiEffective, slendernessLimit, slendernessRatio } from './slenderness';
+import { effectiveLength, imperfection, isBraced, phiEffective, slendernessLimit, slendernessRatio } from './slenderness';
 import type { ColumnAxis, ColumnAxisDesign, ColumnInput, ColumnLayout, ColumnResult } from './types';
 import { COLUMN_DIAMETERS, validateColumn } from './validate';
 
@@ -24,6 +24,20 @@ const ec2 = (clause: string, extra: Partial<Ref> = {}): Ref => ({ doc: 'EN1992-1
 const AXES: ColumnAxis[] = ['z', 'y'];
 const ES = 200000;
 const kNm = (M: number) => texNum(M / 1e6, 2);
+
+/** What kind of column this is, for headings: braced, unbraced, or braced one way only. */
+export function columnKind(i: Pick<ColumnInput, 'restraint'>): string {
+  const z = isBraced(i.restraint.z);
+  const y = isBraced(i.restraint.y);
+  return z && y ? 'Braced column' : !z && !y ? 'Unbraced column' : `Column, braced about ${z ? 'z' : 'y'}, unbraced about ${z ? 'y' : 'z'}`;
+}
+
+/** The bar mark of a column: number, diameter and how they sit on the faces. */
+export const columnBarMark = (L: ColumnLayout): string => `${L.bars.n}H${L.bars.dia} (${L.bars.nb} per b-face, ${L.bars.nh} per h-face)`;
+
+/** The links of a column in words. */
+export const columnLinkMark = (L: ColumnLayout): string =>
+  `H${L.link.dia} @ ${L.link.spacing}, ${L.link.spacingEnd} near the floors${L.link.ties ? `, ${L.link.ties} cross-tie${L.link.ties > 1 ? 's' : ''}` : ''}`;
 
 export const columnDocs = (na: NaId): DocId[] => (na === 'sri-lanka' ? ['EN1992-1-1', 'NA-SL-EN1992-1-1'] : ['EN1992-1-1']);
 
@@ -242,8 +256,10 @@ function run(input: ColumnInput): ColumnResult {
       const MRd = res?.MRd ?? 0;
       const bendOk = res !== null && MEd <= MRd + 1e-6;
       const resSteps: Step[] = [];
+      let AsReqAx: number | null = null;
       if (full && res) {
         const AsReq = asRequired({ NEd: N, MEd, sec, unit: layersFor(pos, ax, b, h, 1 / n) });
+        AsReqAx = AsReq;
         resSteps.push(step({
           id: `AsReq-${ax}`, title: `Steel needed for bending about ${ax}`, refs: [ec2('6.1(2)P')],
           result: q(`A_{s,req,${ax}}`, AsReq ?? 0, 'mm²', 0),
@@ -270,7 +286,7 @@ function run(input: ColumnInput): ColumnResult {
 
       axes[ax] = {
         axis: ax, depth: D, width: W, braced, l0, i, lambda, lambdaLim, slender, ei: imp.value.ei, phiEf: phiEf.value,
-        M01, M02, M0e, M2: so.M2, e2: so.e2, e0, MEd, MEdNoImp, MRd, d, Kr: curv.Kr, Kphi: curv.Kphi, governs,
+        M01, M02, M0e, M2: so.M2, e2: so.e2, e0, MEd, MEdNoImp, MRd, d, Kr: curv.Kr, Kphi: curv.Kphi, governs, AsReq: AsReqAx,
         curve: full ? interactionCurve(sec) : [],
       };
     }

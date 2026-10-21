@@ -1,7 +1,9 @@
 // The pages before the calculation: cover, disclaimer, about the tool, contents and the list of figures.
+import { columnBarMark, columnKind, columnLinkMark } from '../engine/column/design';
 import type { Content } from 'pdfmake/interfaces';
 import type { NdpProfile } from '../engine/ndp/types';
 import { DOCS } from '../engine/report/docs';
+import { fmt } from '../engine/report/format';
 import type { BeamResult } from '../engine/beam/types';
 import type { MemberResult } from '../engine/member';
 import type { SlabResult } from '../engine/slab/types';
@@ -55,12 +57,14 @@ export const beamBarMarks = (s: BeamResult['sections'][number]): string =>
 
 /** The size of a member as plain text: h for a slab, web width × depth (and the flange) for a beam. */
 export const memberSize = (r: MemberResult, short = false): string => {
+  if (r.kind === 'column') return `${r.input.b} × ${r.input.h} mm${short ? '' : `, l = ${fmt(r.input.l / 1000, 2)} m`}`;
   if (r.kind !== 'beam') return `h = ${r.layout.h} mm`;
   const s = r.input.section;
   return `${s.bw} × ${s.h} mm${s.shape !== 'rect' && !short ? `, flange ${s.hf} mm thick` : ''}`;
 };
 
 export function kindLabel(r: MemberResult): string {
+  if (r.kind === 'column') return columnKind(r.input);
   if (r.kind === 'beam') {
     const shape = SHAPE_NAME[r.input.section.shape];
     return r.input.kind === 'continuous' ? `Continuous ${shape}` : r.input.kind === 'cantilever' ? `Cantilever ${shape}` : `Single-span ${shape}`;
@@ -74,7 +78,9 @@ export function kindLabel(r: MemberResult): string {
 export function coverPage(r: MemberResult, meta: { project?: string; student?: string; date: string }, logoSvg: string, profile: NdpProfile): Content[] {
   const pass = r.status === 'pass';
   const governing = r.checks.reduce<SlabResult['checks'][number] | null>((g, c) => (!g || c.utilisation > g.utilisation ? c : g), null);
-  const lines = r.kind === 'beam'
+  const lines = r.kind === 'column'
+    ? (r.layout.bars.n ? [`Bars: ${columnBarMark(r.layout)}`, `Links: ${columnLinkMark(r.layout)}`] : [])
+    : r.kind === 'beam'
     ? r.sections.map((s) => `${s.name}: ${beamBarMarks(s)}`)
     : r.sections.map((s) => `${s.name}: ${barLabel(s, isInnerLayer(s, r.layout.h, r.layout.cnom) ? 2 : 1)}`);
   // the cover stays one page: a long schedule is listed in full in section 2.1
@@ -145,7 +151,7 @@ export const coverFooter = (): Content => ({
 }) as Content;
 
 /** Disclaimer: what the report is for, who must check it, what it does not cover, and the standards' copyright. */
-export function disclaimerPage(disclaimer: string, member: 'slab' | 'beam' = 'slab'): Content[] {
+export function disclaimerPage(disclaimer: string, member: 'slab' | 'beam' | 'column' = 'slab'): Content[] {
   const li = (t: string) => ({ text: t, margin: [0, 0, 0, 4] });
   return [
     heading('Disclaimer', 1, { pageBreak: true }),
@@ -156,13 +162,18 @@ export function disclaimerPage(disclaimer: string, member: 'slab' | 'beam' = 'sl
     { text: 'What the tool does not cover', style: 'h3' },
     {
       ul: [
-        ...(member === 'beam'
+        ...(member === 'column'
+          ? [li('Circular and L-shaped columns, walls (a side more than 4 times the other), and shear from lateral loads.'),
+            li('The frame analysis: the axial force and end moments are your design values. Loads applied between the column ends, global second order effects of the frame (5.8.3.3), and the nominal stiffness and general methods (5.8.6, 5.8.7).')]
+          : member === 'beam'
           ? [li('Torsion, point loads, bent-up bars, curtailment of bars along the span, and deep beams (span less than 3 times the depth).')]
           : [li('Shear reinforcement and punching shear: slabs are checked for shear without shear reinforcement only.')]),
-        li('Deflection by calculation (EN 1992-1-1 7.4.3): deflection is checked by span/effective depth ratios.'),
-        li('Crack widths by calculation (7.3.4): cracking is controlled by bar size or spacing (7.3.3).'),
+        ...(member === 'column' ? [] : [
+          li('Deflection by calculation (EN 1992-1-1 7.4.3): deflection is checked by span/effective depth ratios.'),
+          li('Crack widths by calculation (7.3.4): cracking is controlled by bar size or spacing (7.3.3).'),
+        ]),
         li('Fire design (EN 1992-1-2): a cover for fire can be entered, but fire resistance is not checked.'),
-        li('Prestressing, axial load, seismic design, openings and concentrated loads.'),
+        li(member === 'column' ? 'Prestressing, seismic design and openings.' : 'Prestressing, axial load, seismic design, openings and concentrated loads.'),
         li('Concrete above C50/60 and reinforcing steel outside 400 to 600 MPa.'),
       ],
       margin: [0, 0, 0, 8],
@@ -179,7 +190,9 @@ export function disclaimerPage(disclaimer: string, member: 'slab' | 'beam' = 'sl
 /** About the tool: how the calculation is set out, the conventions, the methods and the editions used. */
 export function aboutPage(r: MemberResult): Content[] {
   const li = (t: string) => ({ text: t, margin: [0, 0, 0, 4] });
-  const method = r.kind === 'beam'
+  const method = r.kind === 'column'
+    ? 'The column is designed as an isolated member from the design axial force and first order end moments of your frame analysis, separately in each principal direction. Geometric imperfections are added as an eccentricity (5.2); where the slenderness passes the limit of 5.8.3.1, the second order moment is found by the nominal curvature method (5.8.8); moments about both axes are then checked together (5.8.9).'
+    : r.kind === 'beam'
     ? 'The beam is analysed as a continuous beam by the stiffness method (linear elastic, uniform stiffness), under every load arrangement the National Annex requires; the design moments and shears are the envelopes of all cases. Spans with a flange in compression use the effective flange width of 5.3.2.1; supports, where the flange is in tension, use the web.'
     : r.kind === 'two-way'
     ? 'The panel is analysed as a linear elastic plate (finite elements, Poisson\'s ratio 0.2); the bars are designed for the Wood–Armer moments, which add the twisting moment to the bending moments.'
@@ -202,7 +215,10 @@ export function aboutPage(r: MemberResult): Content[] {
     { text: 'Units and conventions', style: 'h3' },
     {
       ul: [
-        ...(r.kind === 'beam'
+        ...(r.kind === 'column'
+          ? [li('Lengths in mm, forces in kN, moments in kNm and stresses in MPa (N/mm²), for the whole column.'),
+            li('Axes as EN 1992-1-1 Figure 5.8: h lies along y and b along z, so a moment about z bends the column across h. End moments have the same sign when they give tension on the same side. Bars are described as number, H (high-yield) and diameter; links as H diameter @ spacing.')]
+          : r.kind === 'beam'
           ? [li('Lengths in mm, loads in kN per metre run, forces in kN, moments in kNm and stresses in MPa (N/mm²), for the whole beam.'),
             li('Sagging moments are positive and plotted below the axis, on the tension side. Bars are described as number, H (high-yield) and diameter, with B for bottom and T for top; links as H diameter @ spacing with the number of legs.')]
           : [li('Lengths in mm, forces in kN, moments in kNm and stresses in MPa (N/mm²), all per metre width of slab unless stated.'),
@@ -213,7 +229,9 @@ export function aboutPage(r: MemberResult): Content[] {
     } as Content,
     { text: 'Method', style: 'h3' },
     para(method),
-    para(r.kind === 'beam'
+    para(r.kind === 'column'
+      ? 'Each direction is checked by strain compatibility (6.1): plane sections, the rectangular stress block of 3.1.7, steel at E_s·ε up to f_yd, and the strain limits of Figure 6.1, giving the moment resistance at N_Ed and the interaction diagram. Cover follows section 4; bar sizes, steel limits, links and ties section 9.5; laps section 8.7.'
+      : r.kind === 'beam'
       ? 'Sections are designed with the rectangular stress block of EN 1992-1-1 3.1.7, in the flange or the web, with compression steel where x/d would pass the ductility limit, and checked for yielding of the steel. Links are designed by the variable strut inclination method of 6.2.3. Cover follows section 4, minimum and maximum steel, links and detailing section 9, cracking 7.3 and deflection 7.4.2.'
       : 'Sections are designed with the rectangular stress block of EN 1992-1-1 3.1.7 and checked for the ductility limit on x/d and for yielding of the steel. Cover follows section 4, minimum and maximum steel and spacing section 9, shear 6.2.2, cracking 7.3 and deflection 7.4.2.'),
     { text: 'Editions used', style: 'h3' },

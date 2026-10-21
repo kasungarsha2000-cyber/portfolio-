@@ -17,6 +17,9 @@ const FIG57: Record<Fig57, { factor: number; braced: boolean; text: string; tex:
 };
 export const fig57Label = (c: Fig57) => FIG57[c].text;
 
+/** Whether a direction is braced: as entered for k1, k2, or from the Figure 5.7 case. */
+export const isBraced = (r: AxisRestraint): boolean => (r.mode === 'k' ? r.braced : FIG57[r.case].braced);
+
 /** Effective length about one axis: Figure 5.7, or (5.15) braced / (5.16) unbraced from k1 and k2. */
 export function effectiveLength(a: { l: number; r: AxisRestraint; axis: ColumnAxis }): Calc<{ l0: number; braced: boolean }> {
   const { l, r, axis } = a;

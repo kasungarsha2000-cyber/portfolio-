@@ -15,13 +15,11 @@ const row = (id: string) => document.querySelector(`tr[data-check="${id}"]`);
 const openBeam = () => fireEvent.click(screen.getByRole('button', { name: /^Beam/ }));
 
 describe('beam workspace', () => {
-  test('Beam is a member you can choose; Column is still to come', () => {
+  test('Beam is a member you can choose', () => {
     render(<App />);
     const beam = screen.getByRole('button', { name: /^Beam/ }) as HTMLButtonElement;
     expect(beam.disabled).toBe(false);
     expect(beam.getAttribute('aria-pressed')).toBe('false');
-    const column = screen.getByRole('button', { name: /Column/ }) as HTMLButtonElement;
-    expect(column.disabled).toBe(true);
   });
 
   test('clicking Beam shows the beam inputs and a result with bar marks like 4H20', () => {

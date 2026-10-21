@@ -49,9 +49,9 @@ describe('slab workspace', () => {
 
   test('members not yet released are shown as coming soon', () => {
     render(<App />);
-    const column = screen.getByRole('button', { name: /Column/ }) as HTMLButtonElement;
-    expect(column.disabled).toBe(true);
-    expect(column.textContent).toContain('Coming soon');
+    const footing = screen.getByRole('button', { name: /Footing/ }) as HTMLButtonElement;
+    expect(footing.disabled).toBe(true);
+    expect(footing.textContent).toContain('Coming soon');
   });
 
   test('an input error shows a banner instead of results', () => {

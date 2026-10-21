@@ -30,7 +30,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function CustomNaInputs({ value: c, onChange, beam = false }: { value: CustomNa; onChange: (c: CustomNa) => void; beam?: boolean }) {
+export function CustomNaInputs({ value: c, onChange, beam = false, column = false }: { value: CustomNa; onChange: (c: CustomNa) => void; beam?: boolean; column?: boolean }) {
   const set = (patch: Partial<CustomNa>) => onChange({ ...c, ...patch });
   const num = (label: string, key: keyof CustomNa, step = 0.01) => (
     <NumberField compact label={label} value={c[key] as number} step={step} onChange={(v) => set({ [key]: v } as Partial<CustomNa>)} />
@@ -143,6 +143,15 @@ export function CustomNaInputs({ value: c, onChange, beam = false }: { value: Cu
           <NumberField compact label="k_2, clear spacing (mm)" value={c.clearSpacing.k2} step={1} onChange={(k2) => set({ clearSpacing: { ...c.clearSpacing, k2 } })} />
         </Block>
 
+        {column && (
+          <Block title="Columns (5.2, 9.5.2)">
+            {num('θ_0, basic inclination', 'theta0', 0.001)}
+            {num('φ_min, smallest column bar (mm)', 'phiMinColumn', 1)}
+            {num('A_s,min, share of A_c', 'asMinColumnFactor', 0.001)}
+            {num('A_s,max, share of A_c', 'asMaxColumn', 0.01)}
+            {num('A_s,max, share of A_c at laps', 'asMaxColumnLap', 0.01)}
+          </Block>
+        )}
         {beam && (
           <Block title="Beams (9.2.1.2, 9.2.1.4)">
             {num('β_1, support moment share', 'beta1', 0.05)}

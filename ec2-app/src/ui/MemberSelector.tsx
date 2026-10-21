@@ -1,10 +1,10 @@
-// Member tiles. Slab and beam are released; the others show what is coming.
-export type MemberId = 'slab' | 'beam';
+// Member tiles. Slab, beam and column are released; the others show what is coming.
+export type MemberId = 'slab' | 'beam' | 'column';
 
 const MEMBERS: { id: string; name: string; active: boolean; icon: string }[] = [
   { id: 'slab', name: 'Slab', active: true, icon: 'M3 15 L17 9 L29 13 L15 19 Z M3 15 v3 L15 22 v-3 M15 22 L29 16 v-3' },
   { id: 'beam', name: 'Beam', active: true, icon: 'M3 11 h26 v7 H3 Z M7 18 l-3 5 h6 Z M25 18 l-3 5 h6 Z' },
-  { id: 'column', name: 'Column', active: false, icon: 'M12 3 h8 v26 h-8 Z M9 3 h14 M9 29 h14' },
+  { id: 'column', name: 'Column', active: true, icon: 'M12 3 h8 v26 h-8 Z M9 3 h14 M9 29 h14' },
   { id: 'footing', name: 'Footing', active: false, icon: 'M13 3 h6 v15 h-6 Z M4 18 h24 v8 H4 Z' },
   { id: 'wall', name: 'Wall', active: false, icon: 'M7 4 h18 v24 H7 Z M7 12 h18 M7 20 h18' },
   { id: 'pile-cap', name: 'Pile cap', active: false, icon: 'M4 8 h24 v9 H4 Z M9 17 v12 M16 17 v12 M23 17 v12' },

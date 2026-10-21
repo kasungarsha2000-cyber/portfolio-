@@ -3,10 +3,13 @@ import type { MemberResult } from '../engine/member';
 import { DOCS } from '../engine/report/docs';
 import { groupFigures } from '../render/figures';
 import { loadInputs, saveInputs } from '../state/persist';
+import { columnKind } from '../engine/column/design';
 import { BeamWorkspace } from './beam/BeamWorkspace';
 import { BEAM_KIND_LABELS } from './beam/form';
 import { useBeamDesign } from './beam/useBeamDesign';
 import { CalcSheet } from './CalcSheet';
+import { ColumnWorkspace } from './column/ColumnWorkspace';
+import { useColumnDesign } from './column/useColumnDesign';
 import { MemberSelector, type MemberId } from './MemberSelector';
 import { PdfButton } from './PdfButton';
 import { References } from './References';
@@ -23,26 +26,31 @@ export const MEMBER_KEY = 'ec2-design-studio:member';
 
 /** The member line of the calc sheet header. */
 function memberLine(r: MemberResult, kind: string): string {
+  if (r.kind === 'column') return `${kind}, b × h = ${r.input.b} × ${r.input.h} mm, l = ${r.input.l} mm`;
   if (r.kind !== 'beam') return `${kind} slab, h = ${r.layout.h} mm`;
   const s = r.input.section;
   return `${kind} beam, ${s.shape === 'rect' ? 'rectangular' : `${s.shape}-section`}, ${s.bw} × ${s.h} mm`;
 }
 
 export function App() {
-  // both members keep their inputs while the other is shown
+  // every member keeps its inputs while another is shown
   const slab = useSlabDesign();
   const beam = useBeamDesign();
-  const [member, setMemberState] = useState<MemberId>(() => (loadInputs<MemberId>(MEMBER_KEY, 'slab') === 'beam' ? 'beam' : 'slab'));
+  const column = useColumnDesign();
+  const [member, setMemberState] = useState<MemberId>(() => {
+    const saved = loadInputs<MemberId>(MEMBER_KEY, 'slab');
+    return saved === 'beam' || saved === 'column' ? saved : 'slab';
+  });
   const setMember = (m: MemberId) => {
     setMemberState(m);
     saveInputs(MEMBER_KEY, m);
   };
-  const result: MemberResult = member === 'beam' ? beam.result : slab.result;
+  const result: MemberResult = member === 'column' ? column.result : member === 'beam' ? beam.result : slab.result;
   const inputError = result.status === 'fail' && result.checks.length === 0;
   const viewerRef = useRef<Viewer3DHandle>(null);
   const figures = useMemo(() => groupFigures(result), [result]);
-  const kind = member === 'beam' ? BEAM_KIND_LABELS[beam.form.kind] : KIND_LABELS[slab.form.kind];
-  const noun = member === 'beam' ? 'beam' : 'slab';
+  const kind = member === 'column' ? columnKind(column.form) : member === 'beam' ? BEAM_KIND_LABELS[beam.form.kind] : KIND_LABELS[slab.form.kind];
+  const noun = member;
 
   const results = (
     <>
@@ -74,7 +82,9 @@ export function App() {
   return (
     <div className="ec2-shell">
       <MemberSelector value={member} onSelect={setMember} />
-      {member === 'beam' ? (
+      {member === 'column' ? (
+        <ColumnWorkspace form={column.form} result={column.result} onChange={column.setForm} storageNotice={column.notice}>{results}</ColumnWorkspace>
+      ) : member === 'beam' ? (
         <BeamWorkspace form={beam.form} result={beam.result} onChange={beam.setForm} storageNotice={beam.notice}>{results}</BeamWorkspace>
       ) : (
         <SlabWorkspace form={slab.form} result={slab.result} onChange={slab.setForm} storageNotice={slab.notice}>{results}</SlabWorkspace>

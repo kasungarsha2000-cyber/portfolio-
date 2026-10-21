@@ -72,6 +72,8 @@ export interface ColumnAxisDesign {
   Kr: number;
   Kphi: number;
   governs: 'M02' | 'M0e+M2' | 'M02+M2' | 'e0';
+  /** total steel the arrangement needs for this direction (null: not reachable) */
+  AsReq: number | null;
   /** N–M interaction curve, kN and kNm, compression positive */
   curve: { N: number; M: number }[];
 }

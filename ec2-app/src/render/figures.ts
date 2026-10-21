@@ -1,11 +1,10 @@
 // The diagrams and sketches of each calc-sheet group, each placed after the step it illustrates: the loading after the
 // design load, the moment diagram after M_Ed, the stress block after A_s,req, the cracked section after σ_s, and the
 // reinforcement drawings (the detail and every cross-section) at the end of the detailing. Used by the screen and the PDF.
-import type { BeamResult } from '../engine/beam/types';
-import type { ColumnResult } from '../engine/column/types';
+import type { MemberResult } from '../engine/member';
 import { fmt } from '../engine/report/format';
 import type { Step, StepGroup } from '../engine/report/types';
-import type { OneWaySlabInput, SlabResult } from '../engine/slab/types';
+import type { OneWaySlabInput } from '../engine/slab/types';
 import { beamFigures } from './beamFigures';
 import { columnFigures } from './columnFigures';
 import { diagramSvg, edgeReactionSvg, plateStripSvg } from './svg/diagrams';
@@ -50,7 +49,7 @@ const CAP_CRACKED = 'Elastic cracked section under the quasi-permanent load: the
 const CAP_DETAIL = 'Bar marks, layers and lengths as designed; check laps and anchorage against the Detailing steps.';
 const CAP_SECTION = 'A 1 m wide strip, drawn to scale; dimensions in mm.';
 
-export function groupFigures(r: SlabResult | BeamResult | ColumnResult): Record<string, GroupFigure[]> {
+export function groupFigures(r: MemberResult): Record<string, GroupFigure[]> {
   if (r.kind === 'beam') return beamFigures(r);
   if (r.kind === 'column') return columnFigures(r);
   const out: Record<string, GroupFigure[]> = {};

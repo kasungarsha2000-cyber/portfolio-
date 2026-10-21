@@ -1,5 +1,7 @@
 import { designBeam } from '../engine/beam/design';
 import { BEAM_EXAMPLES } from '../engine/beam/examples';
+import { designColumn } from '../engine/column/design';
+import { COLUMN_EXAMPLES } from '../engine/column/examples';
 import { DOCS, refText } from '../engine/report/docs';
 import { EXAMPLES } from '../engine/slab/examples';
 import { designOneWaySlab } from '../engine/slab/oneWay';
@@ -191,6 +193,100 @@ describe('beam report', () => {
 
   test('file name says Beam', () => {
     expect(pdfFileName({ project: 'Library annex', date: '2026-10-20' }, 'beam')).toBe('EC2-Beam-library-annex-2026-10-20.pdf');
+  });
+});
+
+describe('column report', () => {
+  const col = designColumn(COLUMN_EXAMPLES.braced);
+  const cdef = buildDocDefinition(col, { project: 'Library annex', date: '2026-10-21' }, { logoSvg: LOGO, tex: texToSvg });
+  const cjson = JSON.stringify(cdef.content);
+  const chas = (t: string) => cjson.includes(JSON.stringify(t).slice(1, -1));
+
+  test('the cover and the running header name the column, its size and its bars', () => {
+    expect(chas('Braced column')).toBe(true);
+    expect(chas('300 × 400 mm, l = 3.50 m')).toBe(true);
+    expect(chas(`Bars: ${col.layout.bars.n}H${col.layout.bars.dia}`)).toBe(true);
+    expect(JSON.stringify((cdef.header as Fn)(2, 3))).toContain('calculation report, braced column');
+  });
+
+  test('the inputs: geometry and restraints, materials, design actions, options', () => {
+    for (const t of ['Clear height l', 'Restraint about z (across h)', 'braced, k₁ = 0.60, k₂ = 0.60', 'Design actions', 'Axial force ', '1600 kN', '60.0 / −30.0 kNm', 'Nominal curvature (5.8.8)']) expect(chas(t), t).toBe(true);
+    expect(chas('Superimposed dead load')).toBe(false);
+  });
+
+  test('the results give M_Ed, M_Rd and the steel for both directions', () => {
+    expect(chas('About z')).toBe(true);
+    expect(chas('About y (slender)')).toBe(true);
+    expect(chas(`${col.layout.bars.nb} per b-face`)).toBe(true);
+  });
+
+  test('every group, the column sketches in the list of figures, the column disclaimer and method', () => {
+    for (const g of col.groups) expect(chas(g.title), g.title).toBe(true);
+    expect(chas('N–M interaction about z')).toBe(true);
+    expect(chas('Effective length about y')).toBe(true);
+    expect(chas('Circular and L-shaped columns')).toBe(true);
+    expect(chas('designed as an isolated member')).toBe(true);
+    expect(chas('Deflection by calculation')).toBe(false);
+  });
+
+  test('every SVG node of the column report has a numeric size and no NaN', () => {
+    for (const svg of svgNodes(cdef.content)) expect(svg).not.toMatch(/NaN|Infinity/);
+  });
+
+  test('file name says Column', () => {
+    expect(pdfFileName({ project: 'Library annex', date: '2026-10-21' }, 'column')).toBe('EC2-Column-library-annex-2026-10-21.pdf');
+  });
+});
+
+describe('section headings are never left at the foot of a page', () => {
+  type Pb = (node: unknown, following: unknown[]) => boolean;
+  const pb = def.pageBreakBefore as unknown as Pb;
+  const head = { headlineLevel: 1, startPosition: { verticalRatio: 0.5 } };
+  const ownText = { text: '3.8 Slenderness', style: 'h2', tocItem: true };
+
+  test('a heading followed only by its own text moves to the next page', () => {
+    expect(pb(head, [ownText])).toBe(true);
+    expect(pb(head, [])).toBe(true);
+  });
+
+  test('a heading with a calculation row under it stays', () => {
+    expect(pb(head, [ownText, { table: {} }, { text: 'Ref.' }, { text: 'Calculation' }, { text: 'Output' }, { text: 'Longitudinal bars' }])).toBe(false);
+    expect(pb(head, [ownText, { text: [{ text: 'A' }, { text: 's', sub: true }] }])).toBe(false);
+    expect(pb(head, [ownText, { svg: '<svg/>' }])).toBe(false);
+  });
+
+  test('a heading with only the table head under it moves (the head goes with its first row)', () => {
+    expect(pb(head, [ownText, { table: {} }, { text: 'Ref.' }, { text: 'Calculation' }, { text: 'Output' }, {}])).toBe(true);
+  });
+
+  test('a heading in the last tenth of the page moves on', () => {
+    expect(pb({ ...head, startPosition: { verticalRatio: 0.93 } }, [ownText, { text: 'Ref.' }])).toBe(true);
+  });
+
+  test('a heading moves on when the room left is less than its band, the table head and the first row need', () => {
+    const room = (ratio: number) => ({ headlineLevel: 1, id: 'section-3.4-keep-200', startPosition: { verticalRatio: ratio, pageInnerHeight: 700 } });
+    const under = [ownText, { text: 'Ref.' }, { text: 'Longitudinal bars' }];
+    expect(pb(room(0.75), under)).toBe(true); // 175 pt left, 200 needed
+    expect(pb(room(0.7), under)).toBe(false); // 210 pt left
+  });
+
+  test('every calculation heading carries the room its first row needs', () => {
+    const heads: { id?: string; table?: { body: { text?: string }[][] } }[] = [];
+    const walk = (n: unknown) => {
+      if (Array.isArray(n)) n.forEach(walk);
+      else if (n && typeof n === 'object') {
+        const o = n as { headlineLevel?: number; table?: { body: { text?: string }[][] }; id?: string };
+        if (o.headlineLevel === 1 && /^3\.\d+ /.test(String(o.table?.body?.[0]?.[0]?.text))) heads.push(o);
+        Object.values(o).forEach(walk);
+      }
+    };
+    walk(def.content);
+    expect(heads.length).toBe(r.groups.length);
+    for (const h of heads) expect(Number(/-keep-(\d+)$/.exec(h.id ?? '')?.[1])).toBeGreaterThan(60);
+  });
+
+  test('other nodes never break', () => {
+    expect(pb({ startPosition: { verticalRatio: 0.99 } }, [])).toBe(false);
   });
 });
 

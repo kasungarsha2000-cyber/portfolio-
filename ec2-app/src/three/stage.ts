@@ -104,7 +104,7 @@ export function applyLook(model: Object3D, o: { xray: boolean; cut: Plane | null
     const mat = m.material;
     if (mat.userData.concrete) {
       // the slab, or a beam's web and flange: the main concrete, drawn lightest when see-through
-      const isSlab = /^(slab|flange)(-body)?$/.test(obj.name);
+      const isSlab = /^(slab|flange|column)(-body)?$/.test(obj.name);
       mat.transparent = o.xray;
       mat.opacity = o.xray ? (isSlab ? 0.3 : 0.55) : 1;
       mat.depthWrite = !o.xray;
