@@ -5,11 +5,22 @@ import { designBeam } from '../beam/design';
 import { BEAM_EXAMPLES } from '../beam/examples';
 import { customFrom } from '../ndp/custom';
 import { SRI_LANKA } from '../ndp/sriLanka';
+import { designColumn } from '../column/design';
+import { COLUMN_EXAMPLES } from '../column/examples';
 import { clauseNote, equationsOf } from './clauses';
 import type { Check, Ref, StepGroup } from './types';
 
 const beam = BEAM_EXAMPLES.single;
+const col = COLUMN_EXAMPLES;
 const results: { groups: StepGroup[]; checks: Check[] }[] = [
+  designColumn(col.braced),
+  designColumn(col.slender),
+  designColumn(col.unbraced),
+  designColumn(col.biaxial),
+  designColumn({ ...col.braced, na: 'recommended' }),
+  designColumn({ ...col.braced, na: 'custom', customNa: customFrom(SRI_LANKA, 'X') }),
+  designColumn({ ...col.slender, NEd: 20000 }),
+  designColumn({ ...col.braced, bars: { mode: 'manual', dia: 20, nb: 3, nh: 4, link: { dia: 8, spacing: 250 } } }),
   designBeam(beam),
   designBeam(BEAM_EXAMPLES.continuous),
   designBeam({ ...BEAM_EXAMPLES.continuous, na: 'recommended', section: { ...BEAM_EXAMPLES.continuous.section, shape: 'L' } }),

@@ -5,8 +5,11 @@ import type { Calc, Ref } from '../report/types';
 
 const B = (expression: string): Ref => ({ doc: 'EN1992-1-1', clause: 'B.1', expression });
 
-/** Final creep coefficient φ(∞, t0) for cement class N. */
-export function creepCoefficient(a: { fcm: number; h0: number; RH: number; t0: number }): Calc<{ phiRH: number; betaFcm: number; betaT0: number; phi: number }> {
+/**
+ * Final creep coefficient φ(∞, t0) for cement class N. `notional` gives a member's own working of h0 = 2A_c/u;
+ * without it the slab working is shown (a 1 m strip drying from both faces, h0 = h).
+ */
+export function creepCoefficient(a: { fcm: number; h0: number; RH: number; t0: number; notional?: { latexSubstituted: string; note: string } }): Calc<{ phiRH: number; betaFcm: number; betaT0: number; phi: number }> {
   const { fcm, h0, RH } = a;
   const t0 = Math.max(a.t0, 0.5); // B.9 with α = 0 (class N) leaves t0 unchanged, ≥ 0.5 day
   const a1 = (35 / fcm) ** 0.7;
@@ -26,14 +29,14 @@ export function creepCoefficient(a: { fcm: number; h0: number; RH: number; t0: n
         ? `\\varphi_{RH} = 1 + \\dfrac{1 - ${RH}/100}{0.1 \\times ${texNum(h0, 0)}^{1/3}}`
         : `\\varphi_{RH} = \\left[1 + \\dfrac{1 - ${RH}/100}{0.1 \\times ${texNum(h0, 0)}^{1/3}} \\times ${texNum(a1, 4)}\\right] \\times ${texNum(a2, 4)}`,
       parts: [
-        { latexSymbolic: 'h_0 = 2A_c/u', latexSubstituted: `h_0 = \\dfrac{2 \\times 1000 \\times ${texNum(h0, 0)}}{2 \\times 1000}`, result: { symbol: 'h_0', value: h0, unit: 'mm', digits: 0 } },
+        { latexSymbolic: 'h_0 = 2A_c/u', latexSubstituted: a.notional?.latexSubstituted ?? `h_0 = \\dfrac{2 \\times 1000 \\times ${texNum(h0, 0)}}{2 \\times 1000}`, result: { symbol: 'h_0', value: h0, unit: 'mm', digits: 0 } },
         ...(fcm <= 35 ? [] : [
           { latexSymbolic: '\\alpha_1 = (35/f_{cm})^{0.7}', latexSubstituted: `\\alpha_1 = (35/${fcm})^{0.7}`, result: { symbol: '\\alpha_1', value: a1, unit: '', digits: 4 } },
           { latexSymbolic: '\\alpha_2 = (35/f_{cm})^{0.2}', latexSubstituted: `\\alpha_2 = (35/${fcm})^{0.2}`, result: { symbol: '\\alpha_2', value: a2, unit: '', digits: 4 } },
         ]),
       ],
       result: { symbol: '\\varphi_{RH}', value: phiRH, unit: '', digits: 3 },
-      note: 'Notional size h_0 = 2A_c/u with both faces of the slab exposed to drying (B.6), so h_0 = h. RH in %, h_0 in mm.',
+      note: a.notional?.note ?? 'Notional size h_0 = 2A_c/u with both faces of the slab exposed to drying (B.6), so h_0 = h. RH in %, h_0 in mm.',
     }),
     step({
       id: 'betaFcm', title: 'Concrete strength factor', refs: [B('B.4')],

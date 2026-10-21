@@ -285,7 +285,13 @@ function run(input: BeamInput): BeamResult {
 
   // ---------- serviceability data ----------
   const h0 = (bw * h) / (bw + h);
-  const creep = creepCoefficient({ fcm: c.fcm, h0, RH: input.creep.RH, t0: input.creep.t0 });
+  const creep = creepCoefficient({
+    fcm: c.fcm, h0, RH: input.creep.RH, t0: input.creep.t0,
+    notional: {
+      latexSubstituted: `h_0 = \\dfrac{2 \\times ${bw} \\times ${h}}{2 \\times (${bw} + ${h})}`,
+      note: 'Notional size h_0 = 2A_c/u for the web b_w × h, its whole perimeter u = 2(b_w + h) taken as drying (B.6). RH in %, h_0 in mm.',
+    },
+  });
   const qp = analyseBeam({ spans: leff, ends, loads: leff.map(() => L.sls.quasiPermanent) });
   const qpSt = qp.x.length / n - 1;
   const MqpSpan = [...Array(n).keys()].map((k) => Math.max(0, ...qp.M.slice(k * (qpSt + 1), k * (qpSt + 1) + qpSt + 1)));

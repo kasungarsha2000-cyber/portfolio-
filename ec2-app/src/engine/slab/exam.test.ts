@@ -7,10 +7,26 @@ import { designTwoWaySlab } from './twoWay';
 import { designBeam } from '../beam/design';
 import { BEAM_EXAMPLES } from '../beam/examples';
 import type { StepGroup } from '../report/types';
+import { designColumn } from '../column/design';
+import { COLUMN_EXAMPLES } from '../column/examples';
+import { customFrom } from '../ndp/custom';
+import { SRI_LANKA } from '../ndp/sriLanka';
 
 const one = EXAMPLES.singleSpan;
 const beam = BEAM_EXAMPLES.single;
+const col = COLUMN_EXAMPLES;
+const COLUMNS: [string, { groups: StepGroup[] }][] = [
+  ['column, braced', designColumn(col.braced)],
+  ['column, slender', designColumn(col.slender)],
+  ['column, unbraced', designColumn(col.unbraced)],
+  ['column, biaxial', designColumn(col.biaxial)],
+  ['column, recommended values, short', designColumn({ ...col.braced, na: 'recommended', l: 2500 })],
+  ['column, custom NA, manual bars with ties', designColumn({ ...col.braced, na: 'custom', customNa: customFrom(SRI_LANKA, 'X'), b: 400, h: 600, bars: { mode: 'manual', dia: 20, nb: 3, nh: 4, link: { dia: 8, spacing: 250 } } })],
+  ['column, overloaded', designColumn({ ...col.slender, NEd: 20000 })],
+  ['column, H40 bars, raised cover', designColumn({ ...col.unbraced, NEd: 3000, moments: { z: { top: 400, bottom: 0 }, y: { top: 0, bottom: 0 } } })],
+];
 const DESIGNS: [string, { groups: StepGroup[] }][] = [
+  ...COLUMNS,
   ['beam, single span', designBeam(beam)],
   ['beam, continuous T', designBeam(BEAM_EXAMPLES.continuous)],
   ['beam, continuous L, recommended values, δ = 0.85', designBeam({ ...BEAM_EXAMPLES.continuous, na: 'recommended', delta: 0.85, section: { ...BEAM_EXAMPLES.continuous.section, shape: 'L' } })],
