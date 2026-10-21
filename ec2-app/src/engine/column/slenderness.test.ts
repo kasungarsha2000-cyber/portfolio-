@@ -6,21 +6,21 @@ describe('effective length (5.15, 5.16, Figure 5.7)', () => {
     const r = effectiveLength({ l: 3500, r: { mode: 'k', braced: true, k1: 0.6, k2: 0.6 }, axis: 'z' });
     expectRel(r.value.l0, 3500 * 0.5 * (1 + 0.6 / 1.05));
     expect(r.value.braced).toBe(true);
-    expect(r.steps.at(-1)!.refs[0]).toMatchObject({ clause: '5.8.3.2(3)', expression: '5.15' });
+    expect(r.steps.slice(-1)[0].refs[0]).toMatchObject({ clause: '5.8.3.2(3)', expression: '5.15' });
   });
 
   test('unbraced, k1 = k2 = 1: the larger of √6 and 2.25 times l', () => {
     const r = effectiveLength({ l: 4000, r: { mode: 'k', braced: false, k1: 1, k2: 1 }, axis: 'y' });
     expectRel(r.value.l0, 4000 * Math.sqrt(6));
-    const s = r.steps.at(-1)!;
-    expect(s.parts!.map((p) => p.result!.symbol)).toEqual(['l_{0,1}', 'l_{0,2}']);
+    const s = r.steps.slice(-1)[0];
+    expect(s.parts!.map((p: { result?: { symbol: string } }) => p.result!.symbol)).toEqual(['l_{0,1}', 'l_{0,2}']);
     expect(s.latexSubstituted).toMatch(/^l_\{0,y\} = \\max\(\d+;\\ \d+\)$/);
   });
 
   test('k below 0.1 is raised to 0.1 (5.8.3.2(3) note)', () => {
     const r = effectiveLength({ l: 3000, r: { mode: 'k', braced: true, k1: 0.05, k2: 0.5 }, axis: 'z' });
     expectRel(r.value.l0, 3000 * 0.5 * Math.sqrt((1 + 0.1 / 0.55) * (1 + 0.5 / 0.95)));
-    expect(r.steps.at(-1)!.parts![0].result).toMatchObject({ symbol: 'k_1', value: 0.1 });
+    expect(r.steps.slice(-1)[0].parts![0].result).toMatchObject({ symbol: 'k_1', value: 0.1 });
   });
 
   test('Figure 5.7 cases', () => {
@@ -72,7 +72,7 @@ describe('effective creep ratio (5.19, 5.8.4(4))', () => {
   test('creep may be ignored when φ ≤ 2, λ ≤ 75 and M0Ed/NEd ≥ h', () => {
     const r = phiEffective({ phi: 1.9, qpRatio: 0.7, lambda: 60, M0Ed: 300e6, NEd: 600e3, depth: 400 });
     expect(r.value).toBe(0);
-    expect(r.steps.at(-1)!.status).toBe('info');
+    expect(r.steps.slice(-1)[0].status).toBe('info');
   });
 });
 
