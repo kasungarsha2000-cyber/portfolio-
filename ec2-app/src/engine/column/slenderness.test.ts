@@ -95,3 +95,17 @@ describe('slenderness limit (5.13N)', () => {
     expect(rmOf(0, 0)).toBe(1);
   });
 });
+
+describe('review fixes', () => {
+  test('braced, moments mainly from the imperfection: r_m = 1, so C = 0.7 (5.8.3.1(1))', () => {
+    const r = slendernessLimit({ phiEf: 1, omega: 0.2, n: 0.5, rm: 0.54, braced: true, axis: 'z', mainlyImperfection: true });
+    expectRel(r.value.C, 0.7);
+    expect(r.steps[0].parts![2].latexSymbolic).toBe('C = 0.7');
+    expect(r.steps[0].note).toContain('mainly from the imperfection');
+  });
+
+  test('the l0/400 note only when θ0 = 1/200', () => {
+    expect(imperfection({ l: 3500, l0: 2750, theta0: 1 / 200, axis: 'z' }).steps[2].note).toContain('l₀/400');
+    expect(imperfection({ l: 3500, l0: 2750, theta0: 1 / 300, axis: 'z' }).steps[2].note).toBeUndefined();
+  });
+});

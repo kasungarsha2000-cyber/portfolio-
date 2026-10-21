@@ -109,3 +109,16 @@ describe('failures come back as results, never as exceptions', () => {
     expect(r).toMatchObject({ kind: 'column', status: 'fail', message: 'h is more than 4b: this is a wall (EN 1992-1-1 9.6), not a column.', axes: null });
   });
 });
+
+describe('review fixes', () => {
+  test('small double-curvature moments under a large axial force: the imperfection dominates, so C = 0.7', () => {
+    const r = designColumn({ ...ex.braced, NEd: 2000, l: 4500, moments: { z: { top: 5, bottom: -5 }, y: { top: 0, bottom: 0 } } });
+    const lim = r.groups.flatMap((g) => g.steps).find((s) => s.id === 'lambda-lim-z')!;
+    expect(lim.parts![2].result!.value).toBeCloseTo(0.7, 9);
+  });
+
+  test('applied moments larger than the imperfection keep r_m from the end moments', () => {
+    const lim = steps(designColumn(ex.braced)).find((s) => s.id === 'lambda-lim-z')!;
+    expect(lim.parts![2].result!.value).toBeGreaterThan(1.7);
+  });
+});

@@ -54,3 +54,30 @@ The owner asked to "start column design" and to carry on without questions. The 
 
 - **The 3D column was not seen rendered.** The browser pane was hidden, so WebGL did not draw. Its geometry is covered by the 3D tests, and the page was opened in the owner's Chrome.
 - **There has been no independent whole-branch review yet.** The executing-plans skill asks for a fresh reviewer, and this session does not start sub-agents unasked.
+
+## Independent review (2026-10-21, done in this session at the owner's request)
+
+**Method.**
+- Every column equation was re-read against VERIFIED-EQUATIONS.md and the engine code.
+- About 25 edge inputs were run through the engine and timed:
+  - double curvature with equal and with small moments;
+  - negative moments, and the bottom end larger;
+  - N_Ed near and above the squash load;
+  - h = 4b and k = 0;
+  - every Figure 5.7 case;
+  - manual bars that don't fit;
+  - the recommended annex;
+  - very slender and lightly loaded columns.
+- The method was compared with The Concrete Centre's EC2 column lecture (Autumn 2017, lecture 7) and its worked example (Worked Examples to EC2, Example 5.1).
+
+**Fixed (each with a test that failed first):**
+1. **r_m = 1 (C = 0.7) for braced members whose first order moments come mainly from imperfections (5.8.3.1(1)).** Before the fix, the tool took r_m from the end moments even when N_Ed·e_i exceeded the applied moments. That gave a C above 0.7 and so a λ_lim that was too high, which is unconservative. The rule used is N_Ed·e_i ≥ the larger applied end moment.
+2. **The "equals l₀/400" note on e_i was printed for any θ₀.** It now shows only when θ₀ = 1/200, so it is no longer wrong for a custom annex.
+
+**Confirmed (no change):**
+- **Imperfection added to both ends.** M₀₂ = |M|max + N_Ed·e_i and M₀₁ = M₀₁ + N_Ed·e_i, as in the Concrete Centre example (M₀₁ = −38.5 + 9.3 = −29.2 kNm, with the 0.4M₀₂ floor). The lecture also says to take the M₀₁ that gives the largest positive r_m when in doubt, which is what this gives.
+- **The braced M_Ed omits M₀₁ + 0.5M₂.** It never governs, because M_0e ≥ M₀₁.
+- **c = 10.** This matches the lecture.
+- **Biaxial check:** the column is designed in both directions with its own M₂, and the imperfection is dropped from one direction only. This matches the lecture ("having done the analysis and design one way, you have to do it in the other direction"). As a result, slender columns with moments about one axis can still be governed by (5.39), and some very slender cantilevers fail even at A_s,max. That is conservative but in line with the published practice.
+- **Cross-check.** For the Concrete Centre example (300 × 300, N_Ed = 1620 kN, M_Ed = 47.8 kNm, d₂ = 49 mm), the tool's A_s,req is 1156 mm² against 1215 mm² read from the design chart (5 % less: the chart uses the parabola-rectangle diagram and an interpolated reading). This is pinned as a test with a 7 % tolerance.
+- **Speed.** Edge inputs design in 1–100 ms, including failing designs that try every arrangement.

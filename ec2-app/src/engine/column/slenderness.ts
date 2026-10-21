@@ -143,7 +143,7 @@ export function imperfection(a: { l: number; l0: number; theta0: number; axis: C
         latexSymbolic: `${sym} = \\theta_i\\,l_{0,${a.axis}}/2`,
         latexSubstituted: `${sym} = ${texNum(thetaI, 5)} \\times ${texNum(a.l0, 0)}/2`,
         result: q(sym, ei, 'mm', 1),
-        note: alphaH === 1 ? 'With α_h = 1 this equals l₀/400, the simplification 5.2(7) allows for isolated columns in braced systems.' : undefined,
+        note: alphaH === 1 && Math.abs(a.theta0 - 1 / 200) < 1e-12 ? 'With α_h = 1 this equals l₀/400, the simplification 5.2(7) allows for isolated columns in braced systems.' : undefined,
       }),
     ],
   };
@@ -182,17 +182,21 @@ export function rmOf(M01: number, M02: number): number {
   return M01 / M02;
 }
 
-/** λ_lim = 20·A·B·C/√n (5.13N). */
-export function slendernessLimit(a: { phiEf: number; omega: number; n: number; rm: number; braced: boolean; axis: ColumnAxis }): Calc<{ A: number; B: number; C: number; lambdaLim: number }> {
+/**
+ * λ_lim = 20·A·B·C/√n (5.13N). r_m = 1 (C = 0.7) for unbraced members, and for braced members whose first order moments
+ * come mainly from the imperfection (`mainlyImperfection`).
+ */
+export function slendernessLimit(a: { phiEf: number; omega: number; n: number; rm: number; braced: boolean; axis: ColumnAxis; mainlyImperfection?: boolean }): Calc<{ A: number; B: number; C: number; lambdaLim: number }> {
   const A = 1 / (1 + 0.2 * a.phiEf);
   const B = Math.sqrt(1 + 2 * a.omega);
-  const C = a.braced ? 1.7 - a.rm : 0.7;
+  const fromEnds = a.braced && !a.mainlyImperfection;
+  const C = fromEnds ? 1.7 - a.rm : 0.7;
   const lambdaLim = (20 * A * B * C) / Math.sqrt(a.n);
   const sym = `\\lambda_{lim,${a.axis}}`;
   const parts: Working[] = [
     { latexSymbolic: 'A = 1/(1 + 0.2\\,\\varphi_{ef})', latexSubstituted: `A = 1/(1 + 0.2 \\times ${texNum(a.phiEf, 2)})`, result: q('A', A, '', 3) },
     { latexSymbolic: 'B = \\sqrt{1 + 2\\omega}', latexSubstituted: `B = \\sqrt{1 + 2 \\times ${texNum(a.omega, 3)}}`, result: q('B', B, '', 3) },
-    a.braced
+    fromEnds
       ? { latexSymbolic: 'C = 1.7 - r_m', latexSubstituted: `C = 1.7 - (${texNum(a.rm, 3)})`, result: q('C', C, '', 3) }
       : { latexSymbolic: 'C = 0.7', result: q('C', C, '', 3) },
   ];
@@ -202,9 +206,11 @@ export function slendernessLimit(a: { phiEf: number; omega: number; n: number; r
     latexSymbolic: `${sym} = 20\\,A\\,B\\,C/\\sqrt{n}`,
     latexSubstituted: `${sym} = 20 \\times ${texNum(A, 3)} \\times ${texNum(B, 3)} \\times ${texNum(C, 3)}/\\sqrt{${texNum(a.n, 3)}}`,
     result: q(sym, lambdaLim, '', 1),
-    note: a.braced
-      ? 'ω from the bars provided; r_m = M₀₁/M₀₂ with the first order end moments (positive when both give tension on the same side).'
-      : 'ω from the bars provided; C = 0.7 because r_m = 1 for unbraced members (5.8.3.1(1)).',
+    note: !a.braced
+      ? 'ω from the bars provided; C = 0.7 because r_m = 1 for unbraced members (5.8.3.1(1)).'
+      : a.mainlyImperfection
+      ? 'ω from the bars provided; C = 0.7 because r_m = 1 where the first order moments come mainly from the imperfection (N_Ed·e_i is at least the larger applied end moment), 5.8.3.1(1).'
+      : 'ω from the bars provided; r_m = M₀₁/M₀₂ with the first order end moments (positive when both give tension on the same side).',
   })];
   return { value: { A, B, C, lambdaLim }, steps };
 }

@@ -197,7 +197,9 @@ function run(input: ColumnInput): ColumnResult {
       const fo = firstOrder({ top: M.top * 1e6, bottom: M.bottom * 1e6, NEd: N, ei: imp.value.ei, axis: ax });
       const { M01, M02, rm } = fo.value;
       const phiEf = phiEffective({ phi: creep.value.phi, qpRatio: input.qpRatio, lambda, M0Ed: M02, NEd: N, depth: D, axis: ax });
-      const lim = slendernessLimit({ phiEf: phiEf.value, omega, n: nRel, rm, braced, axis: ax });
+      // 5.8.3.1(1): r_m = 1 for a braced member whose first order moments come mainly from imperfections
+      const mainlyImperfection = N * imp.value.ei >= Math.max(Math.abs(M.top), Math.abs(M.bottom)) * 1e6;
+      const lim = slendernessLimit({ phiEf: phiEf.value, omega, n: nRel, rm, braced, axis: ax, mainlyImperfection });
       lim.steps[0] = { ...lim.steps[0], ndp: ndpBadge(p, 'lambdaLim', '\\lambda_{lim}', '20·A·B·C/√n') };
       const { lambdaLim } = lim.value;
       const slender = lambda > lambdaLim;

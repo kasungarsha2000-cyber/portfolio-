@@ -96,3 +96,12 @@ describe('biaxial exponent a (5.39)', () => {
     expect([0.05, 0.1, 0.4, 0.7, 0.85, 1, 1.2].map(biaxialExponent)).toEqual([1, 1, 1.25, 1.5, 1.75, 2, 2]);
   });
 });
+
+describe('cross-check with a published answer', () => {
+  test('Worked Examples to EC2, Example 5.1 (The Concrete Centre): 300 × 300, N_Ed 1620 kN, M_Ed 47.8 kNm, d2 = 49 mm → A_s ≈ 1215 mm² from the design chart', () => {
+    const sec: Sec = { D: 300, width: 300, layers: [], fcd: (0.85 * 30) / 1.5, fyd: 500 / 1.15, Es: 200000 };
+    const As = asRequired({ NEd: 1620e3, MEd: 47.8e6, sec, unit: [{ depth: 49, As: 0.5 }, { depth: 251, As: 0.5 }] })!;
+    // the chart uses the parabola-rectangle diagram and is read by interpolation; the tool uses the rectangular block
+    expect(Math.abs(As - 1215) / 1215).toBeLessThan(0.07);
+  });
+});
