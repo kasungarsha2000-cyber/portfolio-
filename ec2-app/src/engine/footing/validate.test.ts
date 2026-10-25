@@ -17,7 +17,7 @@ function refused(i: FootingInput): string {
 describe('footing examples', () => {
   test('all three are valid and as the plan names them', () => {
     for (const ex of Object.values(FOOTING_EXAMPLES)) expect(() => validateFooting(ex)).not.toThrow();
-    expect(pad).toMatchObject({ member: 'footing', kind: 'pad', L: 2200, B: 2200, h: 500, column: { cx: 400, cy: 400 }, sigmaRd: 300, cast: 'blinding' });
+    expect(pad).toMatchObject({ member: 'footing', kind: 'pad', L: 2400, B: 2400, h: 500, column: { cx: 400, cy: 400 }, sigmaRd: 400, cast: 'blinding' });
     expect(pad.loads).toMatchObject({ Gk: 900, Qk: 400, category: 'B' });
     expect(FOOTING_EXAMPLES.strip).toMatchObject({ kind: 'strip', B: 1200, h: 400, column: { cx: 230 } });
   });
@@ -29,7 +29,7 @@ describe('footing inputs the tool refuses', () => {
     expect(refused({ ...pad, h: 150 })).toBe('Depth h must be between 200 and 2000 mm.');
   });
   test('the column must be smaller than the base; the wall narrower than the strip', () => {
-    expect(refused({ ...pad, column: { cx: 2200, cy: 400 } })).toBe('The column must be smaller than the base in both directions.');
+    expect(refused({ ...pad, column: { cx: 2400, cy: 400 } })).toBe('The column must be smaller than the base in both directions.');
     expect(refused({ ...FOOTING_EXAMPLES.strip, column: { cx: 1200, cy: 0 } })).toBe('The wall must be narrower than the strip.');
   });
   test('loads and the bearing resistance', () => {
