@@ -1,6 +1,7 @@
 // Column design: a rectangular isolated column, braced or unbraced in each direction, by the nominal curvature method
 // (5.8.8) with the section checked by strain compatibility (6.1). Never throws: input errors come back as status 'fail'.
 import { anchorage, lapLength } from '../design/anchorage';
+import { resolveActions } from './actions';
 import { barArea, minClearSpacing } from '../design/bars';
 import { creepCoefficient } from '../design/creep';
 import { nominalCover, structuralClass } from '../durability/cover';
@@ -16,7 +17,7 @@ import { clearGaps, columnSteelLimits, linkDiameter, linkSpacing, tiesFor } from
 import { asRequired, barPositions, biaxialExponent, interactionCurve, layersFor, nRdMax, resistanceAt, steelRadius, type Sec } from './interaction';
 import { axialRatios, curvature, designMoment, designMomentValue, firstOrder, secondOrder } from './moments';
 import { effectiveLength, imperfection, isBraced, phiEffective, slendernessLimit, slendernessRatio } from './slenderness';
-import type { ColumnAxis, ColumnAxisDesign, ColumnInput, ColumnLayout, ColumnResult } from './types';
+import type { ColumnActions, ColumnAxis, ColumnAxisDesign, ColumnInput, ColumnLayout, ColumnResult } from './types';
 import { COLUMN_DIAMETERS, validateColumn } from './validate';
 
 const q = (symbol: string, value: number, unit: string, digits = 2): Quantity => ({ symbol, value, unit, digits });
@@ -48,9 +49,18 @@ const emptyLayout = (i: ColumnInput): ColumnLayout => ({
   lap: 0,
 });
 
+/** The actions of an input that could not be designed: the design values as entered (or zero). */
+export const enteredActions = (i: ColumnInput): ColumnActions => ({
+  NEd: Number.isFinite(i.NEd) ? i.NEd : 0,
+  moments: { z: { top: i.moments?.z?.top ?? 0, bottom: i.moments?.z?.bottom ?? 0 }, y: { top: i.moments?.y?.top ?? 0, bottom: i.moments?.y?.bottom ?? 0 } },
+  qpRatio: { z: i.qpRatio ?? 0, y: i.qpRatio ?? 0 },
+  combination: 'design',
+  Gsw: 0,
+});
+
 function failResult(input: ColumnInput, message: string): ColumnResult {
   return {
-    kind: 'column', input, profileLabel: profileLabel(input), status: 'fail', message, groups: [], checks: [], axes: null, biaxial: null,
+    kind: 'column', input, profileLabel: profileLabel(input), status: 'fail', message, groups: [], checks: [], actions: enteredActions(input), axes: null, biaxial: null,
     layout: emptyLayout(input), docs: columnDocs(input.na), warnings: [],
   };
 }
@@ -80,7 +90,6 @@ function run(input: ColumnInput): ColumnResult {
   validateColumn(input);
   const p: NdpProfile = resolveProfile(input);
   const { b, h, l } = input;
-  const N = input.NEd * 1e3;
   const Ac = b * h;
   const mat = materialsBlock(input, p);
   const { c, fcd, fctd, fyd } = mat;
@@ -93,26 +102,14 @@ function run(input: ColumnInput): ColumnResult {
       note: 'Notional size h_0 = 2A_c/u with the whole perimeter u = 2(b + h) drying (B.6). RH in %, h_0 in mm.',
     },
   });
+  const act = resolveActions(input, p);
+  const A = act.value;
+  const N = A.NEd * 1e3;
   const limits = columnSteelLimits({ NEd: N, fyd, Ac, p });
   const { AsMin, AsMax, AsMaxLap } = limits.value;
 
-  // ---------- actions (design values from the student's frame analysis) ----------
-  const actionSteps: Step[] = [
-    step({
-      id: 'NEd', title: 'Design axial force', refs: [ec2('5.8.8.1(1)')], result: q('N_{Ed}', input.NEd, 'kN', 0), status: 'info',
-      note: 'The ULS design value from the frame analysis, including the self-weight of the column.',
-    }),
-    ...AXES.map((ax) => step({
-      id: `moments-${ax}`, title: `First order end moments about ${ax} (across ${ax === 'z' ? `h = ${h}` : `b = ${b}`} mm)`, refs: [ec2('5.8.8.2(2)')], status: 'info',
-      parts: [{ result: q(`M_{top,${ax}}`, input.moments[ax].top, 'kNm', 2) }, { result: q(`M_{bot,${ax}}`, input.moments[ax].bottom, 'kNm', 2) }],
-      note: 'Design values without imperfections; the same sign when both give tension on the same side (single curvature).',
-    })),
-    step({
-      id: 'qp-ratio', title: 'Quasi-permanent share of the first order moment', refs: [ec2('5.8.4(2)', { expression: '5.19' })], status: 'info',
-      result: q('M_{0Eqp}/M_{0Ed}', input.qpRatio, '', 2),
-    }),
-    ...creep.steps,
-  ];
+  // ---------- actions: as entered, or combined from the characteristic loads ----------
+  const actionSteps: Step[] = [...act.steps, ...creep.steps];
 
   const manual = input.bars.mode === 'manual' ? input.bars : null;
 
@@ -171,7 +168,7 @@ function run(input: ColumnInput): ColumnResult {
         id: 'NRd-max', title: 'Axial resistance of the section', refs: [ec2('6.1(5)'), ec2('6.1(6)', { figure: '6.1' })],
         latexSymbolic: 'N_{Rd,max} = \\eta f_{cd} A_c + \\sum A_{si}\\,\\sigma_{si}(\\varepsilon_{c2})',
         result: q('N_{Rd,max}', NRdMax / 1e3, 'kN', 0),
-        compare: { latexSymbolic: 'N_{Ed} \\le N_{Rd,max}', latexSubstituted: `${texNum(input.NEd, 0)} ${axialOk ? '\\le' : '>'} ${texNum(NRdMax / 1e3, 0)}\\ \\text{kN}` },
+        compare: { latexSymbolic: 'N_{Ed} \\le N_{Rd,max}', latexSubstituted: `${texNum(A.NEd, 0)} ${axialOk ? '\\le' : '>'} ${texNum(NRdMax / 1e3, 0)}\\ \\text{kN}` },
         status: axialOk ? 'pass' : 'fail',
         note: `The whole section at the strain ε_c2 = 2 ‰ (Figure 6.1, pivot C): the bars reach ${texNum(Math.min(fyd, ES * 0.002), 1)} MPa, ${ES * 0.002 < fyd ? 'below f_yd' : 'f_yd'}.`,
       }),
@@ -182,7 +179,7 @@ function run(input: ColumnInput): ColumnResult {
     const axes = {} as Record<ColumnAxis, ColumnAxisDesign>;
     const withImpNoFloor = {} as Record<ColumnAxis, number>;
     const axisGroups: StepGroup[] = [];
-    const checks: Check[] = [makeCheck('axial', 'Axial resistance', q('N_{Ed}', input.NEd, 'kN', 0), q('N_{Rd,max}', NRdMax / 1e3, 'kN', 0), [ec2('6.1(6)', { figure: '6.1' })])];
+    const checks: Check[] = [makeCheck('axial', 'Axial resistance', q('N_{Ed}', A.NEd, 'kN', 0), q('N_{Rd,max}', NRdMax / 1e3, 'kN', 0), [ec2('6.1(6)', { figure: '6.1' })])];
     for (const ax of AXES) {
       const D = ax === 'z' ? h : b;
       const W = ax === 'z' ? b : h;
@@ -193,10 +190,10 @@ function run(input: ColumnInput): ColumnResult {
       const { i, lambda } = sr.value;
       const imp = imperfection({ l, l0, theta0: p.theta0, axis: ax });
       imp.steps[1] = { ...imp.steps[1], ndp: ndpBadge(p, 'theta0', '\\theta_0', `1/${Math.round(1 / p.theta0)}`) };
-      const M = input.moments[ax];
+      const M = A.moments[ax];
       const fo = firstOrder({ top: M.top * 1e6, bottom: M.bottom * 1e6, NEd: N, ei: imp.value.ei, axis: ax });
       const { M01, M02, rm } = fo.value;
-      const phiEf = phiEffective({ phi: creep.value.phi, qpRatio: input.qpRatio, lambda, M0Ed: M02, NEd: N, depth: D, axis: ax });
+      const phiEf = phiEffective({ phi: creep.value.phi, qpRatio: A.qpRatio[ax], lambda, M0Ed: M02, NEd: N, depth: D, axis: ax });
       // 5.8.3.1(1): r_m = 1 for a braced member whose first order moments come mainly from imperfections
       const mainlyImperfection = N * imp.value.ei >= Math.max(Math.abs(M.top), Math.abs(M.bottom)) * 1e6;
       const lim = slendernessLimit({ phiEf: phiEf.value, omega, n: nRel, rm, braced, axis: ax, mainlyImperfection });
@@ -274,7 +271,7 @@ function run(input: ColumnInput): ColumnResult {
       }
       resSteps.push(step({
         id: `MRd-${ax}`, title: `Moment resistance about ${ax} at N_Ed`, refs: [ec2('6.1(2)P'), ec2('3.1.7(3)'), ec2('6.1(6)', { figure: '6.1' })],
-        parts: res ? [{ latexSymbolic: `N_{Rd}(x) = N_{Ed} = ${texNum(input.NEd, 0)}\\ \\text{kN}` }, { result: q('x', res.x, 'mm', 1) }] : [],
+        parts: res ? [{ latexSymbolic: `N_{Rd}(x) = N_{Ed} = ${texNum(A.NEd, 0)}\\ \\text{kN}` }, { result: q('x', res.x, 'mm', 1) }] : [],
         latexSymbolic: `M_{Rd,${ax}} = \\eta f_{cd}\\,${ax === 'z' ? 'b' : 'h'}\\,s\\,(${dSym} - s)/2 + \\sum A_{si}\\,\\sigma_{si}\\,(${dSym}/2 - a_i)`,
         ...(res ? { result: q(`M_{Rd,${ax}}`, MRd / 1e6, 'kNm', 2) } : {}),
         ...(res ? { compare: { latexSymbolic: `M_{Ed,${ax}} \\le M_{Rd,${ax}}`, latexSubstituted: `${kNm(MEd)} ${bendOk ? '\\le' : '>'} ${kNm(MRd)}\\ \\text{kNm}` } } : {}),
@@ -328,8 +325,8 @@ function run(input: ColumnInput): ColumnResult {
         step({
           id: 'biax-e', title: `Relative eccentricities (imperfection about ${gov.impIn} only)`, refs: [ec2('5.8.9(3)', { expression: '5.38b' }), ec2('5.8.9(2)')],
           parts: [
-            { latexSymbolic: 'e_y = M_{Edz}/N_{Ed}', latexSubstituted: `e_y = ${kNm(gov.Mz)} \\times 10^3/${texNum(input.NEd, 0)}`, result: q('e_y', gov.ey, 'mm', 1) },
-            { latexSymbolic: 'e_z = M_{Edy}/N_{Ed}', latexSubstituted: `e_z = ${kNm(gov.My)} \\times 10^3/${texNum(input.NEd, 0)}`, result: q('e_z', gov.ez, 'mm', 1) },
+            { latexSymbolic: 'e_y = M_{Edz}/N_{Ed}', latexSubstituted: `e_y = ${kNm(gov.Mz)} \\times 10^3/${texNum(A.NEd, 0)}`, result: q('e_y', gov.ey, 'mm', 1) },
+            { latexSymbolic: 'e_z = M_{Edy}/N_{Ed}', latexSubstituted: `e_z = ${kNm(gov.My)} \\times 10^3/${texNum(A.NEd, 0)}`, result: q('e_z', gov.ez, 'mm', 1) },
           ],
           latexSymbolic: 'r_e = \\min\\left(\\dfrac{e_y/h}{e_z/b};\\ \\dfrac{e_z/b}{e_y/h}\\right)',
           ...(gov.ey > 0 && gov.ez > 0 ? { latexSubstituted: `r_e = \\min(${texNum((gov.ey / h) / (gov.ez / b), 3)};\\ ${texNum((gov.ez / b) / (gov.ey / h), 3)})` } : {}),
@@ -349,7 +346,7 @@ function run(input: ColumnInput): ColumnResult {
           }),
           step({
             id: 'biax-a', title: 'Exponent a', refs: [ec2('5.8.9(4)', { expression: '5.39' })],
-            parts: [{ latexSymbolic: 'N_{Ed}/N_{Rd}', latexSubstituted: `N_{Ed}/N_{Rd} = ${texNum(input.NEd, 0)}/${texNum(NRd / 1e3, 0)}`, result: q('N_{Ed}/N_{Rd}', nRatio, '', 3) }],
+            parts: [{ latexSymbolic: 'N_{Ed}/N_{Rd}', latexSubstituted: `N_{Ed}/N_{Rd} = ${texNum(A.NEd, 0)}/${texNum(NRd / 1e3, 0)}`, result: q('N_{Ed}/N_{Rd}', nRatio, '', 3) }],
             result: q('a', a, '', 3),
             note: 'Rectangular section: a = 1.0 at N_Ed/N_Rd = 0.1, 1.5 at 0.7 and 2.0 at 1.0, interpolated linearly.',
           }),
@@ -464,7 +461,7 @@ function run(input: ColumnInput): ColumnResult {
   let message: string | undefined;
   if (manual) chosen = evaluate({ dia: manual.dia, nb: manual.nb, nh: manual.nh, linkDia: manual.link.dia, linkSpacing: manual.link.spacing }, true);
   else {
-    const zFirst = Math.abs(input.moments.z.top) + Math.abs(input.moments.z.bottom) >= (Math.abs(input.moments.y.top) + Math.abs(input.moments.y.bottom)) * (h / b);
+    const zFirst = Math.abs(A.moments.z.top) + Math.abs(A.moments.z.bottom) >= (Math.abs(A.moments.y.top) + Math.abs(A.moments.y.bottom)) * (h / b);
     const cands: (Cand & { As: number; n: number })[] = [];
     for (const dia of COLUMN_DIAMETERS.filter((d) => d >= p.phiMinColumn))
       for (let nb = 2; nb <= 12; nb++)
@@ -497,7 +494,7 @@ function run(input: ColumnInput): ColumnResult {
   return {
     kind: 'column', input, profileLabel: profileLabel(input),
     status: v.status, message: v.status === 'fail' ? message ?? v.message : undefined,
-    groups: chosen.groups, checks: chosen.checks, axes: chosen.axes, biaxial: chosen.biaxial,
+    groups: chosen.groups, checks: chosen.checks, actions: A, axes: chosen.axes, biaxial: chosen.biaxial,
     layout: chosen.layout, docs: columnDocs(input.na), warnings: [],
   };
 }

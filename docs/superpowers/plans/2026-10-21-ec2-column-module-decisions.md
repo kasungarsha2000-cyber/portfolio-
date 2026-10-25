@@ -81,3 +81,26 @@ The owner asked to "start column design" and to carry on without questions. The 
 - **Biaxial check:** the column is designed in both directions with its own M₂, and the imperfection is dropped from one direction only. This matches the lecture ("having done the analysis and design one way, you have to do it in the other direction"). As a result, slender columns with moments about one axis can still be governed by (5.39), and some very slender cantilevers fail even at A_s,max. That is conservative but in line with the published practice.
 - **Cross-check.** For the Concrete Centre example (300 × 300, N_Ed = 1620 kN, M_Ed = 47.8 kNm, d₂ = 49 mm), the tool's A_s,req is 1156 mm² against 1215 mm² read from the design chart (5 % less: the chart uses the parabola-rectangle diagram and an interpolated reading). This is pinned as a test with a 7 % tolerance.
 - **Speed.** Edge inputs design in 1–100 ms, including failing designs that try every arrangement.
+
+## Follow-up (2026-10-25): characteristic loads, as the project spec asks
+
+The project spec (goal 3) says the student enters characteristic actions and the tool works out the design forces. The column took design values only, so it now has a second way in, which is the default: **characteristic loads**.
+
+**Inputs:**
+- G_k and Q_k on the column, with the use category for ψ₀ and ψ₂;
+- the column's own weight (25 kN/m³ × b·h·l), optional and on by default;
+- Expression 6.10, or the less favourable of 6.10a/6.10b;
+- the characteristic end moments from G and from Q, per axis and per end.
+
+**What the tool does with them:**
+- It forms N_Ed and the end moments.
+- For 6.10a/6.10b it takes the expression with the larger N_Ed and uses its factors for the moments too (my call). Cost if wrong: a moment-governed column could need the other expression. This is rare with these factors.
+- It derives M_0Eqp/M_0Ed for each axis: (M_G + ψ₂M_Q)/M_Ed at the end with the larger moment, or (G_k + ψ₂Q_k)/N_Ed where there is no moment.
+
+Design values remain available as "my own combination". The result now carries the resolved actions, and the sheet, drawings, 3D, header and PDF all use them.
+
+**Also fixed while checking:**
+- the 3D home view now fits tall models;
+- one "b × h" label;
+- input hints render subscripts;
+- the N–M diagram labels no longer overlap.

@@ -199,15 +199,34 @@ function columnInputSections(r: ColumnResult): { title: string; rows: Rows }[] {
         ['Special quality control', i.qualityControl ? 'yes' : 'no'], ['Cover for fire', i.fireCover !== undefined ? `${i.fireCover} mm` : 'not given'], ['Maximum aggregate d_g', `${i.aggregate} mm`],
       ],
     },
-    {
-      title: 'Design actions',
-      rows: [
-        ['Axial force N_Ed', `${fmt(i.NEd, 0)} kN`],
-        ['End moments about z (top / bottom)', `${fmt(i.moments.z.top, 1)} / ${fmt(i.moments.z.bottom, 1)} kNm`],
-        ['End moments about y (top / bottom)', `${fmt(i.moments.y.top, 1)} / ${fmt(i.moments.y.bottom, 1)} kNm`],
-        ['M_0Eqp/M_0Ed', fmt(i.qpRatio, 2)],
-      ],
-    },
+    i.loading?.mode === 'characteristic'
+      ? (() => {
+          const L = i.loading;
+          const pair = (x: number, y: number) => `${fmt(x, 1)} / ${fmt(y, 1)} kNm`;
+          return {
+            title: 'Actions',
+            rows: [
+              ['Actions', `characteristic loads, combined by the tool (Expression ${L.expression === '6.10' ? '6.10' : '6.10a/6.10b'})`],
+              ['Permanent axial load G_k', `${fmt(L.Gk, 0)} kN`],
+              ['Self-weight of the column', L.selfWeight ? 'included (25 kN/m³)' : 'not included'],
+              ['Imposed axial load Q_k', `${fmt(L.Qk, 0)} kN`],
+              ['Use category', imposedLabel(L.category)],
+              ['End moments about z from G (top / bottom)', pair(L.moments.z.gTop, L.moments.z.gBottom)],
+              ['End moments about z from Q (top / bottom)', pair(L.moments.z.qTop, L.moments.z.qBottom)],
+              ['End moments about y from G (top / bottom)', pair(L.moments.y.gTop, L.moments.y.gBottom)],
+              ['End moments about y from Q (top / bottom)', pair(L.moments.y.qTop, L.moments.y.qBottom)],
+            ] as Rows,
+          };
+        })()
+      : {
+          title: 'Design actions',
+          rows: [
+            ['Axial force N_Ed', `${fmt(i.NEd, 0)} kN`],
+            ['End moments about z (top / bottom)', `${fmt(i.moments.z.top, 1)} / ${fmt(i.moments.z.bottom, 1)} kNm`],
+            ['End moments about y (top / bottom)', `${fmt(i.moments.y.top, 1)} / ${fmt(i.moments.y.bottom, 1)} kNm`],
+            ['M_0Eqp/M_0Ed', fmt(i.qpRatio, 2)],
+          ] as Rows,
+        },
     {
       title: 'Analysis and design options',
       rows: [

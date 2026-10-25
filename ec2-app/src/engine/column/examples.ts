@@ -58,4 +58,13 @@ const biaxial: ColumnInput = {
   moments: { z: { top: 60, bottom: 30 }, y: { top: 45, bottom: 20 } },
 };
 
-export const COLUMN_EXAMPLES = { braced, slender, unbraced, biaxial };
+/** The braced column again, from characteristic loads: the tool combines them (6.10) and adds the self-weight. */
+const characteristic: ColumnInput = {
+  ...braced,
+  loading: {
+    mode: 'characteristic', Gk: 800, Qk: 300, category: 'B', selfWeight: true, expression: '6.10',
+    moments: { z: { gTop: 30, gBottom: -15, qTop: 12, qBottom: -6 }, y: { gTop: 0, gBottom: 0, qTop: 0, qBottom: 0 } },
+  },
+};
+
+export const COLUMN_EXAMPLES = { braced, slender, unbraced, biaxial, characteristic };

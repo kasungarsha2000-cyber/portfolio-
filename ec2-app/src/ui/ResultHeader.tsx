@@ -12,7 +12,7 @@ const SHAPE: Record<BeamResult['layout']['section']['shape'], string> = { rect: 
 /** One line on what was designed. */
 function describe(r: MemberResult, kindLabel: string) {
   if (r.kind === 'column')
-    return <>{kindLabel}, b × h = {r.input.b} × {r.input.h} mm, l = {r.input.l} mm, N<sub>Ed</sub> = {r.input.NEd} kN, {r.input.concrete}, f<sub>yk</sub> = {r.input.fyk} MPa. {r.profileLabel}.</>;
+    return <>{kindLabel}, b × h = {r.input.b} × {r.input.h} mm, l = {r.input.l} mm, N<sub>Ed</sub> = {fmt(r.actions.NEd, 0)} kN, {r.input.concrete}, f<sub>yk</sub> = {r.input.fyk} MPa. {r.profileLabel}.</>;
   if (r.kind !== 'beam') return <>{kindLabel} slab, h = {r.layout.h} mm, {r.input.concrete}, f<sub>yk</sub> = {r.input.fyk} MPa. {r.profileLabel}.</>;
   const s = r.input.section;
   return (

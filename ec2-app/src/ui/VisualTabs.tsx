@@ -63,7 +63,7 @@ function ColumnSectionPanel({ result }: { result: Extract<MemberResult, { kind: 
 
 function ColumnDiagramPanel({ result }: { result: Extract<MemberResult, { kind: 'column' }> }) {
   const [ax, setAx] = useState<'z' | 'y'>('z');
-  const diagram = useMemo(() => (result.axes ? interactionSvg(result.axes[ax], result.input.NEd) : ''), [result, ax]);
+  const diagram = useMemo(() => (result.axes ? interactionSvg(result.axes[ax], result.actions.NEd) : ''), [result, ax]);
   const util = useMemo(() => utilisationSvg(result.checks), [result.checks]);
   return (
     <>

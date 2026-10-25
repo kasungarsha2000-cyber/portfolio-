@@ -1,3 +1,4 @@
+import { texNum } from '../report/format';
 import type { Step } from '../report/types';
 import { designColumn } from './design';
 import { COLUMN_EXAMPLES } from './examples';
@@ -120,5 +121,37 @@ describe('review fixes', () => {
   test('applied moments larger than the imperfection keep r_m from the end moments', () => {
     const lim = steps(designColumn(ex.braced)).find((s) => s.id === 'lambda-lim-z')!;
     expect(lim.parts![2].result!.value).toBeGreaterThan(1.7);
+  });
+});
+
+describe('characteristic loads', () => {
+  const zero = { gTop: 0, gBottom: 0, qTop: 0, qBottom: 0 };
+  const char = designColumn({
+    ...ex.braced,
+    loading: { mode: 'characteristic', Gk: 800, Qk: 300, category: 'B', selfWeight: true, expression: '6.10', moments: { z: { gTop: 30, gBottom: -15, qTop: 12, qBottom: -6 }, y: zero } },
+  });
+
+  test('the column is designed for the combined actions, which the result carries', () => {
+    expect(char.status).toBe('pass');
+    expect(char.actions.NEd).toBeCloseTo(1.35 * 810.5 + 1.5 * 300, 6);
+    expect(char.actions.combination).toBe('6.10');
+    expect(char.axes!.z.M02).toBeCloseTo((1.35 * 30 + 1.5 * 12) * 1e6 + char.actions.NEd * 1e3 * char.axes!.z.ei, 0);
+  });
+
+  test('each direction uses its own quasi-permanent share for the effective creep ratio', () => {
+    const phiZ = find(char, 'phi-ef-z');
+    const phiY = find(char, 'phi-ef-y');
+    expect(phiZ.latexSubstituted).toContain(texNum(char.actions.qpRatio.z, 2));
+    expect(phiY.latexSubstituted).toContain(texNum(char.actions.qpRatio.y, 2));
+    expect(char.actions.qpRatio.z).not.toBeCloseTo(char.actions.qpRatio.y, 3);
+  });
+
+  test('the actions group shows the self-weight, the combination and the quasi-permanent shares', () => {
+    const ids = char.groups.find((g) => g.id === 'actions')!.steps.map((s) => s.id);
+    expect(ids).toEqual(expect.arrayContaining(['Gsw', 'NEd', 'qp-ratio-z', 'qp-ratio-y']));
+  });
+
+  test('design values give the same actions back', () => {
+    expect(designColumn(ex.braced).actions).toMatchObject({ NEd: 1600, combination: 'design', qpRatio: { z: 0.7, y: 0.7 } });
   });
 });

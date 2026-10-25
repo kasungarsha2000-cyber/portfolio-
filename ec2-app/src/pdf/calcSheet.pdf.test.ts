@@ -233,6 +233,15 @@ describe('column report', () => {
     for (const svg of svgNodes(cdef.content)) expect(svg).not.toMatch(/NaN|Infinity/);
   });
 
+  test('characteristic loads: the inputs list them, and the combination is in the calculation', () => {
+    const c2 = designColumn(COLUMN_EXAMPLES.characteristic);
+    const j = JSON.stringify(buildDocDefinition(c2, { project: 'Library annex', date: '2026-10-25' }, { logoSvg: LOGO, tex: texToSvg }).content);
+    const has2 = (t: string) => j.includes(JSON.stringify(t).slice(1, -1));
+    for (const t of ['characteristic loads, combined by the tool (Expression 6.10)', '800 kN', '300 kN', 'B — offices', 'included (25 kN/m³)', '30.0 / −15.0 kNm', '12.0 / −6.0 kNm']) expect(has2(t), t).toBe(true);
+    expect(has2('Design axial force (Expression 6.10)')).toBe(true);
+    expect(chas('0Eqp')).toBe(true);
+  });
+
   test('file name says Column', () => {
     expect(pdfFileName({ project: 'Library annex', date: '2026-10-21' }, 'column')).toBe('EC2-Column-library-annex-2026-10-21.pdf');
   });

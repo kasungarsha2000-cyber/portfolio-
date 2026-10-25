@@ -73,7 +73,7 @@ test('no text shown on screen or in the PDF keeps a raw underscore', () => {
 test('no column text keeps a raw underscore', () => {
   const col = COLUMN_EXAMPLES;
   const columns = [
-    designColumn(col.braced), designColumn(col.slender), designColumn(col.unbraced), designColumn(col.biaxial),
+    designColumn(col.braced), designColumn(col.characteristic), designColumn(col.slender), designColumn(col.unbraced), designColumn(col.biaxial),
     designColumn({ ...col.braced, na: 'custom', customNa: customFrom(SRI_LANKA, 'X'), b: 400, h: 600, bars: { mode: 'manual', dia: 20, nb: 3, nh: 4, link: { dia: 8, spacing: 250 } } }),
     designColumn({ ...col.slender, NEd: 20000 }),
     designColumn({ ...col.braced, restraint: { z: { mode: 'k', braced: false, k1: 0.05, k2: 2 }, y: { mode: 'figure', case: 'c' } } }),

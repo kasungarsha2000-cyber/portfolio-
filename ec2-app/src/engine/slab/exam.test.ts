@@ -17,6 +17,8 @@ const beam = BEAM_EXAMPLES.single;
 const col = COLUMN_EXAMPLES;
 const COLUMNS: [string, { groups: StepGroup[] }][] = [
   ['column, braced', designColumn(col.braced)],
+  ['column, characteristic loads (6.10)', designColumn(col.characteristic)],
+  ['column, characteristic loads (6.10a/b)', designColumn({ ...col.characteristic, loading: { ...(col.characteristic.loading as Extract<NonNullable<typeof col.characteristic.loading>, { mode: 'characteristic' }>), expression: '6.10ab' } })],
   ['column, slender', designColumn(col.slender)],
   ['column, unbraced', designColumn(col.unbraced)],
   ['column, biaxial', designColumn(col.biaxial)],

@@ -34,13 +34,30 @@ describe('column workspace', () => {
     expect(within(header()).getByRole('row', { name: /About z/ })).toBeTruthy();
   });
 
-  test('changing N_Ed recalculates', () => {
+  test('characteristic loads are the default: changing G_k recalculates, and the sheet shows the combination', () => {
     render(<App />);
     openColumn();
+    const before = row('axial')!.textContent;
+    fireEvent.change(screen.getByLabelText('Permanent axial load Gk (kN)'), { target: { value: '1100' } });
+    tick();
+    expect(row('axial')!.textContent).not.toBe(before);
+    expect(header().textContent).toMatch(/NEd = \d+ kN/);
+  });
+
+  test('design values instead: N_Ed is entered, and switching back keeps the characteristic loads', () => {
+    render(<App />);
+    openColumn();
+    fireEvent.change(screen.getByLabelText('Permanent axial load Gk (kN)'), { target: { value: '950' } });
+    tick();
+    fireEvent.click(screen.getByLabelText('Design values (my own combination)'));
+    tick();
     const before = row('axial')!.textContent;
     fireEvent.change(screen.getByLabelText('Design axial force NEd (kN)'), { target: { value: '2200' } });
     tick();
     expect(row('axial')!.textContent).not.toBe(before);
+    fireEvent.click(screen.getByLabelText('Characteristic loads (the tool combines them)'));
+    tick();
+    expect((screen.getByLabelText('Permanent axial load Gk (kN)') as HTMLInputElement).value).toBe('950');
   });
 
   test('a Figure 5.7 restraint makes the direction unbraced, and the header says so', () => {

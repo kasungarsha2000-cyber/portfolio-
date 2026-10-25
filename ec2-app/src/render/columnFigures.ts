@@ -14,11 +14,11 @@ const CAP_ELEV = 'Starter bars lap with the column bars above the floor below; l
 export function columnFigures(r: ColumnResult): Record<string, GroupFigure[]> {
   const out: Record<string, GroupFigure[]> = {};
   if (!r.axes || r.layout.bars.n === 0) return out;
-  const NEd = r.input.NEd;
+  const NEd = r.actions.NEd;
   for (const ax of ['z', 'y'] as const) {
     const a = r.axes[ax];
     out[`slenderness-${ax}`] = [{ title: `Effective length about ${ax}`, svg: effectiveLengthSvg({ l: r.input.l, l0: a.l0, restraint: r.input.restraint[ax], axis: ax, braced: a.braced }), caption: CAP_L0, after: `l0-${ax}` }];
-    out[`moment-${ax}`] = [{ title: `Moments along the column about ${ax}`, svg: momentSketchSvg(a, r.input.moments[ax]), caption: CAP_M, after: `MEd-${ax}` }];
+    out[`moment-${ax}`] = [{ title: `Moments along the column about ${ax}`, svg: momentSketchSvg(a, r.actions.moments[ax]), caption: CAP_M, after: `MEd-${ax}` }];
     if (a.curve.length) out[`resistance-${ax}`] = [{ title: `N–M interaction about ${ax}`, svg: interactionSvg(a, NEd), caption: CAP_NM, after: `MRd-${ax}` }];
   }
   if (r.biaxial?.needed && r.axes.z.MRd > 0 && r.axes.y.MRd > 0) {

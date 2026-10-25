@@ -14,6 +14,8 @@ const beam = BEAM_EXAMPLES.single;
 const col = COLUMN_EXAMPLES;
 const results: { groups: StepGroup[]; checks: Check[] }[] = [
   designColumn(col.braced),
+  designColumn(col.characteristic),
+  designColumn({ ...col.characteristic, loading: { ...(col.characteristic.loading as Extract<NonNullable<typeof col.characteristic.loading>, { mode: 'characteristic' }>), expression: '6.10ab' } }),
   designColumn(col.slender),
   designColumn(col.unbraced),
   designColumn(col.biaxial),

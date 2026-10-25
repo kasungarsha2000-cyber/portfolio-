@@ -64,7 +64,7 @@ export function buildColumnScene(r: ColumnResult, opts: { showLoads: boolean }):
   if (opts.showLoads) {
     const loads = new Group();
     loads.name = 'loads';
-    const len = Math.min(400 + r.input.NEd / 4, 1400);
+    const len = Math.min(400 + r.actions.NEd / 4, 1400);
     const top = l + FLOOR + STUB + 40;
     loads.add(new ArrowHelper(new Vector3(0, -1, 0), new Vector3(0, top + len, 0), len, SCENE_COLOURS.G, 140, 90));
     g.add(loads);

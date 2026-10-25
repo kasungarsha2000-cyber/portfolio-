@@ -1,16 +1,18 @@
-import { Fragment } from 'react';
-import type { AxisRestraint, ColumnAxis, ColumnInput, ColumnResult, Fig57 } from '../../engine/column/types';
+import { Fragment, useRef } from 'react';
+import { IMPOSED_CATEGORIES, imposedLabel } from '../../engine/actions/imposed';
+import { COLUMN_EXAMPLES } from '../../engine/column/examples';
+import type { AxisRestraint, ColumnAxis, ColumnInput, ColumnLoading, ColumnResult, Fig57 } from '../../engine/column/types';
 import { fig57Label } from '../../engine/column/slenderness';
 import { COLUMN_DIAMETERS, COLUMN_LINK_DIAMETERS, FIG57_CASES } from '../../engine/column/validate';
 import { EXPOSURE_LABELS } from '../../engine/durability/cover';
 import { CONCRETE_CLASSES } from '../../engine/materials/concrete';
 import { getProfile, listProfiles } from '../../engine/ndp';
 import { customFrom } from '../../engine/ndp/custom';
-import type { Exposure, NaId } from '../../engine/ndp/types';
+import type { Exposure, ImposedCategory, NaId } from '../../engine/ndp/types';
 import { Icon } from '../icons';
 import { CustomNaInputs } from '../slab/CustomNaInputs';
 import { CheckField, FieldGroup, NumberField, SelectField, SubHead, RadioGroup } from '../slab/fields';
-import { COLUMN_LABELS, kLabel, momentLabel, type ColumnForm } from './form';
+import { charMomentLabel, COLUMN_LABELS, kLabel, momentLabel, type ColumnForm } from './form';
 
 type Props = { form: ColumnForm; result: ColumnResult; onChange: (f: ColumnForm) => void };
 
@@ -23,6 +25,17 @@ const AXIS_NOTE: Record<ColumnAxis, string> = {
 export function ColumnInputs({ form: input, result, onChange }: Props) {
   const set = (patch: Partial<ColumnInput>) => onChange({ ...input, ...patch });
   const setRestraint = (ax: ColumnAxis, r: AxisRestraint) => set({ restraint: { ...input.restraint, [ax]: r } });
+  type Char = Extract<ColumnLoading, { mode: 'characteristic' }>;
+  const exampleLoads = COLUMN_EXAMPLES.characteristic.loading as Char;
+  // the characteristic loads are kept while design values are shown, so switching back restores them
+  const lastChar = useRef<Char>(input.loading?.mode === 'characteristic' ? input.loading : exampleLoads);
+  const charLoads = input.loading?.mode === 'characteristic' ? input.loading : null;
+  if (charLoads) lastChar.current = charLoads;
+  const setChar = (patch: Partial<Char>) => set({ loading: { ...(charLoads ?? lastChar.current), ...patch } });
+  const setCharMoment = (ax: ColumnAxis, patch: Partial<Char['moments']['z']>) => {
+    const c = charLoads ?? lastChar.current;
+    setChar({ moments: { ...c.moments, [ax]: { ...c.moments[ax], ...patch } } });
+  };
   const setMoment = (ax: ColumnAxis, patch: Partial<ColumnInput['moments']['z']>) => set({ moments: { ...input.moments, [ax]: { ...input.moments[ax], ...patch } } });
 
   return (
@@ -80,8 +93,47 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
         })}
       </FieldGroup>
 
-      <FieldGroup title="Design actions (ULS)" icon={<Icon name="loads" />}>
-        <NumberField label={COLUMN_LABELS.NEd} value={input.NEd} min={0} step={10} hint="Compression, from your frame analysis, including the column's own weight." onChange={(NEd) => set({ NEd })} />
+      <FieldGroup title="Actions" icon={<Icon name="loads" />}>
+        <RadioGroup<'characteristic' | 'design'>
+          legend="How the actions are given"
+          name="column-actions"
+          value={charLoads ? 'characteristic' : 'design'}
+          options={[{ value: 'characteristic', label: 'Characteristic loads (the tool combines them)' }, { value: 'design', label: 'Design values (my own combination)' }]}
+          onChange={(mode) => set({ loading: mode === 'characteristic' ? lastChar.current : { mode: 'design' } })}
+        />
+        {charLoads ? (
+          <>
+            <NumberField label={COLUMN_LABELS.Gk} value={charLoads.Gk} min={0} step={10} hint="From the floors and walls above." onChange={(Gk) => setChar({ Gk })} />
+            <CheckField label="Add the column's own weight (25 kN/m³)" checked={charLoads.selfWeight} onChange={(selfWeight) => setChar({ selfWeight })} />
+            <NumberField label={COLUMN_LABELS.Qk} value={charLoads.Qk} min={0} step={10} onChange={(Qk) => setChar({ Qk })} />
+            <SelectField<ImposedCategory>
+              label="Use category (EN 1991-1-1 Table 6.1)"
+              wide
+              value={charLoads.category}
+              options={IMPOSED_CATEGORIES.map((c) => ({ value: c, label: imposedLabel(c) }))}
+              hint="Sets the combination factors ψ₀ and ψ₂."
+              onChange={(category) => setChar({ category })}
+            />
+            <SelectField<'6.10' | '6.10ab'>
+              label="ULS combination (EN 1990)"
+              wide
+              value={charLoads.expression}
+              options={[{ value: '6.10', label: 'Expression 6.10' }, { value: '6.10ab', label: 'Less favourable of 6.10a and 6.10b' }]}
+              onChange={(expression) => setChar({ expression })}
+            />
+            {(['z', 'y'] as const).map((ax) => (
+              <Fragment key={ax}>
+                <SubHead>Characteristic end moments about {ax}</SubHead>
+                <NumberField label={charMomentLabel(ax, 'G', 'top')} value={charLoads.moments[ax].gTop} step={1} onChange={(gTop) => setCharMoment(ax, { gTop })} />
+                <NumberField label={charMomentLabel(ax, 'G', 'bottom')} value={charLoads.moments[ax].gBottom} step={1} onChange={(gBottom) => setCharMoment(ax, { gBottom })} />
+                <NumberField label={charMomentLabel(ax, 'Q', 'top')} value={charLoads.moments[ax].qTop} step={1} onChange={(qTop) => setCharMoment(ax, { qTop })} />
+                <NumberField label={charMomentLabel(ax, 'Q', 'bottom')} value={charLoads.moments[ax].qBottom} step={1} hint="The same sign as the top moment when both give tension on the same side." onChange={(qBottom) => setCharMoment(ax, { qBottom })} />
+              </Fragment>
+            ))}
+          </>
+        ) : (
+          <>
+        <NumberField label={COLUMN_LABELS.NEd} value={input.NEd} min={0} step={10} hint="Compression, from your own combination of the loads, including the column's own weight." onChange={(NEd) => set({ NEd })} />
         {(['z', 'y'] as const).map((ax) => (
           <Fragment key={ax}>
             <SubHead>First order end moments about {ax}</SubHead>
@@ -90,6 +142,8 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
           </Fragment>
         ))}
         <NumberField label={COLUMN_LABELS.qpRatio} value={input.qpRatio} min={0} max={1} step={0.05} hint="For the effective creep ratio (5.19); about 0.6 to 0.7 in usual buildings." onChange={(qpRatio) => set({ qpRatio })} />
+          </>
+        )}
       </FieldGroup>
 
       <FieldGroup title="Materials and durability" icon={<Icon name="materials" />}>
