@@ -78,8 +78,7 @@ export function columnLabelSpecs(r: ColumnResult): LabelSpec[] {
   if (L.bars.n === 0) return [];
   const { b, h, l } = L;
   return [
-    { text: `h = ${h} mm`, at: [0, -FLOOR - STUB - 160, b / 2 + 60], tone: 'dim' },
-    { text: `b = ${b} mm`, at: [h / 2 + 160, -FLOOR - STUB - 160, 0], tone: 'dim' },
+    { text: `b × h = ${b} × ${h} mm`, at: [0, -FLOOR - STUB - 160, b / 2 + 60], tone: 'dim' },
     { text: `l = ${fmt(l / 1000, 2)} m`, at: [-h / 2 - 380, l / 2, b / 2], tone: 'dim' },
     { text: `${L.bars.n}H${L.bars.dia}`, at: [h / 2 + 260, l * 0.62, b / 2], tone: 'bar' },
     { text: `H${L.link.dia} @ ${L.link.spacing} (${L.link.spacingEnd} at the ends)`, at: [h / 2 + 260, l * 0.42, b / 2], tone: 'bar' },

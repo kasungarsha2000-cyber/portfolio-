@@ -44,7 +44,9 @@ describe('buildColumnScene', () => {
 
   test('labels: sizes, height and bar marks; the dispatcher picks the column', () => {
     const t = columnLabelSpecs(braced).map((x) => x.text);
-    expect(t).toEqual(expect.arrayContaining(['h = 400 mm', 'b = 300 mm', 'l = 3.50 m', `${braced.layout.bars.n}H${braced.layout.bars.dia}`]));
+    expect(t).toEqual(expect.arrayContaining(['b × h = 300 × 400 mm', 'l = 3.50 m', `${braced.layout.bars.n}H${braced.layout.bars.dia}`]));
+    // one size label, so the two sizes never sit on top of each other
+    expect(t.filter((x) => /^[bh] = /.test(x))).toEqual([]);
     expect(sceneLabels(braced).length).toBe(t.length);
     expect(buildScene(braced, { showLoads: false }).name).toBe('column-scene');
     expect(homeView(braced)).toEqual([0.62, 0.32, 1]);

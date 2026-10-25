@@ -121,12 +121,25 @@ export function frame(camera: PerspectiveCamera, box: Box3, dir: [number, number
   const radius = box.getSize(new Vector3()).length() / 2;
   const vFov = MathUtils.degToRad(camera.fov);
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-  const dist = (radius / Math.sin(Math.min(vFov, hFov) / 2)) * 0.78; // the sphere overestimates thin, long slabs
-  camera.position.copy(centre).add(new Vector3(...dir).normalize().multiplyScalar(dist));
-  camera.near = dist / 200;
-  camera.far = dist * 20;
-  camera.updateProjectionMatrix();
-  camera.lookAt(centre);
+  const unit = new Vector3(...dir).normalize();
+  const place = (dist: number) => {
+    camera.position.copy(centre).add(unit.clone().multiplyScalar(dist));
+    camera.near = dist / 200;
+    camera.far = dist * 20;
+    camera.updateProjectionMatrix();
+    camera.lookAt(centre);
+    camera.updateMatrixWorld();
+  };
+  // the bounding sphere overestimates thin, long slabs, so start closer; step back until every corner is in the picture
+  // (a tall column seen from low down needs it)
+  let dist = (radius / Math.sin(Math.min(vFov, hFov) / 2)) * 0.78;
+  const corners = [box.min.x, box.max.x].flatMap((x) => [box.min.y, box.max.y].flatMap((y) => [box.min.z, box.max.z].map((z) => new Vector3(x, y, z))));
+  const inside = () => corners.every((p) => {
+    const q = p.clone().project(camera);
+    return Math.abs(q.x) <= 0.96 && Math.abs(q.y) <= 0.96;
+  });
+  place(dist);
+  for (let k = 0; k < 24 && !inside(); k++) place((dist *= 1.06));
   return centre;
 }
 

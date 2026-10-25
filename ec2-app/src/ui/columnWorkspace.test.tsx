@@ -104,3 +104,14 @@ describe('column workspace', () => {
     expect((screen.getByLabelText('Thickness h (mm)') as HTMLInputElement).value).toBe('190');
   });
 });
+
+describe('input hints', () => {
+  test('a hint with engineering shorthand shows a proper subscript', () => {
+    render(<App />);
+    openColumn();
+    const input = screen.getByLabelText('Depth h (mm)');
+    const hint = document.getElementById(input.getAttribute('aria-describedby')!)!;
+    expect(hint.querySelector('sub')?.textContent).toBe('z');
+    expect(hint.textContent).not.toContain('_');
+  });
+});

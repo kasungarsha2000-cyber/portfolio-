@@ -58,7 +58,7 @@ export function NumberField({ label, value, onChange, optional = false, hint, mi
         />
         {unit && <span className="ec2-unit" aria-hidden="true">{unit}</span>}
       </div>
-      {hint && <p className="ec2-hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && <p className="ec2-hint" id={`${id}-hint`}><Rich text={hint} /></p>}
     </div>
   );
 }
@@ -77,7 +77,7 @@ export function TextField({ label, value, onChange, placeholder, hint }: {
       <div className="ec2-input">
         <input id={id} type="text" value={value} placeholder={placeholder} maxLength={80} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(e) => onChange(e.target.value)} />
       </div>
-      {hint && <p className="ec2-hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && <p className="ec2-hint" id={`${id}-hint`}><Rich text={hint} /></p>}
     </div>
   );
 }
@@ -110,7 +110,7 @@ export function SelectField<T extends string | number>({ label, value, options, 
           ))}
         </select>
       </div>
-      {hint && <p className="ec2-hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && <p className="ec2-hint" id={`${id}-hint`}><Rich text={hint} /></p>}
     </div>
   );
 }
