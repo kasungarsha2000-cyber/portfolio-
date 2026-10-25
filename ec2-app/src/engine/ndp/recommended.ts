@@ -75,6 +75,10 @@ export const RECOMMENDED: NdpProfile = {
   asMinColumnFactor: 0.002,
   asMaxColumn: 0.04,
   asMaxColumnLap: 0.08,
+  // 6.4.5(3) note (with AC:2010): 0.4 ν f_cd
+  vRdMaxPunch: 0.4,
+  phiMinFooting: 8,
+  coverGround: { k1: 40, k2: 75 },
   sources: {
     ...EN1990_SOURCES,
     gammaC: ec2('2.4.2.4(1)', { table: '2.1N' }),
@@ -110,5 +114,9 @@ export const RECOMMENDED: NdpProfile = {
     asMaxColumn: ec2('9.5.2(3)'),
     asMaxColumnLap: ec2('9.5.2(3)'),
     sclTmax: ec2('9.5.3(3)'),
+    vRdMaxPunch: ec2('6.4.5(3)', { expression: '6.53' }),
+    phiMinFooting: ec2('9.8.2.1(1)'),
+    coverGround: ec2('4.4.1.3(4)'),
+    punching: ec2('6.4.4(1)', { expression: '6.47' }),
   },
 };

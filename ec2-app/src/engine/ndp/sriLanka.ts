@@ -33,6 +33,9 @@ export const SRI_LANKA: NdpProfile = {
   asMinColumnFactor: 0.004,
   asMaxColumn: 0.06,
   asMaxColumnLap: 0.1,
+  // 6.4.5(3): the NA prints the recommendation as 0.5 ν f_cd (written before EC2 AC:2010) and uses it
+  vRdMaxPunch: 0.5,
+  phiMinFooting: 10,
   sources: {
     ...RECOMMENDED.sources,
     gammaC: na('2.4.2.4(1)'),
@@ -69,5 +72,9 @@ export const SRI_LANKA: NdpProfile = {
     asMaxColumn: na('9.5.2(3)'),
     asMaxColumnLap: na('9.5.2(3)'),
     sclTmax: na('9.5.3(3)'),
+    vRdMaxPunch: na('6.4.5(3)'),
+    phiMinFooting: na('9.8.2.1(1)'),
+    coverGround: na('4.4.1.3(4)'),
+    punching: na('6.4.4(1)'),
   },
 };

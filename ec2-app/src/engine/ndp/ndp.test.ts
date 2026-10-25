@@ -97,3 +97,13 @@ describe('column NDPs (9.5.2, 5.2(5))', () => {
         expect(p.sources[k], `${p.id}.${k}`).toBeDefined();
   });
 });
+
+describe('footing NDPs (6.4.5(3), 9.8.2.1(1), 4.4.1.3(4))', () => {
+  test('Sri Lanka: v_Rd,max = 0.5 ν f_cd as the NA prints it, φ_min 10 mm; the recommended values 0.4 and 8 mm', () => {
+    expect([sl.vRdMaxPunch, sl.phiMinFooting]).toEqual([0.5, 10]);
+    expect([rec.vRdMaxPunch, rec.phiMinFooting]).toEqual([0.4, 8]);
+    expect(sl.coverGround).toEqual({ k1: 40, k2: 75 });
+    expect(rec.coverGround).toEqual({ k1: 40, k2: 75 });
+    for (const p of [sl, rec]) for (const k of ['vRdMaxPunch', 'phiMinFooting', 'coverGround']) expect(p.sources[k], `${p.id}.${k}`).toBeDefined();
+  });
+});

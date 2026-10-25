@@ -112,3 +112,12 @@ describe('column values in a student-entered National Annex', () => {
     expect(() => validateCustom({ ...customFrom(RECOMMENDED, 'x'), phiMinColumn: 4 })).toThrow('Other National Annex: φ_min (columns) must be between 6 and 16.');
   });
 });
+
+describe('footing values in a student-entered National Annex', () => {
+  test('they start from the chosen profile and are range-checked', () => {
+    const c = customFrom(SRI_LANKA, 'Copy');
+    expect([c.vRdMaxPunch, c.phiMinFooting, c.coverGround]).toEqual([0.5, 10, { k1: 40, k2: 75 }]);
+    expect(customProfile({ ...c, vRdMaxPunch: 0.45 }).vRdMaxPunch).toBe(0.45);
+    expect(() => validateCustom({ ...c, vRdMaxPunch: 0.9 })).toThrow('Other National Annex: the v_Rd,max factor (punching) must be between 0.3 and 0.6.');
+  });
+});

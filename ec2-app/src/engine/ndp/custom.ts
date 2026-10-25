@@ -33,6 +33,9 @@ export function customFrom(p: NdpProfile, name: string): CustomNa {
     asMinColumnFactor: p.asMinColumnFactor,
     asMaxColumn: p.asMaxColumn,
     asMaxColumnLap: p.asMaxColumnLap,
+    vRdMaxPunch: p.vRdMaxPunch,
+    phiMinFooting: p.phiMinFooting,
+    coverGround: { ...p.coverGround },
   };
 }
 
@@ -67,6 +70,9 @@ export function customProfile(c: CustomNa): NdpProfile {
     asMinColumnFactor: c.asMinColumnFactor,
     asMaxColumn: c.asMaxColumn,
     asMaxColumnLap: c.asMaxColumnLap,
+    vRdMaxPunch: c.vRdMaxPunch,
+    phiMinFooting: c.phiMinFooting,
+    coverGround: c.coverGround,
     sources: Object.fromEntries(Object.entries(RECOMMENDED.sources).map(([k, v]) => [k, { ...v, verified: false }])),
   };
 }
@@ -122,6 +128,10 @@ export function validateCustom(c: CustomNa | undefined): asserts c is CustomNa {
   range('the A_s,min factor of A_c (columns)', c.asMinColumnFactor, 0.001, 0.01);
   range('A_s,max (columns)', c.asMaxColumn, 0.02, 0.1);
   range('A_s,max at laps (columns)', c.asMaxColumnLap, 0.04, 0.12);
+  range('the v_Rd,max factor (punching)', c.vRdMaxPunch, 0.3, 0.6);
+  range('φ_min (footings)', c.phiMinFooting, 6, 16);
+  range('k₁ (cover on blinding)', c.coverGround?.k1, 20, 60);
+  range('k₂ (cover against soil)', c.coverGround?.k2, 50, 100);
 }
 
 const rows = (pairs: [string, number | string][]): Working[] => pairs.map(([sym, v]) => ({ latexSymbolic: `${sym} = ${v}` }));

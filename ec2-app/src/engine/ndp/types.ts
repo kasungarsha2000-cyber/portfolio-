@@ -82,6 +82,13 @@ export interface NdpProfile {
   asMaxColumn: number;
   /** A_s,max at laps, as a share of A_c (9.5.2(3)) */
   asMaxColumnLap: number;
+  // footings
+  /** v_Rd,max for punching = factor × ν f_cd (6.4.5(3)) */
+  vRdMaxPunch: number;
+  /** minimum diameter of the main bars in footings, mm (9.8.2.1(1)) */
+  phiMinFooting: number;
+  /** nominal cover for concrete cast against prepared ground (k1) or directly against soil (k2), mm (4.4.1.3(4)) */
+  coverGround: { k1: number; k2: number };
   /** One reference per NDP field, used by the NDP badges in the calc sheet. */
   sources: Record<string, NdpSource>;
 }
@@ -127,4 +134,8 @@ export interface CustomNa {
   asMinColumnFactor: number;
   asMaxColumn: number;
   asMaxColumnLap: number;
+  /** footings: v_Rd,max factor (6.4.5(3)), φ_min (9.8.2.1(1)), cover against ground k1, k2 (4.4.1.3(4)) */
+  vRdMaxPunch: number;
+  phiMinFooting: number;
+  coverGround: { k1: number; k2: number };
 }
