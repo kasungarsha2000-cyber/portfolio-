@@ -56,7 +56,13 @@ export function beamShear(a: { net: (x: number, y: number) => number; plan: Plan
       result: q(`V_{Ed,${a.dir}}`, VEd / 1e3, unit, 1),
       note: 'The net upward pressure (column load only) beyond d from the face, over the full width. Pressures in kPa.',
     }),
-    ...sh.steps.map((s) => ({ ...s, id: `${s.id}-${a.dir}` })),
+    // the shared routine's advice is for slabs; a base gets deeper instead (no shear links in a base here)
+    ...sh.steps.map((s) => ({
+      ...s, id: `${s.id}-${a.dir}`,
+      ...(s.id === 'shear-check' && s.status === 'fail'
+        ? { refs: [ec2('6.2.1(3)')], note: 'V_Ed exceeds V_Rd,c: deepen the base or add tension steel. The tool does not design shear reinforcement in a base.' }
+        : {}),
+    })),
   ];
   return { value: { VEd, VRdc: sh.value.VRdc, ok: sh.value.ok }, steps };
 }

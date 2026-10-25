@@ -58,6 +58,26 @@ describe('bars', () => {
     expectRel(r.AsProv, r.n * barArea(r.dia));
   });
 
+  test('an accept test (the anchorage) steers the automatic choice; with none accepted the lightest that bends is kept', () => {
+    const base = { MEd: 378e6, width: 2400, h: 500, cnom: 40, inner: 0, fyk: 500, c: C, p: SRI_LANKA, aggregate: 20 };
+    const plain = footingBars(base).value;
+    expect(plain.dia).toBeGreaterThan(10);
+    const small = footingBars({ ...base, accept: (b) => b.dia <= 10 }).value;
+    expect(small.dia).toBe(10);
+    expect(small.ok).toBe(true);
+    const none = footingBars({ ...base, accept: () => false }).value;
+    expect(none.dia).toBe(plain.dia);
+    expect(none.spacing).toBe(plain.spacing);
+  });
+
+  test('a moment the base cannot carry asks for a deeper base, not a deeper beam', () => {
+    const r = footingBars({ MEd: 3000e6, width: 1000, h: 250, cnom: 40, inner: 0, fyk: 500, c: C, p: SRI_LANKA, aggregate: 20 });
+    expect(r.value.ok).toBe(false);
+    const text = r.steps.map((s) => `${s.title} ${s.note ?? ''}`).join(' ');
+    expect(text).not.toMatch(/beam/);
+    expect(text).toMatch(/deepen the base/);
+  });
+
   test('manual bars are checked as entered; a second layer sits on the first', () => {
     const r = footingBars({ MEd: 378e6, width: 2400, h: 500, cnom: 40, inner: 16, fyk: 500, c: C, p: SRI_LANKA, aggregate: 20, manual: { dia: 12, spacing: 300 } }).value;
     expect(r.dia).toBe(12);

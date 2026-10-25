@@ -9,6 +9,8 @@ import { BEAM_EXAMPLES } from '../beam/examples';
 import type { StepGroup } from '../report/types';
 import { designColumn } from '../column/design';
 import { COLUMN_EXAMPLES } from '../column/examples';
+import { designFooting } from '../footing/design';
+import { FOOTING_EXAMPLES } from '../footing/examples';
 import { customFrom } from '../ndp/custom';
 import { SRI_LANKA } from '../ndp/sriLanka';
 
@@ -27,7 +29,19 @@ const COLUMNS: [string, { groups: StepGroup[] }][] = [
   ['column, overloaded', designColumn({ ...col.slender, NEd: 20000 })],
   ['column, H40 bars, raised cover', designColumn({ ...col.unbraced, NEd: 3000, moments: { z: { top: 400, bottom: 0 }, y: { top: 0, bottom: 0 } } })],
 ];
+const ft = FOOTING_EXAMPLES;
+const FOOTINGS: [string, { groups: StepGroup[] }][] = [
+  ['footing, square pad', designFooting(ft.pad)],
+  ['footing, pad with a moment', designFooting(ft.padMoment)],
+  ['footing, strip', designFooting(ft.strip)],
+  ['footing, pad, moments both ways, 6.10a/b, against soil, recommended values', designFooting({ ...ft.padMoment, na: 'recommended', cast: 'soil', loads: { ...ft.padMoment.loads, expression: '6.10ab', moments: { gx: 40, qx: 20, gy: 20, qy: 10 } } })],
+  ['footing, pad, custom NA', designFooting({ ...ft.pad, na: 'custom', customNa: customFrom(SRI_LANKA, 'X') })],
+  ['footing, thin pad failing punching', designFooting({ ...ft.pad, h: 300 })],
+  ['footing, manual bars failing anchorage', designFooting({ ...ft.pad, bars: { mode: 'manual', diaX: 25, sX: 200, diaY: 25, sY: 200 } })],
+  ['footing, strip too thin to bend', designFooting({ ...ft.strip, h: 200, sigmaRd: 2000, B: 3000, loads: { ...ft.strip.loads, Gk: 900, Qk: 400 } })],
+];
 const DESIGNS: [string, { groups: StepGroup[] }][] = [
+  ...FOOTINGS,
   ...COLUMNS,
   ['beam, single span', designBeam(beam)],
   ['beam, continuous T', designBeam(BEAM_EXAMPLES.continuous)],

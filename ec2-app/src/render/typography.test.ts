@@ -3,6 +3,8 @@ import { designBeam } from '../engine/beam/design';
 import { designColumn } from '../engine/column/design';
 import { COLUMN_EXAMPLES } from '../engine/column/examples';
 import { BEAM_EXAMPLES } from '../engine/beam/examples';
+import { designFooting } from '../engine/footing/design';
+import { FOOTING_EXAMPLES } from '../engine/footing/examples';
 import { customFrom } from '../engine/ndp/custom';
 import { SRI_LANKA } from '../engine/ndp/sriLanka';
 import { EXAMPLES, TWO_WAY_EXAMPLE } from '../engine/slab/examples';
@@ -90,6 +92,32 @@ test('no column text keeps a raw underscore', () => {
     r.warnings.forEach(check);
     check(r.message);
     Object.values(groupFigures(r)).flat().forEach((f) => { check(f.title); check(f.caption); });
+  }
+  expect([...new Set(raw)]).toEqual([]);
+});
+
+test('no footing text keeps a raw underscore', () => {
+  const ft = FOOTING_EXAMPLES;
+  const footings = [
+    designFooting(ft.pad), designFooting(ft.padMoment), designFooting(ft.strip),
+    designFooting({ ...ft.padMoment, na: 'recommended', cast: 'soil', loads: { ...ft.padMoment.loads, expression: '6.10ab', moments: { gx: 40, qx: 20, gy: 20, qy: 10 } } }),
+    designFooting({ ...ft.pad, na: 'custom', customNa: customFrom(SRI_LANKA, 'X') }),
+    designFooting({ ...ft.pad, h: 300 }),
+    designFooting({ ...ft.pad, sigmaRd: 150 }),
+    designFooting({ ...ft.pad, bars: { mode: 'manual', diaX: 25, sX: 200, diaY: 25, sY: 200 } }),
+    designFooting({ ...ft.strip, h: 200, sigmaRd: 2000, B: 3000, loads: { ...ft.strip.loads, Gk: 900, Qk: 400 } }),
+  ];
+  const raw: string[] = [];
+  const check = (t?: string) => {
+    if (!t) return;
+    const plain = richParts(t).filter((p) => !p.sub).map((p) => p.text).join('');
+    if (plain.includes('_')) raw.push(t);
+  };
+  for (const r of footings) {
+    r.groups.forEach((g) => { check(g.title); g.steps.forEach((s) => { check(s.title); check(s.note); }); });
+    r.checks.forEach((c) => check(c.title));
+    r.warnings.forEach(check);
+    check(r.message);
   }
   expect([...new Set(raw)]).toEqual([]);
 });

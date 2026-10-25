@@ -7,12 +7,23 @@ import { customFrom } from '../ndp/custom';
 import { SRI_LANKA } from '../ndp/sriLanka';
 import { designColumn } from '../column/design';
 import { COLUMN_EXAMPLES } from '../column/examples';
+import { designFooting } from '../footing/design';
+import { FOOTING_EXAMPLES } from '../footing/examples';
 import { clauseNote, equationsOf } from './clauses';
 import type { Check, Ref, StepGroup } from './types';
 
 const beam = BEAM_EXAMPLES.single;
 const col = COLUMN_EXAMPLES;
+const ft = FOOTING_EXAMPLES;
 const results: { groups: StepGroup[]; checks: Check[] }[] = [
+  designFooting(ft.pad),
+  designFooting(ft.padMoment),
+  designFooting(ft.strip),
+  designFooting({ ...ft.padMoment, na: 'recommended', cast: 'soil', loads: { ...ft.padMoment.loads, expression: '6.10ab', moments: { gx: 40, qx: 20, gy: 20, qy: 10 } } }),
+  designFooting({ ...ft.pad, na: 'custom', customNa: customFrom(SRI_LANKA, 'X') }),
+  designFooting({ ...ft.pad, h: 300 }),
+  designFooting({ ...ft.pad, bars: { mode: 'manual', diaX: 25, sX: 200, diaY: 25, sY: 200 } }),
+  designFooting({ ...ft.strip, h: 200, sigmaRd: 2000, B: 3000, loads: { ...ft.strip.loads, Gk: 900, Qk: 400 } }),
   designColumn(col.braced),
   designColumn(col.characteristic),
   designColumn({ ...col.characteristic, loading: { ...(col.characteristic.loading as Extract<NonNullable<typeof col.characteristic.loading>, { mode: 'characteristic' }>), expression: '6.10ab' } }),

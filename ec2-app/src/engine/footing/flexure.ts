@@ -95,6 +95,8 @@ export interface FootingBars { dia: number; spacing: number; n: number; d: numbe
 export function footingBars(a: {
   MEd: number; width: number; h: number; cnom: number; inner: number; fyk: number; c: Concrete; p: NdpProfile; aggregate: number;
   manual?: { dia: number; spacing: number }; dir?: 'x' | 'y'; perMetre?: boolean;
+  /** an extra test the automatic choice must pass (the anchorage); without a bar that passes it, bending alone decides */
+  accept?: (b: { dia: number; spacing: number; n: number; d: number; AsProv: number }) => boolean;
 }): Calc<FootingBars> {
   const { p, c } = a;
   const fcd = (p.alphaCC * c.fck) / p.gammaC;
@@ -105,6 +107,8 @@ export function footingBars(a: {
   const evaluate = (dia: number, sGiven?: number) => {
     const d = a.h - a.cnom - a.inner - dia / 2;
     const flex = designFlexure({ MEd: a.MEd, b: a.width, d, fcd, fyd, c, delta: 1, basis: 'member' }, p);
+    // the shared routine speaks of a beam; here the remedy is a deeper base
+    const flexSteps = flex.steps.map((x) => (x.note ? { ...x, note: x.note.replace(/increase the beam depth/g, 'deepen the base') } : x));
     const lim = footingSteelLimits({ b: a.width, d, h: a.h, fctm: c.fctm, fyk: a.fyk });
     const need = Math.max(flex.value.AsReq, lim.value.AsMin);
     const clear = minClearSpacing(dia, a.aggregate, p);
@@ -114,13 +118,15 @@ export function footingBars(a: {
     const n = s > 0 ? count(s) : 0;
     const AsProv = n * barArea(dia);
     const ok = flex.value.ok && s > 0 && AsProv >= need - 1e-6 && s <= smax + 1e-9 && s - dia >= clear && AsProv <= lim.value.AsMax + 1e-6;
-    return { dia, spacing: s, n, d, AsReq: flex.value.AsReq, AsMin: lim.value.AsMin, AsMax: lim.value.AsMax, AsProv, smax, ok, flex: flex.value, flexSteps: flex.steps, limSteps: lim.steps };
+    return { dia, spacing: s, n, d, AsReq: flex.value.AsReq, AsMin: lim.value.AsMin, AsMax: lim.value.AsMax, AsProv, smax, ok, flex: flex.value, flexSteps, limSteps: lim.steps };
   };
   let best: ReturnType<typeof evaluate>;
   if (a.manual) best = evaluate(a.manual.dia, a.manual.spacing);
   else {
     const cands = FOOTING_DIAMETERS.filter((d) => d >= p.phiMinFooting).map((d) => evaluate(d)).filter((x) => x.spacing > 0);
-    const passing = cands.filter((x) => x.ok);
+    const bending = cands.filter((x) => x.ok);
+    const both = a.accept ? bending.filter((x) => a.accept!(x)) : bending;
+    const passing = both.length ? both : bending;
     best = (passing.length ? passing : cands).reduce((g, x) => (x.AsProv < g.AsProv - 1e-6 || (Math.abs(x.AsProv - g.AsProv) < 1e-6 && x.spacing > g.spacing) ? x : g), (passing.length ? passing : cands)[0] ?? evaluate(FOOTING_DIAMETERS[FOOTING_DIAMETERS.length - 1]));
   }
   const b = best;
@@ -141,9 +147,13 @@ export function footingBars(a: {
       latexSymbolic: `A_{s,prov} = n\\,\\pi\\phi^2/4`,
       latexSubstituted: `A_{s,prov} = ${b.n} \\times \\pi \\times ${b.dia}^2/4`,
       result: q('A_{s,prov}', b.AsProv, 'mm²', 0),
-      compare: { latexSymbolic: 'A_{s,prov} \\ge \\max(A_{s,req};\\ A_{s,min})', latexSubstituted: `${texNum(b.AsProv, 0)} ${b.AsProv >= Math.max(b.AsReq, b.AsMin) - 1e-6 ? '\\ge' : '<'} ${texNum(Math.max(b.AsReq, b.AsMin), 0)}\\ \\text{mm}^2` },
+      ...(Number.isFinite(b.AsReq)
+        ? {
+            compare: { latexSymbolic: 'A_{s,prov} \\ge \\max(A_{s,req};\\ A_{s,min})', latexSubstituted: `${texNum(b.AsProv, 0)} ${b.AsProv >= Math.max(b.AsReq, b.AsMin) - 1e-6 ? '\\ge' : '<'} ${texNum(Math.max(b.AsReq, b.AsMin), 0)}\\ \\text{mm}^2` },
+            note: `${b.n}H${b.dia} @ ${b.spacing} mm across ${a.width} mm${a.manual ? ' (as entered)' : ': the lightest that passes'}; s_max = ${texNum(b.smax, 0)} mm.${b.spacing > b.smax ? ' The spacing is above s_max.' : ''}`,
+          }
+        : { note: 'No amount of tension steel carries M_Ed at this depth: the compression zone of the concrete is too small. Deepen the base.' }),
       status: b.ok ? 'pass' : 'fail',
-      note: `${b.n}H${b.dia} @ ${b.spacing} mm across ${a.width} mm${a.manual ? ' (as entered)' : ': the lightest that passes'}; s_max = ${texNum(b.smax, 0)} mm.${b.spacing > b.smax ? ' The spacing is above s_max.' : ''}`,
     }),
   ];
   return { value: { dia: b.dia, spacing: b.spacing, n: b.n, d: b.d, AsReq: b.AsReq, AsMin: b.AsMin, AsMax: b.AsMax, AsProv: b.AsProv, smax: b.smax, ok: b.ok, flex: b.flex }, steps };
