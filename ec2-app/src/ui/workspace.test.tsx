@@ -61,13 +61,35 @@ describe('slab workspace', () => {
     expect(screen.getByRole('alert').textContent).toContain('Thickness h must be between 60 and 600 mm.');
   });
 
-  test('the visuals open on the section and switch to the diagrams', () => {
+  test('the page runs: inputs with the model beside them, the results, the calculation sheet, the PDF last', () => {
     render(<App />);
-    expect(screen.getByRole('tab', { name: 'Section' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tabpanel').innerHTML).toContain('H10 @ 225 B1');
-    fireEvent.click(screen.getByRole('tab', { name: 'Diagrams' }));
-    expect(screen.getByRole('tabpanel').innerHTML).toContain('kNm/m');
-    expect(screen.getByRole('img', { name: /Utilisation of/ })).toBeTruthy();
+    const regions = ['Slab design', 'Results', 'Calculation sheet', 'Download the calculation'].map((name) => screen.getByRole('region', { name }));
+    for (let k = 1; k < regions.length; k++) expect(regions[k - 1].compareDocumentPosition(regions[k]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(regions[0]).getByRole('region', { name: 'Model' })).toBeTruthy();
+    expect(within(regions[3]).getByRole('button', { name: 'Download PDF' })).toBeTruthy();
+  });
+
+  test('the model beside the inputs draws the section and follows the inputs; the results draw the diagrams', () => {
+    render(<App />);
+    const model = screen.getByRole('region', { name: 'Model' });
+    expect(model.innerHTML).toContain('H10 @ 225 B1');
+    expect(model.textContent).toContain('Passes');
+    fireEvent.change(screen.getByLabelText('Thickness h (mm)'), { target: { value: '250' } });
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(model.innerHTML).toContain('h = 250');
+    const diagrams = screen.getByRole('region', { name: 'Bending moment and shear force' });
+    expect(diagrams.innerHTML).toContain('kNm/m');
+    fireEvent.click(within(diagrams).getByRole('button', { name: 'Shear force' }));
+    expect(diagrams.querySelector('h3')!.textContent).toBe('Shear force');
+  });
+
+  test('an input that cannot be designed is explained beside the inputs, and the results wait for it', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Thickness h (mm)'), { target: { value: '20' } });
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(within(screen.getByRole('region', { name: 'Model' })).getByRole('alert')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Results' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Download PDF' })).toBeNull();
   });
 
   test('the results offer a PDF download with optional project and student names', () => {

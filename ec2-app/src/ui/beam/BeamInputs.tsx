@@ -9,9 +9,9 @@ import { CONCRETE_CLASSES } from '../../engine/materials/concrete';
 import { getProfile, listProfiles } from '../../engine/ndp';
 import { customFrom } from '../../engine/ndp/custom';
 import type { Exposure, ImposedCategory, NaId } from '../../engine/ndp/types';
-import { Icon } from '../icons';
 import { CustomNaInputs } from '../slab/CustomNaInputs';
 import { CheckField, FieldGroup, NumberField, RadioGroup, SelectField, SubHead } from '../slab/fields';
+import { SKETCHES } from '../sketches';
 import { activeBeam, BEAM_KIND_LABELS, BEAM_KINDS, BEAM_LABELS, beamSpanLabel, beamSupportLabel, switchBeamKind, type BeamForm, type BeamKind } from './form';
 
 type Props = { form: BeamForm; result: BeamResult; onChange: (f: BeamForm) => void };
@@ -40,7 +40,7 @@ export function BeamInputs({ form, result, onChange }: Props) {
 
   return (
     <div className="ec2-form">
-      <FieldGroup title="General" icon={<Icon name="general" />}>
+      <FieldGroup title="General">
         <SelectField
           label="National Annex"
           wide
@@ -54,17 +54,17 @@ export function BeamInputs({ form, result, onChange }: Props) {
           legend="Beam type"
           name="beam-kind"
           value={form.kind}
-          options={BEAM_KINDS.map((k) => ({ value: k, label: BEAM_KIND_LABELS[k] }))}
+          options={BEAM_KINDS.map((k) => ({ value: k, label: BEAM_KIND_LABELS[k], sketch: SKETCHES[k] }))}
           onChange={(k) => onChange(switchBeamKind(form, k))}
         />
       </FieldGroup>
 
-      <FieldGroup title="Cross-section" icon={<Icon name="geometry" />}>
+      <FieldGroup title="Cross-section">
         <RadioGroup<BeamShape>
           legend="Section"
           name="beam-shape"
           value={s.shape}
-          options={SHAPES}
+          options={SHAPES.map((o) => ({ ...o, sketch: SKETCHES[o.value] }))}
           onChange={(shape) => setSection(shape === 'rect' ? { shape } : { shape, hf: s.hf > 0 && s.hf < s.h ? s.hf : 150, b1: s.b1 > 0 ? s.b1 : 1000 })}
         />
         <NumberField label={BEAM_LABELS.bw} value={s.bw} min={100} max={1000} step={25} onChange={(bw) => setSection({ bw })} />
@@ -84,7 +84,7 @@ export function BeamInputs({ form, result, onChange }: Props) {
         )}
       </FieldGroup>
 
-      <FieldGroup title="Spans and supports" icon={<Icon name="geometry" />}>
+      <FieldGroup title="Spans and supports">
         <Spans kind={form.kind} input={input} set={set} />
         {form.kind === 'continuous' && (
           <>
@@ -103,7 +103,7 @@ export function BeamInputs({ form, result, onChange }: Props) {
         )}
       </FieldGroup>
 
-      <FieldGroup title="Materials and durability" icon={<Icon name="materials" />}>
+      <FieldGroup title="Materials and durability">
         <SelectField label="Concrete class" value={input.concrete} options={CONCRETE_CLASSES.map((c) => ({ value: c, label: c }))} onChange={(concrete) => set({ concrete })} />
         <NumberField label={BEAM_LABELS.fyk} value={input.fyk} min={400} max={600} step={10} onChange={(fyk) => set({ fyk })} />
         <SelectField<Exposure>
@@ -124,7 +124,7 @@ export function BeamInputs({ form, result, onChange }: Props) {
         <NumberField label={BEAM_LABELS.aggregate} value={input.aggregate} min={5} max={40} step={1} onChange={(aggregate) => set({ aggregate })} />
       </FieldGroup>
 
-      <FieldGroup title="Loads (per metre run)" icon={<Icon name="loads" />}>
+      <FieldGroup title="Loads (per metre run)">
         <NumberField label={BEAM_LABELS.superimposedG} value={input.loads.superimposedG} min={0} step={0.5} hint="The slab, finishes and walls the beam carries. Its own weight is added for you." onChange={(superimposedG) => setLoads({ superimposedG })} />
         <SelectField<ImposedCategory>
           label="Use category (EN 1991-1-1 Table 6.1)"
@@ -155,7 +155,7 @@ export function BeamInputs({ form, result, onChange }: Props) {
         />
       </FieldGroup>
 
-      <FieldGroup title="Reinforcement" icon={<Icon name="bars" />}>
+      <FieldGroup title="Reinforcement">
         <RadioGroup<'auto' | 'manual'>
           legend="Bars and links"
           name="beam-bars"
@@ -196,14 +196,14 @@ export function BeamInputs({ form, result, onChange }: Props) {
         })()}
       </FieldGroup>
 
-      <FieldGroup title="Serviceability" icon={<Icon name="service" />}>
+      <FieldGroup title="Serviceability">
         <CheckField label="The beam supports brittle partitions" checked={input.brittlePartitions} onChange={(brittlePartitions) => set({ brittlePartitions })} />
         <NumberField label={BEAM_LABELS.RH} value={input.creep.RH} min={20} max={100} step={5} onChange={(RH) => set({ creep: { ...input.creep, RH } })} />
         <NumberField label={BEAM_LABELS.t0} value={input.creep.t0} min={1} step={1} onChange={(t0) => set({ creep: { ...input.creep, t0 } })} />
       </FieldGroup>
 
       {input.na === 'custom' && input.customNa && (
-        <FieldGroup title="National Annex values" icon={<Icon name="annex" />}>
+        <FieldGroup title="National Annex values">
           <CustomNaInputs value={input.customNa} beam onChange={(customNa) => set({ customNa })} />
         </FieldGroup>
       )}

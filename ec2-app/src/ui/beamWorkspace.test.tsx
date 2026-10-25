@@ -98,10 +98,9 @@ describe('beam workspace', () => {
   test('the diagrams of a beam are per member', () => {
     render(<App />);
     openBeam();
-    fireEvent.click(screen.getByRole('tab', { name: 'Diagrams' }));
-    expect(screen.getByRole('tabpanel').innerHTML).toContain('kNm');
-    expect(screen.getByRole('tabpanel').innerHTML).not.toContain('kNm/m');
-    fireEvent.click(screen.getByRole('tab', { name: 'Section' }));
-    expect(screen.getByRole('tabpanel').innerHTML).toMatch(/\dH\d+ B/);
+    const diagrams = screen.getByRole('region', { name: 'Bending moment and shear force' });
+    expect(diagrams.innerHTML).toContain('kNm');
+    expect(diagrams.innerHTML).not.toContain('kNm/m');
+    expect(screen.getByRole('region', { name: 'Model' }).innerHTML).toMatch(/\dH\d+ B/);
   });
 });

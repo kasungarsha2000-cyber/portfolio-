@@ -5,6 +5,7 @@ import { memberExtent, type MemberResult } from '../engine/member';
 import type * as SceneModule from '../three/scene';
 import type * as StageModule from '../three/stage';
 import { SCENE_COLOURS } from '../three/colours';
+import { Icon } from './icons';
 
 export interface Viewer3DHandle {
   /** PNG data URL of the current view, or '' before the 3D view has loaded */
@@ -133,7 +134,7 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
         const fit = () => {
           const w = el.clientWidth;
           if (w === 0) return;
-          const h = Math.max(300, Math.round(w * 0.6));
+          const h = Math.round(Math.min(420, Math.max(260, w * 0.52)));
           renderer.setSize(w, h);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
@@ -219,23 +220,27 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
       <div className="ec2-3d-frame">
         <div className="ec2-3d-canvas" ref={host} role="img" aria-label={`3D model of the ${result.kind === 'beam' ? 'beam' : result.kind === 'column' ? 'column' : 'slab'} with its supports and reinforcement`} />
         {state === 'ready' && (
-          <div className="ec2-3d-views" role="group" aria-label="View">
-            {VIEWS.map((v) => (
-              <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => { setView(v.id); ctx.current?.home(v.id); }}>{v.label}</button>
-            ))}
-          </div>
+          <>
+            <div className="ec2-3d-views" role="group" aria-label="View">
+              {VIEWS.map((v) => (
+                <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => { setView(v.id); ctx.current?.home(v.id); }}>{v.label}</button>
+              ))}
+            </div>
+            <button type="button" className="ec2-3d-reset" aria-label="Reset view" title="Reset view" onClick={() => { setView('3d'); ctx.current?.home('3d'); }}>
+              <Icon name="reset" size={16} />
+            </button>
+            <p className="ec2-3d-help">Drag to orbit, scroll to zoom, right-drag to pan</p>
+          </>
         )}
         {state === 'loading' && <p className="ec2-3d-msg">Loading the 3D view…</p>}
         {state === 'error' && <p className="ec2-3d-msg">The 3D view needs WebGL, which is turned off or not supported in this browser.</p>}
       </div>
       <div className="ec2-3d-bar">
-        <button type="button" className="ec2-btn" onClick={() => { setView('3d'); ctx.current?.home('3d'); }} disabled={state !== 'ready'}>Reset view</button>
         <label className="ec2-3d-check"><input type="checkbox" checked={xray} onChange={(e) => setXray(e.target.checked)} />See-through concrete</label>
         <label className="ec2-3d-check"><input type="checkbox" checked={cut} onChange={(e) => setCut(e.target.checked)} />Section cut</label>
         <label className="ec2-3d-check"><input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />Labels</label>
         <label className="ec2-3d-check"><input type="checkbox" checked={showLoads} onChange={(e) => setShowLoads(e.target.checked)} />Show loads</label>
       </div>
-      <p className="ec2-hint">Drag to orbit, scroll or pinch to zoom, right-drag to pan.</p>
       <ul className="ec2-legend">
         {legend.map(([colour, label]) => (
           <li key={label}><span className="ec2-swatch" style={{ background: colour }} />{label}</li>

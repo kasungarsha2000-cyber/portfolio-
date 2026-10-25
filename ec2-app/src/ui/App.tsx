@@ -20,7 +20,7 @@ import { KIND_LABELS } from './slab/form';
 import { SlabWorkspace } from './slab/SlabWorkspace';
 import { useSlabDesign } from './slab/useSlabDesign';
 import type { Viewer3DHandle } from './Viewer3D';
-import { VisualTabs } from './VisualTabs';
+import { ModelPreview, ResultDiagrams } from './Drawings';
 
 export const MEMBER_KEY = 'ec2-design-studio:member';
 
@@ -50,44 +50,31 @@ export function App() {
   const viewerRef = useRef<Viewer3DHandle>(null);
   const figures = useMemo(() => groupFigures(result), [result]);
   const kind = member === 'column' ? columnKind(column.form) : member === 'beam' ? BEAM_KIND_LABELS[beam.form.kind] : KIND_LABELS[slab.form.kind];
-  const noun = member;
 
-  const results = (
-    <>
-      {inputError ? (
-        <div className="ec2-banner" role="alert">
-          <strong>Cannot design this {noun} yet</strong>
-          <span><Rich text={result.message ?? ''} /></span>
-        </div>
-      ) : (
-        <ResultHeader result={result} kindLabel={kind} />
-      )}
-      {result.warnings.length > 0 && (
-        <ul className="ec2-warnings" aria-label="Notes on this design">
-          {result.warnings.map((w) => <li key={w}><Rich text={w} /></li>)}
-        </ul>
-      )}
-      <div data-slot="visuals" className="ec2-visuals">{!inputError && <VisualTabs result={result} viewerRef={viewerRef} />}</div>
-      {!inputError && (
-        <>
-          <ResultsSummary checks={result.checks} status={result.status} />
-          <div data-slot="pdf" className="ec2-pdf-slot">
-            <PdfButton result={result} viewerRef={viewerRef} />
-          </div>
-        </>
-      )}
-    </>
-  );
-
+  const preview = <ModelPreview result={result} viewerRef={viewerRef} />;
   return (
     <div className="ec2-shell">
       <MemberSelector value={member} onSelect={setMember} />
       {member === 'column' ? (
-        <ColumnWorkspace form={column.form} result={column.result} onChange={column.setForm} storageNotice={column.notice}>{results}</ColumnWorkspace>
+        <ColumnWorkspace form={column.form} result={column.result} onChange={column.setForm} storageNotice={column.notice}>{preview}</ColumnWorkspace>
       ) : member === 'beam' ? (
-        <BeamWorkspace form={beam.form} result={beam.result} onChange={beam.setForm} storageNotice={beam.notice}>{results}</BeamWorkspace>
+        <BeamWorkspace form={beam.form} result={beam.result} onChange={beam.setForm} storageNotice={beam.notice}>{preview}</BeamWorkspace>
       ) : (
-        <SlabWorkspace form={slab.form} result={slab.result} onChange={slab.setForm} storageNotice={slab.notice}>{results}</SlabWorkspace>
+        <SlabWorkspace form={slab.form} result={slab.result} onChange={slab.setForm} storageNotice={slab.notice}>{preview}</SlabWorkspace>
+      )}
+      {!inputError && (
+        <section className="ec2-results" id="ec2-results" aria-label="Results">
+          <ResultHeader result={result} kindLabel={kind} />
+          {result.warnings.length > 0 && (
+            <ul className="ec2-warnings" aria-label="Notes on this design">
+              {result.warnings.map((w) => <li key={w}><Rich text={w} /></li>)}
+            </ul>
+          )}
+          <div className="ec2-results-grid">
+            <ResultsSummary checks={result.checks} status={result.status} />
+            <ResultDiagrams result={result} />
+          </div>
+        </section>
       )}
       {result.groups.length > 0 && (
         <section className="ec2-sheet" aria-labelledby="ec2-sheet-title">
@@ -120,6 +107,7 @@ export function App() {
         </section>
       )}
       <References docs={result.docs} />
+      {!inputError && <PdfButton result={result} viewerRef={viewerRef} />}
     </div>
   );
 }

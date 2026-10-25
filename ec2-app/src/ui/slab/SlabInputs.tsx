@@ -10,9 +10,9 @@ import { customFrom } from '../../engine/ndp/custom';
 import type { Exposure, ImposedCategory, NaId } from '../../engine/ndp/types';
 import { suggestSpanType } from '../../engine/slab/twoWay';
 import type { OneWaySlabInput, PanelEdge, SlabCommonInput, SlabResult, TwoWaySlabInput } from '../../engine/slab/types';
-import { Icon } from '../icons';
 import { CustomNaInputs } from './CustomNaInputs';
 import { CheckField, FieldGroup, NumberField, RadioGroup, SelectField } from './fields';
+import { SKETCHES } from '../sketches';
 import { activeInput, KIND_LABELS, LABELS, SLAB_KINDS, spanLabel, supportLabel, switchKind, type SlabForm, type SlabKind } from './form';
 
 type Props = { form: SlabForm; result: SlabResult; onChange: (f: SlabForm) => void };
@@ -43,7 +43,7 @@ export function SlabInputs({ form, result, onChange }: Props) {
 
   return (
     <div className="ec2-form">
-      <FieldGroup title="General" icon={<Icon name="general" />}>
+      <FieldGroup title="General">
         <SelectField
           label="National Annex"
           wide
@@ -58,19 +58,19 @@ export function SlabInputs({ form, result, onChange }: Props) {
           legend="Slab type"
           name="slab-kind"
           value={form.kind}
-          options={SLAB_KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))}
+          options={SLAB_KINDS.map((k) => ({ value: k, label: KIND_LABELS[k], sketch: SKETCHES[k] }))}
           onChange={(k) => onChange(switchKind(form, k))}
         />
       </FieldGroup>
 
-      <FieldGroup title="Geometry" icon={<Icon name="geometry" />}>
+      <FieldGroup title="Geometry">
         <NumberField label={LABELS.h} value={input.h} min={60} max={600} step={5} onChange={(h) => set({ h })} />
         {form.kind === 'two-way'
           ? <TwoWayGeometry form={form} input={input as TwoWaySlabInput} set={set} onChange={onChange} />
           : <OneWayGeometry kind={form.kind} input={input as OneWaySlabInput} set={set} />}
       </FieldGroup>
 
-      <FieldGroup title="Materials and durability" icon={<Icon name="materials" />}>
+      <FieldGroup title="Materials and durability">
         <SelectField label="Concrete class" value={input.concrete} options={CONCRETE_CLASSES.map((c) => ({ value: c, label: c }))} onChange={(concrete) => set({ concrete })} />
         <NumberField label={LABELS.fyk} value={input.fyk} min={400} max={600} step={10} onChange={(fyk) => set({ fyk })} />
         <SelectField<Exposure>
@@ -91,7 +91,7 @@ export function SlabInputs({ form, result, onChange }: Props) {
         <NumberField label={LABELS.aggregate} value={input.aggregate} min={5} max={40} step={1} onChange={(aggregate) => set({ aggregate })} />
       </FieldGroup>
 
-      <FieldGroup title="Loads" icon={<Icon name="loads" />}>
+      <FieldGroup title="Loads">
         <NumberField label={LABELS.superimposedG} value={input.loads.superimposedG} min={0} step={0.1} hint="Finishes, services and ceilings. The slab self-weight is added for you." onChange={(superimposedG) => setLoads({ superimposedG })} />
         <SelectField<ImposedCategory>
           label="Use category (EN 1991-1-1 Table 6.1)"
@@ -128,7 +128,7 @@ export function SlabInputs({ form, result, onChange }: Props) {
         />
       </FieldGroup>
 
-      <FieldGroup title="Reinforcement" icon={<Icon name="bars" />}>
+      <FieldGroup title="Reinforcement">
         <RadioGroup<'auto' | 'manual'>
           legend="Bars"
           name="bars"
@@ -155,14 +155,14 @@ export function SlabInputs({ form, result, onChange }: Props) {
         })()}
       </FieldGroup>
 
-      <FieldGroup title="Serviceability" icon={<Icon name="service" />}>
+      <FieldGroup title="Serviceability">
         <CheckField label="The slab supports brittle partitions" checked={input.brittlePartitions} onChange={(brittlePartitions) => set({ brittlePartitions })} />
         <NumberField label={LABELS.RH} value={input.creep.RH} min={20} max={100} step={5} onChange={(RH) => set({ creep: { ...input.creep, RH } })} />
         <NumberField label={LABELS.t0} value={input.creep.t0} min={1} step={1} onChange={(t0) => set({ creep: { ...input.creep, t0 } })} />
       </FieldGroup>
 
       {input.na === 'custom' && input.customNa && (
-        <FieldGroup title="National Annex values" icon={<Icon name="annex" />}>
+        <FieldGroup title="National Annex values">
           <CustomNaInputs value={input.customNa} onChange={(customNa) => set({ customNa })} />
         </FieldGroup>
       )}

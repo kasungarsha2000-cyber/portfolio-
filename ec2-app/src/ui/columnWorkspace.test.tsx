@@ -91,14 +91,14 @@ describe('column workspace', () => {
   test('the drawings: section and elevation, then the interaction diagrams', () => {
     render(<App />);
     openColumn();
-    fireEvent.click(screen.getByRole('tab', { name: 'Section' }));
-    expect(screen.getByRole('tabpanel').innerHTML).toContain('Column section');
-    fireEvent.click(screen.getByRole('button', { name: 'Elevation' }));
-    expect(screen.getByRole('tabpanel').innerHTML).toContain('Column elevation');
-    fireEvent.click(screen.getByRole('tab', { name: 'Diagrams' }));
-    expect(screen.getByRole('tabpanel').innerHTML).toContain('N–M interaction about z');
-    fireEvent.click(screen.getByRole('button', { name: 'About y' }));
-    expect(screen.getByRole('tabpanel').innerHTML).toContain('N–M interaction about y');
+    const model = screen.getByRole('region', { name: 'Model' });
+    expect(model.innerHTML).toContain('Column section');
+    fireEvent.click(within(model).getByRole('button', { name: 'Elevation' }));
+    expect(model.innerHTML).toContain('Column elevation');
+    const diagrams = screen.getByRole('region', { name: 'Interaction diagrams' });
+    expect(diagrams.innerHTML).toContain('N–M interaction about z');
+    fireEvent.click(within(diagrams).getByRole('button', { name: 'About y' }));
+    expect(diagrams.innerHTML).toContain('N–M interaction about y');
   });
 
   test('the National Annex values include the column ones', () => {

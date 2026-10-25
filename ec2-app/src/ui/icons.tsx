@@ -10,6 +10,7 @@ const PATHS = {
   download: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14',
   upload: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19h14',
   reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5',
+  document: 'M6.5 3h8l4 4v14h-12Z M14.5 3v4h4 M9.5 12h6M9.5 16h6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

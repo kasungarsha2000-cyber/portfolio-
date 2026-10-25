@@ -2,6 +2,7 @@ import { useId, useState, type RefObject } from 'react';
 import type { MemberResult } from '../engine/member';
 import { texToSvg } from '../render/tex';
 import { loadInputs, saveInputs } from '../state/persist';
+import { Icon } from './icons';
 import type { Viewer3DHandle } from './Viewer3D';
 
 const META_KEY = 'ec2-design-studio:pdf-meta';
@@ -47,24 +48,32 @@ export function PdfButton({ result, viewerRef }: { result: MemberResult; viewerR
   };
 
   return (
-    <div className="ec2-pdf">
+    <section className="ec2-pdf" aria-labelledby={`${id}-title`}>
+      <div className="ec2-pdf-intro">
+        <span className="ec2-pdf-icon" aria-hidden="true"><Icon name="document" size={22} /></span>
+        <div>
+          <h2 id={`${id}-title`}>Download the calculation</h2>
+          <p className="ec2-hint">A4 report: cover, contents, input data with a 3D view, results, every calculation step with its sketches, and references.</p>
+        </div>
+      </div>
       <div className="ec2-pdf-fields">
         <div className="ec2-field">
           <label htmlFor={`${id}-project`}>Project (optional)</label>
-          <input id={`${id}-project`} type="text" value={meta.project} maxLength={80} onChange={(e) => update({ project: e.target.value })} />
+          <div className="ec2-input">
+            <input id={`${id}-project`} type="text" value={meta.project} maxLength={80} placeholder="e.g. Library extension" onChange={(e) => update({ project: e.target.value })} />
+          </div>
         </div>
         <div className="ec2-field">
           <label htmlFor={`${id}-student`}>Your name (optional)</label>
-          <input id={`${id}-student`} type="text" value={meta.student} maxLength={80} onChange={(e) => update({ student: e.target.value })} />
+          <div className="ec2-input">
+            <input id={`${id}-student`} type="text" value={meta.student} maxLength={80} onChange={(e) => update({ student: e.target.value })} />
+          </div>
         </div>
       </div>
-      <div className="ec2-pdf-actions">
-        <button type="button" className="ec2-btn ec2-btn--primary ec2-pdf-btn" onClick={download} disabled={busy} aria-busy={busy}>
-          {busy ? 'Preparing PDF…' : 'Download PDF'}
-        </button>
-        <p className="ec2-hint">A4 report: cover, contents, input data with a 3D view, results, every calculation step with its sketches, and references.</p>
-      </div>
+      <button type="button" className="ec2-btn ec2-btn--primary ec2-pdf-btn" onClick={download} disabled={busy} aria-busy={busy}>
+        <Icon name="download" size={18} />{busy ? 'Preparing PDF…' : 'Download PDF'}
+      </button>
       {error && <p className="ec2-pdf-error" role="status">{error}</p>}
-    </div>
+    </section>
   );
 }

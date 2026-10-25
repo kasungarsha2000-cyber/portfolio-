@@ -119,38 +119,53 @@ export function CheckField({ label, checked, onChange }: { label: string; checke
   const id = useId();
   return (
     <div className="ec2-field ec2-field--check">
-      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input id={id} type="checkbox" className="ec2-switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <label htmlFor={id}><Rich text={label} /></label>
     </div>
   );
 }
 
+/**
+ * One choice from a few. Options with a sketch (an SVG path on a 48 × 28 grid) show as tiles; plain options as a
+ * segmented control.
+ */
 export function RadioGroup<T extends string>({ legend, value, options, onChange, name }: {
   legend: string;
   value: T;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; sketch?: string }[];
   onChange: (v: T) => void;
   name: string;
 }) {
   const id = useId();
+  const tiles = options.some((o) => o.sketch);
   return (
-    <fieldset className="ec2-radios">
+    <fieldset className={tiles ? 'ec2-radios ec2-radios--tiles' : 'ec2-radios'} style={tiles ? undefined : { ['--n' as string]: options.length }}>
       <legend>{legend}</legend>
-      {options.map((o) => (
-        <div key={o.value} className="ec2-radio">
-          <input id={`${id}-${o.value}`} type="radio" name={`${name}-${id}`} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
-          <label htmlFor={`${id}-${o.value}`}>{o.label}</label>
-        </div>
-      ))}
+      <div className="ec2-radios-set">
+        {options.map((o) => (
+          <div key={o.value} className="ec2-radio">
+            <input id={`${id}-${o.value}`} type="radio" name={`${name}-${id}`} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
+            <label htmlFor={`${id}-${o.value}`}>
+              {o.sketch && (
+                <svg viewBox="0 0 48 28" width="48" height="28" aria-hidden="true" focusable="false" className="ec2-radio-sketch">
+                  <path d={o.sketch} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+              <span>{o.label}</span>
+            </label>
+          </div>
+        ))}
+      </div>
     </fieldset>
   );
 }
 
-export function FieldGroup({ title, children, open = true, icon, note }: { title: string; children: ReactNode; open?: boolean; icon?: ReactNode; note?: string }) {
+/** A numbered step of the input sheet that folds away; the steps are counted in CSS. */
+export function FieldGroup({ title, children, open = true, note }: { title: string; children: ReactNode; open?: boolean; note?: string }) {
   return (
     <details className="ec2-fgroup" open={open}>
       <summary>
-        {icon && <span className="ec2-fgroup-icon" aria-hidden="true">{icon}</span>}
+        <span className="ec2-fgroup-step" aria-hidden="true" />
         <span className="ec2-fgroup-title">{title}</span>
         {note && <span className="ec2-fgroup-note">{note}</span>}
       </summary>

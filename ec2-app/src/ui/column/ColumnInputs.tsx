@@ -9,7 +9,6 @@ import { CONCRETE_CLASSES } from '../../engine/materials/concrete';
 import { getProfile, listProfiles } from '../../engine/ndp';
 import { customFrom } from '../../engine/ndp/custom';
 import type { Exposure, ImposedCategory, NaId } from '../../engine/ndp/types';
-import { Icon } from '../icons';
 import { CustomNaInputs } from '../slab/CustomNaInputs';
 import { CheckField, FieldGroup, NumberField, SelectField, SubHead, RadioGroup } from '../slab/fields';
 import { charMomentLabel, COLUMN_LABELS, kLabel, momentLabel, type ColumnForm } from './form';
@@ -40,7 +39,7 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
 
   return (
     <div className="ec2-form">
-      <FieldGroup title="General" icon={<Icon name="general" />}>
+      <FieldGroup title="General">
         <SelectField
           label="National Annex"
           wide
@@ -53,13 +52,13 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
         <p className="ec2-hint ec2-span-all">A rectangular column between two floors, designed by the nominal curvature method (5.8.8) from the design actions of your frame analysis.</p>
       </FieldGroup>
 
-      <FieldGroup title="Cross-section and height" icon={<Icon name="geometry" />}>
+      <FieldGroup title="Cross-section and height">
         <NumberField label={COLUMN_LABELS.b} value={input.b} min={150} max={2000} step={25} onChange={(b) => set({ b })} />
         <NumberField label={COLUMN_LABELS.h} value={input.h} min={150} max={2000} step={25} hint="The side across which the main moment M_z bends the column." onChange={(h) => set({ h })} />
         <NumberField label={COLUMN_LABELS.l} value={input.l} min={500} max={20000} step={50} hint="Between the end restraints (floor to soffit)." onChange={(l) => set({ l })} />
       </FieldGroup>
 
-      <FieldGroup title="End restraints" icon={<Icon name="geometry" />}>
+      <FieldGroup title="End restraints">
         {(['z', 'y'] as const).map((ax) => {
           const r = input.restraint[ax];
           return (
@@ -93,7 +92,7 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
         })}
       </FieldGroup>
 
-      <FieldGroup title="Actions" icon={<Icon name="loads" />}>
+      <FieldGroup title="Actions">
         <RadioGroup<'characteristic' | 'design'>
           legend="How the actions are given"
           name="column-actions"
@@ -146,7 +145,7 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
         )}
       </FieldGroup>
 
-      <FieldGroup title="Materials and durability" icon={<Icon name="materials" />}>
+      <FieldGroup title="Materials and durability">
         <SelectField label="Concrete class" value={input.concrete} options={CONCRETE_CLASSES.map((c) => ({ value: c, label: c }))} onChange={(concrete) => set({ concrete })} />
         <NumberField label={COLUMN_LABELS.fyk} value={input.fyk} min={400} max={600} step={10} onChange={(fyk) => set({ fyk })} />
         <SelectField<Exposure>
@@ -169,7 +168,7 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
         <NumberField label={COLUMN_LABELS.t0} value={input.creep.t0} min={1} step={1} onChange={(t0) => set({ creep: { ...input.creep, t0 } })} />
       </FieldGroup>
 
-      <FieldGroup title="Reinforcement" icon={<Icon name="bars" />}>
+      <FieldGroup title="Reinforcement">
         <RadioGroup<'auto' | 'manual'>
           legend="Bars and links"
           name="column-bars"
@@ -197,7 +196,7 @@ export function ColumnInputs({ form: input, result, onChange }: Props) {
       </FieldGroup>
 
       {input.na === 'custom' && input.customNa && (
-        <FieldGroup title="National Annex values" icon={<Icon name="annex" />}>
+        <FieldGroup title="National Annex values">
           <CustomNaInputs value={input.customNa} column onChange={(customNa) => set({ customNa })} />
         </FieldGroup>
       )}
