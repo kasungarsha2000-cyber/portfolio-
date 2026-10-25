@@ -157,14 +157,21 @@ export function interactionSvg(d: ColumnAxisDesign, NEd: number): string {
   // the curve, closed along the N axis
   const poly1: [number, number][] = [[x(0), y(pts[0].N)], ...pts.map((p) => [x(Math.max(p.M, 0)), y(p.N)] as [number, number]), [x(0), y(pts[pts.length - 1].N)]];
   out.push(poly(poly1, { fill: PAL.greenSoft, stroke: PAL.green, width: 2 }));
-  // N_Ed line, M_Rd and the design point
-  out.push(line(x(0), y(NEd), x(Math.max(MRd, MEd)), y(NEd), { stroke: PAL.dim, width: 1, dash: '5 3' }));
-  out.push(text(x(0) + 6, y(NEd) - 6, `N_Ed = ${fmt(NEd, 0)}`, { size: 11.5, fill: PAL.dim }));
-  if (MRd > 0) out.push(`<circle cx="${c(x(MRd))}" cy="${c(y(NEd))}" r="4.5" fill="${PAL.green}"/>`, text(x(MRd) + 8, y(NEd) + 18, `M_Rd,${d.axis} = ${fmt(MRd, 1)}`, { size: 12, fill: PAL.green, weight: 700 }));
+  // N_Ed across the plot with its label in the right margin; the design point labelled above the line, M_Rd below it,
+  // each on the side of its point that has room
+  const yN = y(NEd);
+  out.push(line(x(0), yN, W - R, yN, { stroke: PAL.dim, width: 1, dash: '5 3' }));
+  out.push(text(W - R + 8, yN + 4, `N_Ed = ${fmt(NEd, 0)}`, { size: 11.5, fill: PAL.dim }));
+  const room = (px: number) => (px - L > 130 ? 'end' : 'start');
+  if (MRd > 0) {
+    const side = W - R - x(MRd) > 130 ? 'start' : 'end';
+    out.push(`<circle cx="${c(x(MRd))}" cy="${c(yN)}" r="4.5" fill="${PAL.green}"/>`, text(x(MRd) + (side === 'start' ? 8 : -8), yN + 20, `M_Rd,${d.axis} = ${fmt(MRd, 1)}`, { anchor: side, size: 12, fill: PAL.green, weight: 700 }));
+  }
   const ok = MEd <= MRd + 1e-6;
-  out.push(`<circle cx="${c(x(MEd))}" cy="${c(y(NEd))}" r="5" fill="#fff" stroke="${ok ? PAL.blue : PAL.red}" stroke-width="2.2"/>`);
-  out.push(text(x(MEd) - 8, y(NEd) - 10, `M_Ed,${d.axis} = ${fmt(MEd, 1)}`, { anchor: 'end', size: 12, fill: ok ? PAL.blue : PAL.red, weight: 700 }));
-  out.push(text(W - R + 12, T + 20, 'green: resistance', { size: 11, fill: PAL.green }), text(W - R + 12, T + 38, `${ok ? 'blue' : 'red'}: design point`, { size: 11, fill: ok ? PAL.blue : PAL.red }));
+  const sideE = room(x(MEd));
+  out.push(`<circle cx="${c(x(MEd))}" cy="${c(yN)}" r="5" fill="#fff" stroke="${ok ? PAL.blue : PAL.red}" stroke-width="2.2"/>`);
+  out.push(text(x(MEd) + (sideE === 'start' ? 8 : -8), yN - 10, `M_Ed,${d.axis} = ${fmt(MEd, 1)}`, { anchor: sideE, size: 12, fill: ok ? PAL.blue : PAL.red, weight: 700 }));
+  out.push(text(W - R + 12, H - B - 22, 'green: resistance', { size: 11, fill: PAL.green }), text(W - R + 12, H - B - 6, `${ok ? 'blue' : 'red'}: design point`, { size: 11, fill: ok ? PAL.blue : PAL.red }));
   out.push('</svg>');
   return out.join('');
 }

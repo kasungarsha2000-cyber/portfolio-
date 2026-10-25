@@ -83,3 +83,24 @@ describe('column figures', () => {
     expect(t).toContain('MEd,z');
   });
 });
+
+describe('interaction diagram labels', () => {
+  /** rough box of each text element: width ≈ 0.55 × size per character, from its anchor */
+  function boxes(svg: string) {
+    return [...svg.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"[^>]*font-size="([\d.]+)" text-anchor="(\w+)"[^>]*>(.*?)<\/text>/g)].map((m) => {
+      const [x, y, size] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      const label = m[5].replace(/<[^>]+>/g, '');
+      const w = 0.55 * size * label.length;
+      const x0 = m[4] === 'start' ? x : m[4] === 'end' ? x - w : x - w / 2;
+      return { label, x0, x1: x0 + w, y0: y - size, y1: y + 2 };
+    });
+  }
+  const overlap = (a: ReturnType<typeof boxes>[number], b: ReturnType<typeof boxes>[number]) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+
+  test.each([['braced, about y (M_Ed near the axis)', DESIGNS.braced, 'y'], ['braced, about z', DESIGNS.braced, 'z'], ['slender, about z', DESIGNS.slender, 'z']] as const)('%s: N_Ed, M_Ed and M_Rd labels do not overlap', (_n, r, ax) => {
+    const svg = groupFigures(r)[`resistance-${ax}`][0].svg;
+    const b = boxes(svg).filter((x) => /^(NEd|MEd|MRd)/.test(x.label));
+    expect(b.length).toBe(3);
+    for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) expect(overlap(b[i], b[j]), `${b[i].label} / ${b[j].label}`).toBe(false);
+  });
+});
