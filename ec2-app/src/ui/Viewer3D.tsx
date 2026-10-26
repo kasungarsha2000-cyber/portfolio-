@@ -6,6 +6,7 @@ import type * as SceneModule from '../three/scene';
 import type * as StageModule from '../three/stage';
 import { SCENE_COLOURS } from '../three/colours';
 import { Icon } from './icons';
+import { Rich } from './Rich';
 
 export interface Viewer3DHandle {
   /** PNG data URL of the current view, or '' before the 3D view has loaded */
@@ -13,6 +14,8 @@ export interface Viewer3DHandle {
 }
 
 type View = '3d' | 'plan' | 'front' | 'side';
+/** the height of a 3D label on screen, in CSS pixels (about 15 px text) */
+const LABEL_PX = 26;
 const VIEWS: { id: View; label: string; dir: [number, number, number] }[] = [
   { id: '3d', label: '3D', dir: [0.55, 0.62, 1] },
   { id: 'plan', label: 'Plan', dir: [0, 1, 0.002] },
@@ -33,6 +36,8 @@ interface Ctx {
   model: Group | null;
   box: Box3 | null;
   lastSize: number;
+  /** the canvas height in CSS pixels, which sets the label size */
+  viewHeight: number;
   /** the 3D view direction for the member shown */
   dir3d: [number, number, number];
   mod: typeof SceneModule;
@@ -134,17 +139,23 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
         const fit = () => {
           const w = el.clientWidth;
           if (w === 0) return;
-          const h = Math.round(Math.min(420, Math.max(260, w * 0.52)));
+          // the height comes from the stylesheet (a share of the screen height, so the model panel fits beside the inputs)
+          const h = el.clientHeight || Math.round(w * 0.55);
           renderer.setSize(w, h);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
+          c.viewHeight = h;
+          stage.scaleLabels(labelGroup, stage.labelHeightFor(camera, LABEL_PX, h));
           render();
         };
-        const ro = new ResizeObserver(fit);
-        ro.observe(el);
+        // the wheel scrolls the page; Ctrl (or ⌘) + wheel and a trackpad pinch zoom the model
+        const wheel = (e: WheelEvent) => {
+          if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+        };
+        el.addEventListener('wheel', wheel, { capture: true });
         const c: Ctx = {
           THREE, renderer, scene, camera, controls, sun, ground, labels: labelGroup, cut: new THREE.Plane(new THREE.Vector3(0, 0, -1), 0),
-          model: null, box: null, lastSize: 0, dir3d: VIEWS[0].dir, mod, stage, render,
+          model: null, box: null, lastSize: 0, viewHeight: 0, dir3d: VIEWS[0].dir, mod, stage, render,
           home: (v: View = '3d') => {
             if (!c.box) return;
             controls.target.copy(stage.frame(camera, c.box, v === '3d' ? c.dir3d : VIEWS.find((x) => x.id === v)!.dir));
@@ -153,10 +164,13 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
           },
         };
         ctx.current = c;
+        const ro = new ResizeObserver(fit);
+        ro.observe(el);
         fit();
         setState('ready');
         cleanup = () => {
           ro.disconnect();
+          el.removeEventListener('wheel', wheel, { capture: true });
           controls.dispose();
           if (c.model) mod.disposeScene(c.model);
           mod.disposeScene(ground);
@@ -186,7 +200,7 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
     c.model = c.mod.buildScene(result, { showLoads });
     c.dir3d = c.mod.homeView(result);
     c.scene.add(c.model);
-    c.box = c.stage.fitStage(c.model, result, { ground: c.ground, labels: c.labels, sun: c.sun }, 0.024);
+    c.box = c.stage.fitStage(c.model, result, { ground: c.ground, labels: c.labels, sun: c.sun }, c.stage.labelHeightFor(c.camera, LABEL_PX, c.viewHeight || 400));
     // the section cut runs along the span through the middle of the slab
     c.cut.set(new c.THREE.Vector3(0, 0, -1), c.box.getCenter(new c.THREE.Vector3()).z);
     // re-frame when the model's size changes noticeably (new geometry), keep the student's view otherwise
@@ -229,7 +243,6 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
             <button type="button" className="ec2-3d-reset" aria-label="Reset view" title="Reset view" onClick={() => { setView('3d'); ctx.current?.home('3d'); }}>
               <Icon name="reset" size={16} />
             </button>
-            <p className="ec2-3d-help">Drag to orbit, scroll to zoom, right-drag to pan</p>
           </>
         )}
         {state === 'loading' && <p className="ec2-3d-msg">Loading the 3D view…</p>}
@@ -240,10 +253,11 @@ export const Viewer3D = forwardRef<Viewer3DHandle, { result: MemberResult }>(fun
         <label className="ec2-3d-check"><input type="checkbox" checked={cut} onChange={(e) => setCut(e.target.checked)} />Section cut</label>
         <label className="ec2-3d-check"><input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />Labels</label>
         <label className="ec2-3d-check"><input type="checkbox" checked={showLoads} onChange={(e) => setShowLoads(e.target.checked)} />Show loads</label>
+        <p className="ec2-3d-help">Drag to orbit, Ctrl + scroll to zoom, right-drag to pan</p>
       </div>
-      <ul className="ec2-legend">
+      <ul className="ec2-legend" aria-label="Colour key">
         {legend.map(([colour, label]) => (
-          <li key={label}><span className="ec2-swatch" style={{ background: colour }} />{label}</li>
+          <li key={label}><span className="ec2-swatch" style={{ background: colour }} /><Rich text={label} /></li>
         ))}
       </ul>
     </div>

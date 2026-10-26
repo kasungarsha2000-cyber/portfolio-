@@ -79,9 +79,9 @@ export function columnLabelSpecs(r: ColumnResult): LabelSpec[] {
   const { b, h, l } = L;
   return [
     { text: `b × h = ${b} × ${h} mm`, at: [0, -FLOOR - STUB - 160, b / 2 + 60], tone: 'dim' },
-    { text: `l = ${fmt(l / 1000, 2)} m`, at: [-h / 2 - 380, l / 2, b / 2], tone: 'dim' },
-    { text: `${L.bars.n}H${L.bars.dia}`, at: [h / 2 + 260, l * 0.62, b / 2], tone: 'bar' },
-    { text: `H${L.link.dia} @ ${L.link.spacing} (${L.link.spacingEnd} at the ends)`, at: [h / 2 + 260, l * 0.42, b / 2], tone: 'bar' },
-    { text: `lap ${fmt(L.lap, 0)} mm`, at: [-h / 2 - 300, L.lap / 2, b / 2], tone: 'top' },
+    { text: `l = ${fmt(l / 1000, 2)} m`, at: [-h / 2 - 140, l / 2, b / 2], tone: 'dim', side: 'left' },
+    { text: `${L.bars.n}H${L.bars.dia}`, at: [h / 2 + 140, l * 0.66, b / 2], tone: 'bar', side: 'right' },
+    { text: `H${L.link.dia} @ ${L.link.spacing} (${L.link.spacingEnd} at the ends)`, at: [h / 2 + 140, l * 0.4, b / 2], tone: 'bar', side: 'right' },
+    { text: `lap ${fmt(L.lap, 0)} mm`, at: [-h / 2 - 140, L.lap / 2, b / 2], tone: 'top', side: 'left' },
   ];
 }

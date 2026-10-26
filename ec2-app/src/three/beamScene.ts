@@ -162,11 +162,11 @@ export function beamLabelSpecs(r: BeamResult): LabelSpec[] {
   // section sizes spread along the first span so they do not pile up at the end of the beam
   const x1 = X[0] + inp.supportWidths[0];
   const ln1 = inp.clearSpans[0];
-  out.push({ text: `h = ${h} mm`, at: [-320, h / 2, zFront], tone: 'dim' });
-  out.push({ text: `b_w = ${bw} mm`, at: [L + 320, h / 2, zFront], tone: 'dim' });
+  out.push({ text: `h = ${h} mm`, at: [-160, h / 2, zFront], tone: 'dim', side: 'left' });
+  out.push({ text: `b_w = ${bw} mm`, at: [L + 160, h / 2, zFront], tone: 'dim', side: 'right' });
   if (shape !== 'rect') out.push({ text: `b_eff = ${fmt(beff, 0)} mm`, at: [x1 + ln1 * 0.25, h + 140, zBack], tone: 'dim' });
   out.push({ text: `${lay.bottom.n}H${lay.bottom.dia} B`, at: [X[0] + inp.supportWidths[0] + inp.clearSpans[0] * 0.8, -700, zFront + 200], tone: 'bar' });
   for (const t of lay.top) out.push({ text: `${t.n}H${t.dia} T`, at: [X[t.atSupport] + inp.supportWidths[t.atSupport] / 2, h + 380, zBack], tone: 'top' });
-  if (lay.topFull.n > 0) out.push({ text: `${lay.topFull.n}H${lay.topFull.dia} T (full length)`, at: [L / 2, h + 560, zBack], tone: 'top' });
+  if (lay.topFull.n > 0) out.push({ text: `${lay.topFull.n}H${lay.topFull.dia} T (full length)`, at: [L / 2, h + 900, zBack], tone: 'top' });
   return out;
 }

@@ -5,12 +5,12 @@ import type { SectionDesign } from '../../engine/slab/types';
 import { bar, concrete, dimH, dimV, leader, PAL, poly } from './kit';
 import { c, svgOpen, text } from './util';
 
-const K = 0.6; // px per mm
+const K = 0.42; // px per mm
 const EXT = 50; // concrete drawn 50 mm past each side of the 1 m strip, with break lines
 const LEFT = 104;
-const RIGHT = 184;
-const TOP = 92;
-const BOTTOM = 70;
+const RIGHT = 190;
+const TOP = 100;
+const BOTTOM = 82;
 
 export const barLabel = (s: SectionDesign, layer: 1 | 2) => `H${s.dia} @ ${s.spacing} ${s.face === 'bottom' ? 'B' : 'T'}${layer}`;
 
@@ -34,9 +34,9 @@ export function sectionSvg(s: SectionDesign, h: number, cnom: number, opts: { cr
   const out: string[] = [svgOpen(W, H, `${s.name}: ${label}, h = ${h} mm, d = ${fmt(s.d, 0)} mm, c_nom = ${cnom} mm`)];
 
   // titles
-  out.push(text(LEFT, 24, s.name, { size: 16, weight: 700 }));
+  out.push(text(LEFT, 26, s.name, { size: 18, weight: 700 }));
   const crossName = opts.crossBars === 'other-direction' ? 'Bars in the other direction' : 'Distribution bars';
-  out.push(text(LEFT, 46, s.secondary.dia > 0 ? `${crossName} H${s.secondary.dia} @ ${s.secondary.spacing}` : 'Main bars only', { size: 13, fill: PAL.dim }));
+  out.push(text(LEFT, 50, s.secondary.dia > 0 ? `${crossName} H${s.secondary.dia} @ ${s.secondary.spacing}` : 'Main bars only', { size: 14.5, fill: PAL.dim }));
 
   // concrete: stipple inside, then the outline with a break line at each end
   out.push(concrete(xa + 9, yT, xb - xa - 18, yB - yT, { seed: 21, outline: false, density: 1.2 }));
@@ -63,22 +63,22 @@ export function sectionSvg(s: SectionDesign, h: number, cnom: number, opts: { cr
   for (let i = 0; i < n; i++) out.push(bar(x0 + (start + i * s.spacing) * K, yBar, r));
   // the bar mark, with a leader from the first bar
   const xFirst = x0 + start * K;
-  const yLabel = yT - 20;
-  out.push(leader(xFirst, yBar, xFirst + 26, yLabel, label, { size: 13.5, color: PAL.steel }));
+  const yLabel = yT - 22;
+  out.push(leader(xFirst, yBar, xFirst + 26, yLabel, label, { size: 15, color: PAL.steel }));
 
   // h on the left; d and c_nom on the right
-  out.push(dimV(xa - 22, yT, yB, `h = ${h}`, { side: 'left', from: xa }));
+  out.push(dimV(xa - 22, yT, yB, `h = ${h}`, { side: 'left', from: xa, size: 14 }));
   const xd = xb + 22;
   const yComp = bottom ? yT : yB;
-  out.push(dimV(xd, yComp, yBar, `d = ${fmt(s.d, 0)}`, { from: xb }));
+  out.push(dimV(xd, yComp, yBar, `d = ${fmt(s.d, 0)}`, { from: xb, size: 14 }));
   const yFace = bottom ? yB : yT;
   const yCover = fromTension(cnom);
-  out.push(dimV(xd + 58, yFace, yCover, `c_nom = ${cnom}`, { from: xb, size: 11.5 }));
+  out.push(dimV(xd + 72, yFace, yCover, `c_nom = ${cnom}`, { from: xb, size: 13 }));
 
   // the 1 m strip and the bar spacing
-  const yw = yB + 48;
-  out.push(dimH(x0, x0 + 1000 * K, yw, '1000 mm strip', { below: true, size: 12 }));
-  if (n > 1) out.push(dimH(xFirst, xFirst + s.spacing * K, yB + 12, `s = ${s.spacing}`, { below: true, size: 11 }));
+  const yw = yB + 54;
+  out.push(dimH(x0, x0 + 1000 * K, yw, '1000 mm strip', { below: true, size: 14 }));
+  if (n > 1) out.push(dimH(xFirst, xFirst + s.spacing * K, yB + 14, `s = ${s.spacing}`, { below: true, size: 13 }));
   out.push('</svg>');
   return out.join('');
 }

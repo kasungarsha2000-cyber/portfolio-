@@ -10,9 +10,12 @@ import { buildScene, disposeScene, homeView, sceneLabels, type LabelSpec } from 
 
 const TONE: Record<NonNullable<LabelSpec['tone']>, string> = { dim: '#1f2937', bar: '#2b3440', top: '#15803d' };
 
-/** A label drawn on a canvas (engineering subscripts included), shown as a sprite that faces the camera at a fixed screen size. */
+/**
+ * A label drawn on a canvas (engineering subscripts included), shown as a sprite that faces the camera at a fixed screen
+ * size: `height` is the label's height as a share of the view (see labelHeightFor).
+ */
 export function labelSprite(spec: LabelSpec, height: number): Sprite {
-  const px = 30;
+  const px = 36;
   const font = (size: number) => `700 ${size}px 'Plus Jakarta Sans', Arial, sans-serif`;
   const parts = richParts(spec.text);
   const probe = document.createElement('canvas').getContext('2d')!;
@@ -44,8 +47,10 @@ export function labelSprite(spec: LabelSpec, height: number): Sprite {
   tex.colorSpace = SRGBColorSpace;
   tex.anisotropy = 4;
   const sprite = new Sprite(new SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true, toneMapped: false, sizeAttenuation: false }));
-  sprite.scale.set((height * canvas.width) / canvas.height, height, 1);
+  sprite.userData.aspect = canvas.width / canvas.height;
+  sprite.scale.set(height * sprite.userData.aspect, height, 1);
   sprite.position.set(...spec.at);
+  if (spec.side) sprite.center.set(spec.side === 'right' ? 0 : 1, 0.5);
   sprite.renderOrder = 10;
   return sprite;
 }
@@ -63,6 +68,20 @@ export function addLights(scene: Scene): DirectionalLight {
   fill.position.set(-1, 0.4, -0.8);
   scene.add(fill);
   return sun;
+}
+
+/**
+ * The sprite height that draws a label `px` pixels tall in a view `viewHeight` pixels tall: a sprite that keeps its screen
+ * size spans P₁₁ × height of the 2-unit clip space.
+ */
+export function labelHeightFor(camera: PerspectiveCamera, px: number, viewHeight: number): number {
+  camera.updateProjectionMatrix();
+  return (2 * px) / (viewHeight * camera.projectionMatrix.elements[5]);
+}
+
+/** Every label at a new height (the view was resized). */
+export function scaleLabels(labels: Group, height: number): void {
+  for (const s of labels.children) s.scale.set(height * (s.userData.aspect ?? 1), height, 1);
 }
 
 /** Ground shadow and a faint 1 m grid under the model, the sun aimed at it, labels beside it. Returns the model's box. */
@@ -167,8 +186,9 @@ export function renderSnapshot(r: MemberResult, size: { width: number; height: n
     model = buildScene(r, { showLoads: false });
     scene.add(model);
     applyLook(model, { xray: true, cut: null });
-    const box = fitStage(model, r, stage, 0.032);
     const camera = new PerspectiveCamera(35, size.width / size.height, 10, 500000);
+    // labels 64 px tall in a 1000 px picture: about 11 pt text once the picture fills the PDF page width
+    const box = fitStage(model, r, stage, labelHeightFor(camera, size.height * 0.064, size.height));
     frame(camera, box, homeView(r));
     renderer.render(scene, camera);
     return canvas.toDataURL('image/png');

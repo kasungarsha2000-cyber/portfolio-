@@ -19,28 +19,28 @@ export function columnSectionSvg(r: ColumnResult): string {
   const { dia, n, nb, nh } = L.bars;
   const t = L.link.dia;
   const k = Math.min(330 / h, 250 / b);
-  const LEFT = 120;
-  const TOP = 92;
+  const LEFT = 130;
+  const TOP = 104;
   const x0 = LEFT;
   const x1 = x0 + h * k;
   const y0 = TOP;
   const y1 = y0 + b * k;
   const cx = (x0 + x1) / 2;
   const cy = (y0 + y1) / 2;
-  const W = x1 + 270;
-  const H = y1 + 96;
+  const W = x1 + 330;
+  const H = y1 + 124;
   const X = (y: number) => cx + y * k;
   const Y = (z: number) => cy - z * k;
   const out: string[] = [svgOpen(W, H, `Column section ${b} × ${h} mm with ${n}H${dia}, H${t} links, c_nom = ${fmt(cnom, 0)} mm`)];
-  out.push(text(20, 26, 'Column section', { size: 16, weight: 700 }));
-  out.push(text(20, 48, `b × h = ${b} × ${h} mm; ${n}H${dia}, A_s,prov = ${fmt(L.bars.AsProv, 0)} mm²`, { size: 13, fill: PAL.dim }));
+  out.push(text(20, 28, 'Column section', { size: 18, weight: 700 }));
+  out.push(text(20, 52, `b × h = ${b} × ${h} mm; ${n}H${dia}, A_s,prov = ${fmt(L.bars.AsProv, 0)} mm²`, { size: 14.5, fill: PAL.dim }));
 
   out.push(concrete(x0, y0, x1 - x0, y1 - y0, { seed: 41, density: 1.2 }));
   // principal axes (Figure 5.8)
   out.push(line(x0 - 22, cy, x1 + 26, cy, { stroke: PAL.faint, width: 0.8, dash: '10 3 2 3' }), arrow(x1 + 18, cy, x1 + 34, cy, { color: PAL.faint, width: 0.8, size: 6 }));
-  out.push(text(x1 + 38, cy + 4, 'y', { size: 12, fill: PAL.dim }));
+  out.push(text(x1 + 38, cy + 4, 'y', { size: 14, fill: PAL.dim }));
   out.push(line(cx, y1 + 20, cx, y0 - 24, { stroke: PAL.faint, width: 0.8, dash: '10 3 2 3' }), arrow(cx, y0 - 16, cx, y0 - 32, { color: PAL.faint, width: 0.8, size: 6 }));
-  out.push(text(cx + 6, y0 - 30, 'z', { size: 12, fill: PAL.dim }));
+  out.push(text(cx + 6, y0 - 30, 'z', { size: 14, fill: PAL.dim }));
 
   // link on its centre line, then the cross-ties
   const ci = (cnom + t / 2) * k;
@@ -69,16 +69,17 @@ export function columnSectionSvg(r: ColumnResult): string {
 
   // marks: a column of labels to the right of the section
   const xr = x1 + 52;
-  out.push(leader(X(Ybar), Y(Zbar), xr, y0 + 30, `${n}H${dia} (${nb} per b-face, ${nh} per h-face)`, { size: 13, color: PAL.steel }));
-  out.push(leader(x1 - ci, cy + (y1 - cy) * 0.55, xr, cy + 16, `H${t} links @ ${L.link.spacing} (${L.link.spacingEnd} at the ends)`, { size: 12, color: PAL.dim }));
-  if (L.link.ties) out.push(text(xr + 3, cy + 40, `${L.link.ties} cross-tie${L.link.ties > 1 ? 's' : ''} at every link`, { size: 12, fill: PAL.dim }));
+  out.push(leader(X(Ybar), Y(Zbar), xr, y0 + 30, `${n}H${dia} (${nb} per b-face, ${nh} per h-face)`, { size: 14.5, color: PAL.steel }));
+  out.push(leader(x1 - ci, cy + (y1 - cy) * 0.55, xr, cy + 16, `H${t} links @ ${L.link.spacing} (${L.link.spacingEnd} at the ends)`, { size: 14, color: PAL.dim }));
+  if (L.link.ties) out.push(text(xr + 3, cy + 40, `${L.link.ties} cross-tie${L.link.ties > 1 ? 's' : ''} at every link`, { size: 14, fill: PAL.dim }));
 
   // dimensions
-  out.push(dimH(x0, x1, y1 + 36, `h = ${h}`, { below: true, from: y1 + 4 }));
-  out.push(dimV(x0 - 30, y0, y1, `b = ${b}`, { side: 'left', from: x0 }));
+  out.push(dimH(x0, x1, y1 + 36, `h = ${h}`, { below: true, from: y1 + 4, size: 14 }));
+  out.push(dimV(x0 - 30, y0, y1, `b = ${b}`, { side: 'left', from: x0, size: 14 }));
   out.push(dimV(x1 + 14, y0, y0 + cnom * k, '', { from: x1 }));
-  out.push(text(x1 + 20, y0 - 6, `c_nom = ${fmt(cnom, 0)}`, { size: 11, fill: PAL.dim }));
-  out.push(text(20, H - 12, 'Drawn to scale; dimensions in mm. Axes as EN 1992-1-1 Figure 5.8: bending about z acts across h, about y across b.', { size: 11, fill: PAL.dim }));
+  out.push(text(x1 + 20, y0 - 8, `c_nom = ${fmt(cnom, 0)}`, { size: 13, fill: PAL.dim }));
+  out.push(text(20, H - 30, 'Drawn to scale; dimensions in mm. Axes as EN 1992-1-1 Figure 5.8:', { size: 13, fill: PAL.dim }));
+  out.push(text(20, H - 12, 'bending about z acts across h, about y across b.', { size: 13, fill: PAL.dim }));
   out.push('</svg>');
   return out.join('');
 }
@@ -90,9 +91,9 @@ export function columnElevationSvg(r: ColumnResult): string {
   const ts = 200; // floor thickness drawn (schematic)
   const stub = 250; // column drawn above and below the floors
   const total = l + 2 * ts + 2 * stub;
-  const ky = 470 / total;
+  const ky = 420 / total;
   const kx = Math.max(ky, 110 / h);
-  const TOP = 70;
+  const TOP = 76;
   const XC = 250;
   const colL = XC - (h * kx) / 2;
   const colR = XC + (h * kx) / 2;
@@ -100,9 +101,9 @@ export function columnElevationSvg(r: ColumnResult): string {
   const slabR = colR + 110;
   const yAt = (z: number) => TOP + (total - z) * ky; // z measured up from the bottom of the drawing
   const zBase = stub + ts; // top of the floor below = bottom of the clear height
-  const out: string[] = [svgOpen(640, TOP + total * ky + 80, `Column elevation, clear height ${l} mm, ${L.bars.n}H${L.bars.dia}, links H${L.link.dia}`)];
-  out.push(text(20, 26, 'Column elevation', { size: 16, weight: 700 }));
-  out.push(text(20, 48, `Clear height l = ${l} mm between the floors; drawn across h, not to scale across.`, { size: 13, fill: PAL.dim }));
+  const out: string[] = [svgOpen(700, TOP + total * ky + 84, `Column elevation, clear height ${l} mm, ${L.bars.n}H${L.bars.dia}, links H${L.link.dia}`)];
+  out.push(text(20, 26, 'Column elevation', { size: 18, weight: 700 }));
+  out.push(text(20, 52, `Clear height l = ${l} mm between the floors; drawn across h, not to scale across.`, { size: 14.5, fill: PAL.dim }));
 
   // concrete: column stub below, floor, column, floor, stub above
   out.push(concrete(colL, yAt(stub), colR - colL, stub * ky, { seed: 51, outline: false }));
@@ -136,18 +137,18 @@ export function columnElevationSvg(r: ColumnResult): string {
 
   // dimensions: clear height and the link zones on the right, the lap on the left
   const xd = slabR + 26;
-  out.push(dimV(xd + 120, yAt(zBase), yAt(zBase + l), `l = ${l}`, { from: slabR }));
+  out.push(dimV(xd + 146, yAt(zBase), yAt(zBase + l), `l = ${l}`, { from: slabR, size: 14 }));
   const zones: [number, number, string][] = [
     [0, L.link.bottomZone, `H${L.link.dia} @ ${L.link.spacingEnd}`],
     [L.link.bottomZone, l - L.link.endZone, `H${L.link.dia} @ ${L.link.spacing}`],
     [l - L.link.endZone, l, `H${L.link.dia} @ ${L.link.spacingEnd}`],
   ];
-  for (const [z1, z2, label] of zones) if (z2 - z1 > 1) out.push(dimV(xd, yAt(zBase + z1), yAt(zBase + z2), `${label} (${fmt(z2 - z1, 0)})`, { size: 11.5 }));
-  out.push(dimV(colL - 34, yAt(zBase), yAt(zLapTop), `lap ${fmt(L.lap, 0)}`, { side: 'left', from: colL, size: 11.5 }));
-  out.push(text(slabL, yAt(stub) + 16, 'floor below', { size: 11, fill: PAL.dim }));
-  out.push(text(slabL, yAt(zBase + l + ts) - 6, 'floor above', { size: 11, fill: PAL.dim }));
-  out.push(text(20, TOP + total * ky + 44, `Links close to ${L.link.spacingEnd} mm over ${fmt(L.link.endZone, 0)} mm below the floor above and over ${fmt(L.link.bottomZone, 0)} mm`, { size: 11, fill: PAL.dim }));
-  out.push(text(20, TOP + total * ky + 60, 'above the floor below (9.5.3(4)); dimensions in mm.', { size: 11, fill: PAL.dim }));
+  for (const [z1, z2, label] of zones) if (z2 - z1 > 1) out.push(dimV(xd, yAt(zBase + z1), yAt(zBase + z2), `${label} (${fmt(z2 - z1, 0)})`, { size: 13 }));
+  out.push(dimV(colL - 34, yAt(zBase), yAt(zLapTop), `lap ${fmt(L.lap, 0)}`, { side: 'left', from: colL, size: 13 }));
+  out.push(text(slabL, yAt(stub) + 16, 'floor below', { size: 13, fill: PAL.dim }));
+  out.push(text(slabL, yAt(zBase + l + ts) - 6, 'floor above', { size: 13, fill: PAL.dim }));
+  out.push(text(20, TOP + total * ky + 46, `Links close to ${L.link.spacingEnd} mm over ${fmt(L.link.endZone, 0)} mm below the floor above and over ${fmt(L.link.bottomZone, 0)} mm`, { size: 13, fill: PAL.dim }));
+  out.push(text(20, TOP + total * ky + 66, 'above the floor below (9.5.3(4)); dimensions in mm.', { size: 13, fill: PAL.dim }));
   out.push('</svg>');
   return out.join('');
 }

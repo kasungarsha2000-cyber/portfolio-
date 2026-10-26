@@ -247,6 +247,8 @@ export interface LabelSpec {
   /** mm, in the model's coordinates */
   at: [number, number, number];
   tone?: 'dim' | 'bar' | 'top';
+  /** the label sits to this side of the point (it grows away from the member); centred on it when not given */
+  side?: 'left' | 'right';
 }
 
 /** The span lengths, depth and bar marks the 3D view writes beside the model (kept out of the model itself). */
@@ -261,7 +263,7 @@ export function labelSpecs(r: SlabResult): LabelSpec[] {
     out.push(
       { text: `l_x = ${fmt(tw.lx / 1000, 2)} m`, at: [lx / 2, h + 160, ly + 80], tone: 'dim' },
       { text: `l_y = ${fmt(tw.ly / 1000, 2)} m`, at: [lx + 80, h + 160, ly * 0.72], tone: 'dim' },
-      { text: `h = ${h} mm`, at: [-120, h / 2, ly], tone: 'dim' },
+      { text: `h = ${h} mm`, at: [-120, h / 2, ly], tone: 'dim', side: 'left' },
       { text: `H${r.layout.bottom.dia} @ ${r.layout.bottom.spacing} B1`, at: [lx * 0.8, -420, ly + 200], tone: 'bar' },
       { text: `H${tw.bottomY.dia} @ ${tw.bottomY.spacing} B2`, at: [lx + 250, -450, ly * 0.1], tone: 'bar' },
     );
@@ -283,7 +285,7 @@ export function labelSpecs(r: SlabResult): LabelSpec[] {
   }
   for (let i = 0; i < n; i++)
     out.push({ text: `l_eff = ${fmt(r.layout.spans[i] / 1000, 2)} m`, at: [X[i] + inp.supportWidths[i] + inp.clearSpans[i] / 2, h + 170, W / 2 + 60], tone: 'dim' });
-  out.push({ text: `h = ${h} mm`, at: [-140, h / 2, W / 2], tone: 'dim' });
+  out.push({ text: `h = ${h} mm`, at: [-140, h / 2, W / 2], tone: 'dim', side: 'left' });
   if (r.layout.bottom.dia > 0)
     out.push({ text: `H${r.layout.bottom.dia} @ ${r.layout.bottom.spacing} B1`, at: [X[0] + inp.supportWidths[0] + inp.clearSpans[0] * 0.8, -200, W / 2 + 200], tone: 'bar' });
   for (const t of r.layout.top) out.push({ text: `H${t.dia} @ ${t.spacing} T1`, at: [X[t.atSupport] + inp.supportWidths[t.atSupport] / 2, h + 260, -W / 2], tone: 'top' });

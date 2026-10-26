@@ -48,12 +48,7 @@ function ColumnSectionPanel({ result }: { result: Extract<MemberResult, { kind: 
         <h3>{view === 'section' ? 'Cross-section' : 'Elevation'}</h3>
         <Chips label="Drawing" value={view} options={[{ value: 'section', label: 'Section' }, { value: 'elevation', label: 'Elevation' }]} onChange={setView} />
       </div>
-      <Figure
-        svg={svg}
-        caption={view === 'section'
-          ? 'Drawn to scale: the link with c_nom to its outer face, the bars inside it, and cross-ties where a bar is more than 150 mm from a held bar.'
-          : 'Between the floors: the starter bars lap with the column bars at the bottom, and the links close up near both floors and over the lap.'}
-      />
+      <Figure svg={svg} />
     </>
   );
 }
@@ -80,7 +75,7 @@ function SectionPanel({ result }: { result: Extract<MemberResult, { kind: 'beam'
       <Figure
         svg={svg}
         caption={result.kind === 'beam'
-          ? `At ${s.name.toLowerCase()}, drawn to scale: the links with c_nom to their outer face, the main bars inside them and the bars on the other face.`
+          ? undefined
           : `A 1 m wide strip cut across the ${s.face} bars, drawn to scale. Circles are the main bars at their spacing; ${crossBars === 'other-direction' ? 'the line is the bottom steel spanning the other way' : 'the line is the distribution steel'}.`}
       />
     </>

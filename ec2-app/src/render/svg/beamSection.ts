@@ -5,10 +5,10 @@ import { fmt } from '../../engine/report/format';
 import { bar, concrete, dimH, dimV, leader, PAL, poly } from './kit';
 import { c, svgOpen, text } from './util';
 
-const LEFT = 120;
-const RIGHT = 300;
-const TOP = 96;
-const BOTTOM = 84;
+const LEFT = 170;
+const RIGHT = 350;
+const TOP = 108;
+const BOTTOM = 96;
 /** widest flange drawn before it is shown broken, px */
 const MAX_W = 460;
 
@@ -45,8 +45,8 @@ export function beamSectionSvg(s: BeamSectionDesign, cnom: number, link: { dia: 
   const bottomTension = s.face === 'bottom';
   const kind = g.shape === 'rect' ? 'Rectangular beam' : `${g.shape}-beam`;
   const out: string[] = [svgOpen(W, H, `${s.name}: ${s.bars.n}H${s.bars.dia}, b_w = ${bw} mm, h = ${h} mm, c_nom = ${fmt(cnom, 0)} mm`)];
-  out.push(text(LEFT - 100, 24, s.name, { size: 16, weight: 700 }));
-  out.push(text(LEFT - 100, 46, `${kind}${flanged ? (spanFlange ? ', flange in compression' : ', flange in tension (web width used)') : ''}`, { size: 13, fill: PAL.dim }));
+  out.push(text(20, 26, s.name, { size: 18, weight: 700 }));
+  out.push(text(20, 50, `${kind}${flanged ? (spanFlange ? ', flange in compression' : ', flange in tension (web width used)') : ''}`, { size: 14.5, fill: PAL.dim }));
 
   // concrete: fill both parts without outlines, then one outline around the T/L/rectangle
   const fl = x0 - leftOut;
@@ -104,24 +104,24 @@ export function beamSectionSvg(s: BeamSectionDesign, cnom: number, link: { dia: 
   // labels in a column right of the section, clear of the c_nom dimension at the face and of d further out
   const xr = fr + 40;
   const away = bottomTension ? -1 : 1; // from the tension face towards the middle
-  out.push(leader(xs[xs.length - 1], yOuter, xr, yOuter + away * 30, `${s.bars.n}H${s.bars.dia} ${tFace}${s.bars.layers === 2 ? ` (2 layers: ${s.bars.perLayer} + ${n2})` : ''}`, { size: 13, color: PAL.steel }));
-  out.push(leader(xsC[xsC.length - 1], yComp, xr, yComp - away * 14, `${s.comp.n}H${s.comp.dia} ${cFace} (${compRole})`, { size: 12, color: PAL.steel }));
-  out.push(leader(x1 - ci, (yT + yB) / 2, xr, (yT + yB) / 2, `H${link.dia} @ ${link.spacing}, ${link.legs} legs`, { size: 12, color: PAL.dim }));
+  out.push(leader(xs[xs.length - 1], yOuter, xr, yOuter + away * 30, `${s.bars.n}H${s.bars.dia} ${tFace}${s.bars.layers === 2 ? ` (2 layers: ${s.bars.perLayer} + ${n2})` : ''}`, { size: 14.5, color: PAL.steel }));
+  out.push(leader(xsC[xsC.length - 1], yComp, xr, yComp - away * 14, `${s.comp.n}H${s.comp.dia} ${cFace} (${compRole})`, { size: 14, color: PAL.steel }));
+  out.push(leader(x1 - ci, (yT + yB) / 2, xr, (yT + yB) / 2, `H${link.dia} @ ${link.spacing}, ${link.legs} legs`, { size: 14, color: PAL.dim }));
 
   // dimensions: h and h_f on the left, c_nom at the tension face, d beyond the labels, b_w below, b_eff above
-  out.push(dimV(fl - 24, yT, yB, `h = ${h}`, { side: 'left', from: fl }));
-  if (flanged) out.push(dimV(fl - 70, yT, yT + hfPx, `h_f = ${g.hf}`, { side: 'left', from: fl, size: 11.5 }));
+  out.push(dimV(fl - 24, yT, yB, `h = ${h}`, { side: 'left', from: fl, size: 14 }));
+  if (flanged) out.push(dimV(fl - 86, yT, yT + hfPx, `h_f = ${g.hf}`, { side: 'left', from: fl, size: 13 }));
   const yCompFace = bottomTension ? yT : yB;
   const yCentroid = s.bars.layers === 2 ? yFromTension((h - s.d) * k) : yOuter;
-  out.push(dimV(fr + 230, yCompFace, yCentroid, `d = ${fmt(s.d, 0)}`, { from: fr }));
+  out.push(dimV(fr + 270, yCompFace, yCentroid, `d = ${fmt(s.d, 0)}`, { from: fr, size: 14 }));
   const yFace = bottomTension ? yB : yT;
   const yCov = yFromTension(cnom * k);
   out.push(dimV(fr + 16, yFace, yCov, '', { from: bottomTension ? x1 : fr }));
-  out.push(text(fr + 22, bottomTension ? yFace + 15 : yFace - 6, `c_nom = ${fmt(cnom, 0)}`, { size: 11, fill: PAL.dim }));
-  out.push(dimH(x0, x1, yB + 34, `b_w = ${bw}`, { below: true, from: yB + 4 }));
-  if (spanFlange) out.push(dimH(fl, fr, yT - 30, `b_eff = ${fmt(g.beff, 0)}${broken ? ' (flange broken)' : ''}`, { from: yT - 4, size: 12.5 }));
-  else if (flanged) out.push(text((fl + fr) / 2, yT - 12, 'flange in tension: the web width b_w is used', { anchor: 'middle', size: 11.5, fill: PAL.dim }));
-  out.push(text(LEFT - 100, H - 10, `Drawn to scale${broken ? ' (flange broken)' : ''}; dimensions in mm.`, { size: 11, fill: PAL.dim }));
+  out.push(text(fr + 22, bottomTension ? yFace + 17 : yFace - 7, `c_nom = ${fmt(cnom, 0)}`, { size: 13, fill: PAL.dim }));
+  out.push(dimH(x0, x1, yB + 36, `b_w = ${bw}`, { below: true, from: yB + 4, size: 14 }));
+  if (spanFlange) out.push(dimH(fl, fr, yT - 32, `b_eff = ${fmt(g.beff, 0)}${broken ? ' (flange broken)' : ''}`, { from: yT - 4, size: 14 }));
+  else if (flanged) out.push(text((fl + fr) / 2, yT - 12, 'flange in tension: the web width b_w is used', { anchor: 'middle', size: 13, fill: PAL.dim }));
+  out.push(text(20, H - 12, `Drawn to scale${broken ? ' (flange broken)' : ''}; dimensions in mm.`, { size: 13, fill: PAL.dim }));
   out.push('</svg>');
   return out.join('');
 }

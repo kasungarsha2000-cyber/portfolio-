@@ -1,8 +1,31 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { exportInputs, importInputs } from '../state/persist';
 import { Icon } from './icons';
 
 type Member = 'slab' | 'beam' | 'column';
+
+/**
+ * Keeps the model in view beside the inputs without a scrollbar of its own: it sticks under the site header when it fits
+ * the screen, and when it is taller it scrolls with the page until its bottom shows, then sticks there.
+ */
+function useStickyTop(ref: RefObject<HTMLElement>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const header = parseFloat(getComputedStyle(el).getPropertyValue('--ec2-top')) || 88;
+      el.style.top = `${Math.min(header + 8, window.innerHeight - el.offsetHeight - 16)}px`;
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [ref]);
+}
 
 /**
  * The design bench: the input sheet on the left and, beside it, the live model (passed as `preview`) that redraws as the
@@ -23,7 +46,9 @@ export function Workspace<F>({ member, form, onChange, reset, normalise, storage
   children: ReactNode;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const side = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState('');
+  useStickyTop(side);
   const fileName = `ec2-${member}-inputs.json`;
 
   const download = () => {
@@ -89,7 +114,7 @@ export function Workspace<F>({ member, form, onChange, reset, normalise, storage
         </div>
         {children}
       </div>
-      <div className="ec2-bench-side">{preview}</div>
+      <div className="ec2-bench-side" ref={side}>{preview}</div>
     </section>
   );
 }
