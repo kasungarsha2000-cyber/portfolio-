@@ -86,15 +86,15 @@ describe('workingRows: one relation per row, exam style', () => {
 });
 
 describe('workingTex', () => {
-  test('an aligned block, one relation per row, = signs lined up', () => {
+  test('an aligned block, one relation per row, = signs lined up, rows at 1.5 line spacing', () => {
     const tex = workingTex({ latexSymbolic: 'f_{cm} = f_{ck} + 8', latexSubstituted: 'f_{cm} = 30 + 8', result: { symbol: 'f_{cm}', value: 38, unit: 'MPa', digits: 0 } })!;
-    expect(tex).toBe('\\begin{aligned} f_{cm} &= f_{ck} + 8 \\\\ &= 30 + 8 \\\\ &= 38\\ \\mathrm{MPa} \\end{aligned}');
+    expect(tex).toBe('\\begin{aligned} f_{cm} &= f_{ck} + 8 \\\\[2pt] &= 30 + 8 \\\\[2pt] &= 38\\ \\mathrm{MPa} \\end{aligned}');
     const rows = tex.replace(/^\\begin\{aligned\}|\\end\{aligned\}$/g, '').split(/\\\\(?:\[[^\]]*\])?/);
     for (const row of rows) expect(relationCount(row)).toBe(1);
   });
   test('blocks are separated by a little space', () => {
     const tex = workingTex({ parts: [{ latexSymbolic: 'a = 1' }], latexSymbolic: 'b = 2' })!;
-    expect(tex).toContain('\\\\[6pt]');
+    expect(tex).toContain('\\\\[8pt]');
   });
   test('no working gives null', () => {
     expect(workingTex({})).toBeNull();

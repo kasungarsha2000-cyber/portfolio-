@@ -1874,8 +1874,10 @@ tr.is-fail .ec2-util-bar {
     font-weight: 700;
 }
 
+/* the equations follow this size: 14 px sets the maths at about 17 px, in step with the 14 px step titles */
 .ec2-working {
     margin: 6px 0 2px;
+    font-size: 14px;
 }
 
 .ec2-working .ec2-eq--display {

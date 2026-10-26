@@ -58,7 +58,7 @@ describe('calc sheet typography', () => {
     const subs = [...container.querySelectorAll('.ec2-step-note sub')].map((e) => e.textContent);
     expect(subs).toContain('ck,cube');
     const texs = [...container.querySelectorAll('[data-tex]')].map((e) => e.getAttribute('data-tex'));
-    expect(texs).toContain('\\begin{aligned} f_{cm} &= f_{ck} + 8 \\\\ &= 30 + 8 \\\\ &= 38\\ \\mathrm{MPa} \\end{aligned}');
+    expect(texs).toContain('\\begin{aligned} f_{cm} &= f_{ck} + 8 \\\\[2pt] &= 30 + 8 \\\\[2pt] &= 38\\ \\mathrm{MPa} \\end{aligned}');
   });
 });
 

@@ -101,9 +101,12 @@ export function workingRows(s: Working & { parts?: Working[]; compare?: Working 
 
 const rowTex = (r: Row) => (r.rel ? `${r.lhs} &${r.rel} ${r.rhs}`.trim() : `${r.lhs} &`);
 
-/** The working as one aligned TeX block, or null when there is nothing to show. */
+/**
+ * The working as one aligned TeX block, or null when there is nothing to show. Rows are 1.5 lines apart (MathJax sets
+ * them 1.3 em apart; 2pt more is 0.2 em), with a wider gap between blocks.
+ */
 export function workingTex(s: Working & { parts?: Working[]; compare?: Working }): string | null {
   const blocks = workingRows(s);
   if (blocks.length === 0) return null;
-  return `\\begin{aligned} ${blocks.map((b) => b.map(rowTex).join(' \\\\ ')).join(' \\\\[6pt] ')} \\end{aligned}`;
+  return `\\begin{aligned} ${blocks.map((b) => b.map(rowTex).join(' \\\\[2pt] ')).join(' \\\\[8pt] ')} \\end{aligned}`;
 }
