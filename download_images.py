@@ -13,6 +13,10 @@ IMAGE_MAP = {
     "service-eurocode-design": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=1200&q=85",   # Eurocode 2/3 reinforced concrete rebar & crane frame
     "service-australian-standards": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=85",# Australian Standards AS4100 modern steel tower superstructure
     "service-custom-inquiry": "https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=85",   # Structural engineer consulting workspace with CAD models
+    # Added 2026-11-28 (fetched pre-cropped at w=1200&h=750 via Unsplash's resizer, fm=jpg and fm=webp)
+    "service-structural-consultation": "https://images.unsplash.com/photo-1705579611777-ed5eced0a9e9?auto=format&fit=crop&w=1200&q=85", # Two engineers reviewing drawings at a desk
+    "service-eurocode-tutoring": "https://images.unsplash.com/photo-1758685734622-3e0a002b2f53?auto=format&fit=crop&w=1200&q=85",       # Lecturer writing formulas on a blackboard
+    "service-sap2000-tutoring": "https://images.unsplash.com/photo-1581092333203-42374bcf7d89?auto=format&fit=crop&w=1200&q=85",        # Engineer at a workstation with a 3D model on screen
 
     # Blog Posts
     "blog-rc-beam-slab-design": "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=1200&q=85",   # RC slab rebar placement
