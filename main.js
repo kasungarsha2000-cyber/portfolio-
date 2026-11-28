@@ -260,6 +260,26 @@ function sendContactForm() {
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
+/* ── EMAIL BUTTON (home page contact section) ──
+   The address lives in two data attributes and is joined only on click,
+   so it never appears as text on the page. Phones open their own mail
+   app; computers open Gmail's compose window in a new tab. */
+function emailTargets(u, d, isPhone) {
+  const addr = u + '@' + d;
+  const subject = 'Website%20enquiry';
+  return isPhone
+    ? 'mailto:' + addr + '?subject=' + subject
+    : 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(addr) + '&su=' + subject;
+}
+
+function openEmail(el) {
+  const isPhone = (navigator.userAgentData && navigator.userAgentData.mobile) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const url = emailTargets(el.dataset.u, el.dataset.d, isPhone);
+  if (isPhone) location.href = url;
+  else window.open(url, '_blank', 'noopener');
+}
+
 /* ── FAQ ACCORDION ── */
 function toggleFaq(item) {
   const wasOpen = item.classList.contains('open');
