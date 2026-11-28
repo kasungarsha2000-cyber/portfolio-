@@ -73,6 +73,26 @@ const SERVICE_FIELDS = {
     { id: 'numFloors',  label: 'Number of Floors', type: 'select', opts: ['1 storey','2 storeys','3 storeys','4–6 storeys','7–12 storeys','13+ storeys'] },
     { id: 'details',    label: 'Additional notes', type: 'textarea', ph: 'Soil classification, council requirements, site wind/snow data, special loads, timeline…' },
   ],
+  'Structural Consultation': [
+    { id: 'consultType', label: 'What do you need?', type: 'select', opts: ['Design review','Second opinion','Scheme / concept advice','Calculation check','Site issue (cracks, deflection…)','Other'] },
+    { id: 'material',    label: 'Structural Material', type: 'select', opts: ['Reinforced Concrete','Structural Steel','Timber','Masonry','Mixed / Composite','Not sure'] },
+    { id: 'docs',        label: 'Documents available', type: 'select', opts: ['Drawings + calculations','Drawings only','Photos / site notes','Nothing yet'] },
+    { id: 'details',     label: 'Your question', type: 'textarea', ph: 'Describe the structure and what you would like reviewed or advised on…' },
+  ],
+  'EC2 & EC3 Lectures and Tutoring': [
+    { id: 'ecTopic',  label: 'Topic', type: 'select', opts: ['EC2 — Concrete design','EC3 — Steel design','Both EC2 and EC3','Loads & combinations (EN 1990/1991)','Exam preparation'] },
+    { id: 'level',    label: 'Your level', type: 'select', opts: ['Undergraduate student','Postgraduate student','Graduate engineer','Practising engineer'] },
+    { id: 'format',   label: 'Format', type: 'select', opts: ['One-to-one','Small group (2–5)','Group lecture (6+)'] },
+    { id: 'sessions', label: 'Sessions needed', type: 'select', opts: ['1 session','2–4 sessions','5–10 sessions','Ongoing','Not sure'] },
+    { id: 'details',  label: 'Additional notes', type: 'textarea', ph: 'Your course or module, the topics you find hard, exam dates, preferred times…' },
+  ],
+  'SAP2000 Structural Design Tutoring': [
+    { id: 'sapLevel', label: 'SAP2000 experience', type: 'select', opts: ['Never used it','Beginner','Intermediate','Advanced'] },
+    { id: 'goal',     label: 'Main goal', type: 'select', opts: ['Learn SAP2000 from scratch','Final-year project / thesis model','Use SAP2000 at work','Check my model and results','Other'] },
+    { id: 'format',   label: 'Format', type: 'select', opts: ['One-to-one','Small group (2–5)','Group workshop (6+)'] },
+    { id: 'sessions', label: 'Sessions needed', type: 'select', opts: ['1 session','2–4 sessions','5–10 sessions','Ongoing','Not sure'] },
+    { id: 'details',  label: 'Additional notes', type: 'textarea', ph: 'The structure you want to model, deadlines, preferred times…' },
+  ],
   'Other / Custom Inquiry': [
     { id: 'budget',   label: 'Approximate Budget (USD)', type: 'select', opts: ['< $100','$100–$300','$300–$500','$500–$1,000','$1,000–$5,000','$5,000+','Not sure / flexible'] },
     { id: 'timeline', label: 'Required Turnaround', type: 'select', opts: ['< 1 week (rush)','1–2 weeks','2–4 weeks','1–2 months','Flexible'] },
@@ -357,7 +377,8 @@ function ensureQuotePopup() {
     'BIM Architectural Modeling', 'BIM Structural Modeling', 'BIM MEP Modeling',
     'Navisworks Clash Detection & Resolution', 'BIM Coordination',
     'Structural Design using SAP2000 & SpaceGass', 'Eurocode Structural Design',
-    'Australian Standards Design'
+    'Australian Standards Design', 'Structural Consultation',
+    'EC2 & EC3 Lectures and Tutoring', 'SAP2000 Structural Design Tutoring'
   ];
   const svcBtns = services.map(s => {
     const shortLabel = s
@@ -366,7 +387,10 @@ function ensureQuotePopup() {
       .replace('BIM MEP Modeling', 'BIM MEP')
       .replace('Navisworks Clash Detection & Resolution', 'Clash Detection')
       .replace('Structural Design using SAP2000 & SpaceGass', 'Structural Design')
-      .replace('Eurocode Structural Design', 'Eurocode Design');
+      .replace('Eurocode Structural Design', 'Eurocode Design')
+      .replace('Structural Consultation', 'Consultation')
+      .replace('EC2 & EC3 Lectures and Tutoring', 'EC2/EC3 Tutoring')
+      .replace('SAP2000 Structural Design Tutoring', 'SAP2000 Tutoring');
     return `<button class="pop-btn" type="button" data-service="${s.replace(/"/g,'&quot;')}" onclick="popSvcToggle(this,'${s.replace(/'/g,"\\'")}')">${shortLabel}</button>`;
   }).join('');
   const html = `
