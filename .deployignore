@@ -18,6 +18,9 @@ node_modules/
 .deployignore
 DEPLOY.md
 
+# Working notes for Claude Code (not part of the site)
+CLAUDE.md
+
 # Editor / OS junk
 .DS_Store
 Thumbs.db
