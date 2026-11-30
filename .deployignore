@@ -37,7 +37,7 @@ build/
 .vite/
 .cache/
 
-# Design docs and the EC2 app source (only the built ec2-design/ folder ships)
+# Design docs and the unused EC2 calculator source
 docs/
 ec2-app/
 

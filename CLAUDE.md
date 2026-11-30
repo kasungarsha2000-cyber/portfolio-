@@ -52,7 +52,7 @@ To add or rename a service, touch all of these: its `service-*.html` page; the c
 
 - Base rate is $30 USD per hour for every service.
 - "Free initial consultation" stays on the pricing page and service pages (the first short chat is free).
-- The Tools page and the EC2 banner on the home page were removed (Nov 2026). The old embedded calculator page `ec2-rc-design-guide.html` (+ `ec2-design/`, `ec2-app/`) is kept but unlinked; it is still listed in `sitemap.xml`.
+- The Tools page and the EC2 banner on the home page were removed (Nov 2026). The old embedded calculator page `ec2-rc-design-guide.html` and its built `ec2-design/` assets were deleted on 30 Nov 2026 at the owner's request (the live server redirects that URL to the lectures hub; see `DEPLOY.md`). Only the unused `ec2-app/` source remains in the repo, and it is never deployed.
 - The Eurocode calculator now lives as its own website in `D:\Other\EurocodeCalculator`.
 - Eurocode standards and their PDFs are copyrighted and private — never put them in this folder or on the server.
 

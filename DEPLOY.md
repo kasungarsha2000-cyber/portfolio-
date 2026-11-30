@@ -7,32 +7,44 @@ web server (nginx, Apache, Caddy) can serve it.
 
 Everything in this folder **except** the paths listed in `.deployignore`:
 
-- 42 `*.html` pages: home, services, pricing, blog, 16 service pages,
-  13 blog articles, 8 software guides, and the old (unlinked) EC2 guide page
+- 41 `*.html` pages: home, services, pricing, blog, 16 service pages,
+  13 blog articles and 8 software guides
 - `style.css`, `blog.css`, `service-detail.css`, `main.js`
 - `fonts/` (self-hosted Plus Jakarta Sans and Bebas Neue)
-- `images/` and `ec2-design/` (assets for the old EC2 guide page)
+- `images/`
 - `sitemap.xml`, `robots.txt`
 
 ## Option A — upload the ready-made zip (easiest)
 
 A packaged copy of exactly what the server needs is built into
-`release/` (for example `release/kasunsamarasinghe.com-site-2026-11-30.zip`).
+`release/V4.zip`.
 It contains only files the pages use.
 
 1. Upload the zip to the server (WinSCP, FileZilla, or `scp`):
    ```bash
-   scp release/kasunsamarasinghe.com-site-2026-11-30.zip user@server:/tmp/
+   scp release/V4.zip user@server:/tmp/
    ```
 2. On the server, back up the current site and unzip the new one into the web root:
    ```bash
    sudo cp -a /var/www/kasunsamarasinghe.com /var/www/kasunsamarasinghe.com.bak-$(date +%F)
-   sudo unzip -o /tmp/kasunsamarasinghe.com-site-2026-11-30.zip -d /var/www/kasunsamarasinghe.com
+   sudo unzip -o /tmp/V4.zip -d /var/www/kasunsamarasinghe.com
    sudo chown -R www-data:www-data /var/www/kasunsamarasinghe.com
    sudo nginx -t && sudo systemctl reload nginx
    ```
    `unzip -o` overwrites changed files. Old files that no longer exist locally
    stay on the server (harmless); use Option B if you want them removed.
+3. **One-time cleanup for this release (V4):** the old Eurocode calculator page
+   was removed from the site. Delete it from the server and redirect its old
+   address (it is indexed by Google) to the lectures page:
+   ```bash
+   sudo rm -f  /var/www/kasunsamarasinghe.com/ec2-rc-design-guide.html
+   sudo rm -rf /var/www/kasunsamarasinghe.com/ec2-design
+   ```
+   Then add this line inside the `server { listen 443 ... }` block (see below),
+   above the `location /` block, and reload nginx:
+   ```nginx
+   location = /ec2-rc-design-guide.html { return 301 /service-eurocode-tutoring.html; }
+   ```
 
 ## Option B — rsync from this folder
 
@@ -62,6 +74,9 @@ server {
 
     root /var/www/kasunsamarasinghe.com;
     index index.html;
+
+    # The old Eurocode calculator page was removed (Nov 2026)
+    location = /ec2-rc-design-guide.html { return 301 /service-eurocode-tutoring.html; }
 
     # Try file, then folder/index, then 404
     location / {
