@@ -5357,3 +5357,59 @@ a.nav-brand { min-height: 44px; }
 @media (max-width: 768px) {
     .dh-title { font-size: clamp(64px, 19vw, 104px); }
 }
+/* ── Why work with me (proof & trust) ── */
+.trust-section { background: var(--bg2); }
+.trust-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px;
+    max-width: 1100px;
+    margin: 40px auto 0;
+}
+.trust-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 28px 26px;
+    display: flex;
+    flex-direction: column;
+}
+.trust-card h3 { font-size: 19px; font-weight: 800; color: var(--black); margin-bottom: 18px; }
+.trust-creds { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-bottom: 22px; }
+.trust-creds li { display: flex; gap: 14px; align-items: flex-start; }
+.trust-ic {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--green-light);
+    color: #15803d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.trust-creds strong { display: block; font-size: 15px; font-weight: 700; color: var(--black); line-height: 1.35; }
+.trust-creds span:not(.trust-ic) { display: block; font-size: 13.5px; color: var(--gray); line-height: 1.5; margin-top: 2px; }
+.trust-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: auto; }
+.trust-link { font-size: 14px; font-weight: 700; color: #15803d; display: inline-flex; align-items: center; min-height: 44px; }
+.trust-link:hover { color: var(--green-hover); text-decoration: underline; }
+.trust-card--promise { background: linear-gradient(180deg, #f0fdf4 0%, #fff 70%); border-color: rgba(34, 197, 94, .35); }
+.trust-promises { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
+.trust-promises li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: #374151; line-height: 1.5; }
+.trust-check {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+.trust-cta { margin-top: auto; align-self: flex-start; }
+@media (max-width: 860px) {
+    .trust-grid { grid-template-columns: 1fr; margin-top: 28px; }
+    .trust-card { padding: 22px 20px; }
+}

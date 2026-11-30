@@ -27,6 +27,7 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 
 - Pages: `index.html` (home), `services.html`, `pricing.html`, `blog.html` + `blog-*.html`, `service-*.html` (one per service, template: `service-structural-design-review.html` + `service-detail.css`; hero = text left, 16:10 photo right), `software-*.html`.
 - Main nav on every page: Home, Services, **Lectures** (`service-eurocode-tutoring.html`, the lectures hub), Pricing, Blog, Contact. The footer has a "Lectures & Reviews" column; blog/software pages have a matching `blog-footer-links` row.
+- Home page: a "Why work with me" section (`#why-me`, after About) lists only real credentials and the site's existing commitments. Add testimonials there only when the owner supplies real ones with permission; never invent reviews.
 - Home page: a "Featured Services" section (`#lectures-reviews`) right under the hero highlights the lectures, design review, structural design and drawings.
 - SEO: every service page has Service/Course + BreadcrumbList + FAQPage JSON-LD (FAQ text must match the visible FAQ), `og:image` = its own photo, title under ~65 characters. The home page has one `@graph` (Person, WebSite, ProfessionalService with all services, FAQPage). `sitemap.xml` lists every page.
 - `main.js`: navigation, the WhatsApp quote popup (`ensureQuotePopup()`, `openQuotePopup(name)`), per-service popup questions (`SERVICE_FIELDS`), the contact form (`sendContactForm()`), and the Email button (`emailTargets()`, `openEmail()`).
