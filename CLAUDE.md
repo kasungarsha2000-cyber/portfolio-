@@ -18,7 +18,7 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 
 ## Deploying to the live server
 
-- `DEPLOY.md` explains it: rsync to the Ubuntu/nginx server, excluding everything in `.deployignore` (docs, ec2-app source, `.claude/`, this file…).
+- `DEPLOY.md` explains it: upload the zip built into `release/` (only files the pages use), or rsync to the Ubuntu/nginx server, excluding everything in `.deployignore` (docs, ec2-app source, `.claude/`, this file…).
 - The live site has **not** been updated with the November 2026 changes below — deploying is still to do.
 - nginx caches `.css` and `.js` for a year (`immutable`). Whenever you change `style.css`, `main.js`, `service-detail.css` or `blog.css`, bump the `?v=` on **every** page that loads it. Current value for all four: `?v=20261130c` (blog and software pages load only `blog.css`, no `main.js`).
 - When testing locally in an automated browser, use a fresh browser context: a cached `?v=` copy can hide your latest CSS.

@@ -5,26 +5,42 @@ web server (nginx, Apache, Caddy) can serve it.
 
 ## What ships to the server
 
-Everything in this folder **except** the paths listed in `.deployignore`.
-That means:
+Everything in this folder **except** the paths listed in `.deployignore`:
 
-- All `*.html` pages (index, services, pricing, blog, 9 service detail pages, 3 blog articles)
+- 42 `*.html` pages: home, services, pricing, blog, 16 service pages,
+  13 blog articles, 8 software guides, and the old (unlinked) EC2 guide page
 - `style.css`, `blog.css`, `service-detail.css`, `main.js`
-- `images/` folder
+- `fonts/` (self-hosted Plus Jakarta Sans and Bebas Neue)
+- `images/` and `ec2-design/` (assets for the old EC2 guide page)
 - `sitemap.xml`, `robots.txt`
 
-## Recommended: rsync
+## Option A — upload the ready-made zip (easiest)
 
-The simplest, fastest way. From this folder:
+A packaged copy of exactly what the server needs is built into
+`release/` (for example `release/kasunsamarasinghe.com-site-2026-11-30.zip`).
+It contains only files the pages use.
+
+1. Upload the zip to the server (WinSCP, FileZilla, or `scp`):
+   ```bash
+   scp release/kasunsamarasinghe.com-site-2026-11-30.zip user@server:/tmp/
+   ```
+2. On the server, back up the current site and unzip the new one into the web root:
+   ```bash
+   sudo cp -a /var/www/kasunsamarasinghe.com /var/www/kasunsamarasinghe.com.bak-$(date +%F)
+   sudo unzip -o /tmp/kasunsamarasinghe.com-site-2026-11-30.zip -d /var/www/kasunsamarasinghe.com
+   sudo chown -R www-data:www-data /var/www/kasunsamarasinghe.com
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+   `unzip -o` overwrites changed files. Old files that no longer exist locally
+   stay on the server (harmless); use Option B if you want them removed.
+
+## Option B — rsync from this folder
 
 ```bash
 rsync -avz --delete --exclude-from='.deployignore' ./ \
   user@server:/var/www/kasunsamarasinghe.com/
 ```
 
-- `-a` archive mode (preserves timestamps, permissions)
-- `-v` verbose
-- `-z` compress in transit
 - `--delete` removes files on the server that no longer exist locally
 - `--exclude-from='.deployignore'` skips everything listed there
 
@@ -52,7 +68,7 @@ server {
         try_files $uri $uri/ =404;
     }
 
-    # Long cache on static assets — bust with ?v= when you update
+    # Long cache on static assets — bust with ?v= when you update CSS/JS
     location ~* \.(css|js|png|jpe?g|svg|webp|woff2?)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
@@ -71,11 +87,24 @@ server {
 }
 ```
 
-## After the first deploy
+Because CSS/JS are cached for a year, every page loads them with a version
+stamp (`style.css?v=20261130c`). Bump it on every page whenever those files change.
+
+## After deploying
+
+1. Open https://kasunsamarasinghe.com/ in a private window and click through
+   Home, Services, Lectures, Pricing, Blog, and one service page.
+2. Google Search Console: verify the domain, submit
+   `https://kasunsamarasinghe.com/sitemap.xml`, and request indexing for the
+   new service pages (EC2/prestressed/EC3 lectures, design & drawing review,
+   structural drawings) and the HEC-HMS / HEC-RAS guides.
+3. Bing Webmaster Tools: import the site from Search Console (Bing also feeds
+   ChatGPT and Copilot search).
+
+## First-time server setup only
 
 1. Point the DNS A record for `kasunsamarasinghe.com` to your server IP.
-2. Get an HTTPS cert via Let's Encrypt:
+2. Get an HTTPS certificate via Let's Encrypt:
    ```bash
    sudo certbot --nginx -d kasunsamarasinghe.com -d www.kasunsamarasinghe.com
    ```
-3. Submit `https://kasunsamarasinghe.com/sitemap.xml` to Google Search Console.

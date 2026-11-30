@@ -49,3 +49,6 @@ ec2-app/
 test_urls.py
 download_images.py
 AGENTS.md
+
+# Built upload packages
+release/
