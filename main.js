@@ -632,14 +632,14 @@ document.addEventListener('keydown', e => {
 /* ── LIGHTBOX ── */
 const lbImages = [
   { src: 'images/arch-view.webp', caption: '2-Storey Residential Residence — Architectural Exterior 3D Render' },
-  { src: 'images/project1.jpg', caption: '2-Storey Residential BIM Model — 3D Structural Overview (Autodesk Revit LOD 350)' },
-  { src: 'images/project2.jpg', caption: '2-Storey Residential BIM Model — Ground Floor Architectural Plan' },
-  { src: 'images/project3.jpg', caption: '2-Storey Residential BIM Model — Front Exterior Elevation' },
-  { src: 'images/project4.jpg', caption: '2-Storey Residential BIM Model — Side Architectural Elevation' },
-  { src: 'images/project5.jpg', caption: '2-Storey Residential BIM Model — 3D Perspective & Spatial View' },
-  { src: 'images/project6.jpg', caption: '2-Storey Residential BIM Model — Cross-Sectional Building View' },
-  { src: 'images/project7.jpg', caption: '2-Storey Residential BIM Model — Interior Architectural Layout' },
-  { src: 'images/project8.jpg', caption: '2-Storey Residential BIM Model — Structural Reinforcement Detail' }
+  { src: 'images/project1.webp', caption: '2-Storey Residential BIM Model — 3D Structural Overview (Autodesk Revit LOD 350)' },
+  { src: 'images/project2.webp', caption: '2-Storey Residential BIM Model — Ground Floor Architectural Plan' },
+  { src: 'images/project3.webp', caption: '2-Storey Residential BIM Model — Front Exterior Elevation' },
+  { src: 'images/project4.webp', caption: '2-Storey Residential BIM Model — Side Architectural Elevation' },
+  { src: 'images/project5.webp', caption: '2-Storey Residential BIM Model — 3D Perspective & Spatial View' },
+  { src: 'images/project6.webp', caption: '2-Storey Residential BIM Model — Cross-Sectional Building View' },
+  { src: 'images/project7.webp', caption: '2-Storey Residential BIM Model — Interior Architectural Layout' },
+  { src: 'images/project8.webp', caption: '2-Storey Residential BIM Model — Structural Reinforcement Detail' }
 ];
 let lbCurrent = 0;
 
@@ -782,10 +782,21 @@ function initBimCarousel() {
   startAuto();
 }
 
+/* Start the carousel only when its section is near the screen. Cloning the slides
+   earlier makes the browser download every project image on page load. */
+function initBimCarouselWhenNear() {
+  const vp = document.getElementById('portCarouselViewport');
+  if (!vp) return;
+  if (!('IntersectionObserver' in window)) { initBimCarousel(); return; }
+  const near = new IntersectionObserver((entries, obs) => {
+    if (entries.some(e => e.isIntersecting)) { obs.disconnect(); initBimCarousel(); }
+  }, { rootMargin: '800px 0px' });
+  near.observe(vp);
+}
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initBimCarousel);
+  document.addEventListener('DOMContentLoaded', initBimCarouselWhenNear);
 } else {
-  initBimCarousel();
+  initBimCarouselWhenNear();
 }
 
 /* ── FLOATING PROFILE BADGES: ORGANIC DRIFT + DRAG + ELASTIC SPRING RECOIL ── */

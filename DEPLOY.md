@@ -123,3 +123,37 @@ stamp (`style.css?v=20261130c`). Bump it on every page whenever those files chan
    ```bash
    sudo certbot --nginx -d kasunsamarasinghe.com -d www.kasunsamarasinghe.com
    ```
+
+## If pages load slowly or some images/fonts don't load
+
+A test on 30 Nov 2026 (after V4 went live) found that **every file is on the
+server and served with the right type**, but downloads from the server stall
+part-way (a 120 KB image stopped at 65-98 KB; a 27 KB font took 19 s), HTTPS
+handshakes took up to 6 s, and only HTTP/1.1 is enabled. That is a server or
+network problem, not a website problem. Work through these on the server:
+
+1. **Is nginx throttling?**
+   ```bash
+   sudo nginx -T | grep -nE "limit_rate|limit_conn|limit_req|sendfile|http2|gzip"
+   ```
+   Remove any `limit_rate` / `limit_conn` lines you did not add on purpose.
+2. **Is it the network path (common cause of stalls at ~64 KB)?** Enable MTU
+   probing, which is safe and often fixes it:
+   ```bash
+   echo "net.ipv4.tcp_mtu_probing = 1" | sudo tee /etc/sysctl.d/99-mtu.conf
+   sudo sysctl --system
+   ```
+3. **Is the server overloaded or out of memory?** `uptime`, `free -h`, `top`.
+4. **Is a firewall rate-limiting?** `sudo ufw status verbose` (look for `LIMIT`),
+   `sudo fail2ban-client status`.
+5. **Turn on HTTP/2** so a browser fetches everything over one connection
+   (nginx 1.24): change `listen 443 ssl;` to `listen 443 ssl http2;`, then
+   `sudo nginx -t && sudo systemctl reload nginx`.
+6. **Make sure `www.kasunsamarasinghe.com` works**: its DNS points at the server,
+   so include it in the certificate (`sudo certbot --nginx -d kasunsamarasinghe.com
+   -d www.kasunsamarasinghe.com`) and redirect it to the main domain.
+
+**Easiest long-term fix:** put the site behind Cloudflare's free plan (change the
+domain's nameservers to Cloudflare, proxy the A records). Visitors then get the
+images, CSS and fonts from Cloudflare's nearby servers over HTTP/2/3, and the
+VPS only serves each file occasionally.
