@@ -12,3 +12,6 @@ Thumbs.db
 
 # Plan execution workspace (ledgers, previews, sample PDFs)
 .superpowers/
+
+# Browser-automation output (screenshots, console logs)
+.playwright-mcp/

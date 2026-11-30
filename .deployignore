@@ -43,3 +43,9 @@ ec2-app/
 
 # Plan execution workspace (superpowers)
 .superpowers/
+
+# Browser-automation output and local test helpers
+.playwright-mcp/
+test_urls.py
+download_images.py
+AGENTS.md

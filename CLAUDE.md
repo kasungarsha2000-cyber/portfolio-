@@ -6,7 +6,7 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 
 ## Run it locally
 
-- In Claude Code: start the preview named **portfolio** (`.claude/launch.json`) → http://localhost:8080/
+- In Claude Code: start the preview named **portfolio** (`.claude/launch.json`) → http://localhost:8080/. It runs `.claude/serve_nocache.py`, which sends no-cache headers so the browser always shows your latest edits.
 - By hand: `python -m http.server 8080` in this folder, then open http://localhost:8080/
 - Port 8080 is sometimes taken by another app on this PC; if so, use another port (e.g. 8091).
 
@@ -20,19 +20,24 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 
 - `DEPLOY.md` explains it: rsync to the Ubuntu/nginx server, excluding everything in `.deployignore` (docs, ec2-app source, `.claude/`, this file…).
 - The live site has **not** been updated with the November 2026 changes below — deploying is still to do.
-- nginx caches `.css` and `.js` for a year (`immutable`). Whenever you change `style.css` or `main.js`, bump the `?v=` on **every** page that loads it. Current values: `style.css?v=20261019`, `main.js?v=20261128` (16 pages load main.js; blog and software pages don't).
+- nginx caches `.css` and `.js` for a year (`immutable`). Whenever you change `style.css`, `main.js`, `service-detail.css` or `blog.css`, bump the `?v=` on **every** page that loads it. Current value for all four: `?v=20261130c` (blog and software pages load only `blog.css`, no `main.js`).
+- When testing locally in an automated browser, use a fresh browser context: a cached `?v=` copy can hide your latest CSS.
 
 ## How the site is put together
 
-- Pages: `index.html` (home), `services.html`, `pricing.html`, `blog.html` + `blog-*.html`, `service-*.html` (one per service, template: `service-structural-design.html` + `service-detail.css`), `software-*.html`.
+- Pages: `index.html` (home), `services.html`, `pricing.html`, `blog.html` + `blog-*.html`, `service-*.html` (one per service, template: `service-structural-design-review.html` + `service-detail.css`; hero = text left, 16:10 photo right), `software-*.html`.
+- Main nav on every page: Home, Services, **Lectures** (`service-eurocode-tutoring.html`, the lectures hub), Pricing, Blog, Contact. The footer has a "Lectures & Reviews" column; blog/software pages have a matching `blog-footer-links` row.
+- Home page: a "Featured Services" section (`#lectures-reviews`) right under the hero highlights the lectures, design review, structural design and drawings.
+- SEO: every service page has Service/Course + BreadcrumbList + FAQPage JSON-LD (FAQ text must match the visible FAQ), `og:image` = its own photo, title under ~65 characters. The home page has one `@graph` (Person, WebSite, ProfessionalService with all services, FAQPage). `sitemap.xml` lists every page.
 - `main.js`: navigation, the WhatsApp quote popup (`ensureQuotePopup()`, `openQuotePopup(name)`), per-service popup questions (`SERVICE_FIELDS`), the contact form (`sendContactForm()`), and the Email button (`emailTargets()`, `openEmail()`).
 - `index.html` has its **own hard-coded quote popup**, so popup changes must be made there as well as in `main.js`.
-- Brand: green `#22c55e`, Plus Jakarta Sans. Logo files in `images/logo/` must never be altered (`docs/brand/README.md`).
+- Brand: green `#22c55e`, Plus Jakarta Sans (self-hosted in `fonts/` with Bebas Neue; no Google Fonts requests; `@font-face` rules at the top of `style.css` and `blog.css`, plus metric-matched fallback faces that prevent layout shift). Logo files in `images/logo/` must never be altered (`docs/brand/README.md`).
 - Images: free Unsplash photos; `download_images.py` records each source. Service photos are 16:10.
+- Software logos in `images/logos/` are the official marks (Revit/AutoCAD lockups and Autodesk wordmark from Wikimedia Commons, SAP2000 from csiamerica.com, SPACE GASS from spacegass.com). Do not replace them with drawn imitations.
 
-## Services (11 + custom inquiry)
+## Services (16 + custom inquiry)
 
-BIM Architectural, BIM Structural, BIM MEP, Clash Detection, BIM Coordination, Structural Design (SAP2000 & SpaceGass), Eurocode Design, Australian Standards, **Structural Consultation**, **EC2 & EC3 Lectures and Tutoring**, **SAP2000 Structural Design Tutoring** (the last three added 28 Nov 2026, $30 USD/hour).
+BIM Architectural, BIM Structural, BIM MEP, Clash Detection, BIM Coordination, Structural Design (SAP2000 & SpaceGass), Eurocode Design, Australian Standards, Structural Consultation, EC2 & EC3 Lectures and Tutoring (the lectures hub), SAP2000 Structural Design Tutoring, and — added 30 Nov 2026 and highlighted as "Featured" — **EC2 Reinforced Concrete Design Lectures**, **Prestressed Concrete Design Lectures**, **EC3 Steel Design Lectures**, **Structural Design & Drawing Review**, **Structural Design Drawings** (all $30 USD/hour).
 
 To add or rename a service, touch all of these: its `service-*.html` page; the card and the JSON-LD list in `services.html`; the price card in `pricing.html`; the `services` list, short label and `SERVICE_FIELDS` entry in `main.js`; the hard-coded popup buttons, the contact-form picker and the "View All N Services" button in `index.html`; `sitemap.xml`. Use the exact same service name everywhere — the popup preselects by exact name.
 
@@ -53,7 +58,7 @@ To add or rename a service, touch all of these: its `service-*.html` page; the c
 
 - Deploy the November 2026 changes to the live server.
 - Group tutoring reads as a flat $30/hour for the whole group — confirm the intended group pricing or reword.
-- The three newest service photos (`images/service-structural-consultation.*`, `service-eurocode-tutoring.*`, `service-sap2000-tutoring.*`) are 73–163 KB, heavier than the others; could be re-encoded to 960×600.
-- `sitemap.xml` `lastmod` for the home, services and pricing pages is still 2026-08-04.
-- The home page `hasOfferCatalog` JSON-LD lists only 6 services.
+- After deploying: verify the domain in Google Search Console, submit `sitemap.xml`, and request indexing for the five new service pages.
+- nginx: make sure gzip/brotli is on for HTML, CSS, JS and SVG (Lighthouse flagged uncompressed text locally; check on the live server).
+- Blog and software page titles/descriptions are often longer than Google shows (70+/165+ characters); trim when those pages are next edited.
 - The owner plans "major changes" to the portfolio next.

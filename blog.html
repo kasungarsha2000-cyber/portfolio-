@@ -3,24 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog — BIM &amp; Structural Engineering Insights | Kasun Samarasinghe</title>
-    <meta name="description" content="In-depth articles on BIM modeling, Navisworks clash detection, and structural design codes (Eurocode &amp; Australian Standards) by structural engineer Kasun Samarasinghe.">
+    <title>Structural Engineering &amp; Eurocode Design Blog — EC2, EC3 &amp; BIM Guides | Kasun Samarasinghe</title>
+    <meta name="description" content="Practical guides on Eurocode 2 concrete, Eurocode 3 steel connections, Eurocode 7 foundations, wind and seismic loads, BIM and clash detection.">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="theme-color" content="#22c55e">
     <link rel="canonical" href="https://kasunsamarasinghe.com/blog.html">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://kasunsamarasinghe.com/blog.html">
     <meta property="og:title" content="Blog — BIM & Structural Engineering Insights">
-    <meta property="og:description" content="In-depth articles on BIM modeling, Navisworks clash detection, and structural design codes by structural engineer Kasun Samarasinghe.">
+    <meta property="og:description" content="Practical guides on Eurocode 2 concrete, Eurocode 3 steel connections, Eurocode 7 foundations, wind and seismic loads, BIM and clash detection.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/blog-structural-design.jpg">
     <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Blog — BIM & Structural Engineering Insights">
-    <meta name="twitter:description" content="In-depth articles on BIM modeling, Navisworks clash detection, and structural design codes by structural engineer Kasun Samarasinghe.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/blog-structural-design.jpg">
+    <meta name="twitter:description" content="Practical guides on Eurocode 2 concrete, Eurocode 3 steel connections, Eurocode 7 foundations, wind and seismic loads, BIM and clash detection.">
     <link rel="icon" type="image/svg+xml" href="images/logo/ks-favicon.svg">
     <link rel="alternate icon" type="image/png" sizes="32x32" href="images/logo/ks-icon-32.png">
     <link rel="apple-touch-icon" href="images/logo/ks-apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261019">
+    <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/plus-jakarta-sans-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=20261130c">
     <style>
         .page-hero {
             padding: 120px 60px 40px;
@@ -39,29 +42,31 @@
 <body>
 
     <nav class="navbar scrolled" id="mainNav">
-        <div class="nav-brand">
+        <a href="index.html" class="nav-brand" aria-label="Kasun Samarasinghe — home">
             <img src="images/logo/ks-logo-green-white.svg" alt="KS — Kasun Samarasinghe logo" class="nav-logo-img logo-on-dark" width="50" height="34">
             <img src="images/logo/ks-logo-green-black.svg" alt="" aria-hidden="true" class="nav-logo-img logo-on-light" width="50" height="34">
             <div class="nav-brand-text">
                 <span class="nav-name">STRUCTURAL ENGINEER</span>
                 <span class="nav-sub">Kasun Samarasinghe</span>
             </div>
-        </div>
+        </a>
                 <ul class="nav-links">
             <li><a href="index.html">Home</a></li>
             <li><a href="services.html">Services</a></li>
+            <li><a href="service-eurocode-tutoring.html">Lectures</a></li>
             <li><a href="pricing.html">Pricing</a></li>
             <li><a href="blog.html" style="color:#22c55e;font-weight:700">Blog</a></li>
             <li><a href="index.html#contact">Contact</a></li>
         </ul>
         <a href="#" onclick="openQuotePopup(); return false;" class="nav-cta">Hire Me →</a>
-        <button class="hamburger" id="hamburger" aria-label="Menu">
+        <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-controls="mobileNav" aria-expanded="false">
             <span></span><span></span><span></span>
         </button>
     </nav>
         <div class="mobile-nav" id="mobileNav">
         <a href="index.html">Home</a>
         <a href="services.html">Services</a>
+        <a href="service-eurocode-tutoring.html">Lectures</a>
         <a href="pricing.html">Pricing</a>
         <a href="blog.html" style="color:#22c55e;font-weight:700">Blog</a>
         <a href="index.html#contact">Contact</a>
@@ -83,11 +88,12 @@
     </header>
 
     <section id="blog" class="section blog-section" style="padding-top:20px;">
+        <h2 id="articles-h" class="sr-only">All articles</h2>
         <div class="blog-grid">
             <article class="blog-card reveal">
                 <a href="blog-what-is-bim.html" class="blog-card-img-link" aria-label="Read: What Is BIM?">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-bim-overview.jpg" alt="3D BIM architectural model of a multi-storey building rendered in Autodesk Revit" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-bim-overview.jpg" alt="3D BIM architectural model of a multi-storey building rendered in Autodesk Revit" class="blog-card-img" width="960" height="600" fetchpriority="high" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -109,7 +115,7 @@
             <article class="blog-card reveal">
                 <a href="blog-clash-detection.html" class="blog-card-img-link" aria-label="Read: Clash Detection guide">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-clash-detection.jpg" alt="Engineers reviewing Navisworks clash detection results on a large monitor in a construction office" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-clash-detection.jpg" alt="Engineers reviewing Navisworks clash detection results on a large monitor in a construction office" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -131,7 +137,7 @@
             <article class="blog-card reveal">
                 <a href="blog-eurocode-vs-australian-standards.html" class="blog-card-img-link" aria-label="Read: Eurocode vs Australian Standards">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-structural-design.jpg" alt="Structural engineering drawings, calculations and blueprints on a desk" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-structural-design.jpg" alt="Structural engineering drawings, calculations and blueprints on a desk" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -153,7 +159,7 @@
             <article class="blog-card reveal">
                 <a href="blog-rc-beam-slab-design-eurocode-2.html" class="blog-card-img-link" aria-label="Read: RC Beam & Slab Design Eurocode 2">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-rc-beam-slab-design.webp" alt="Reinforced concrete beam and floor slab rebar layout" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-rc-beam-slab-design.webp" alt="Reinforced concrete beam and floor slab rebar layout" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -175,7 +181,7 @@
             <article class="blog-card reveal">
                 <a href="blog-structural-steel-connection-design.html" class="blog-card-img-link" aria-label="Read: Structural Steel Connection Design Eurocode 3">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-steel-connection-design.webp" alt="Structural steel moment connection detailing" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-steel-connection-design.webp" alt="Structural steel moment connection detailing" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -197,7 +203,7 @@
             <article class="blog-card reveal">
                 <a href="blog-shallow-foundation-design-eurocode-7.html" class="blog-card-img-link" aria-label="Read: Shallow Foundation Design Eurocode 7">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-shallow-foundation-design.webp" alt="Shallow foundation pad footing structural design" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-shallow-foundation-design.webp" alt="Shallow foundation pad footing structural design" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -219,7 +225,7 @@
             <article class="blog-card reveal">
                 <a href="blog-retaining-wall-design-eurocode-7.html" class="blog-card-img-link" aria-label="Read: Retaining Wall Design Eurocode 7">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-retaining-wall-design.webp" alt="Cantilever retaining wall stability and structural design" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-retaining-wall-design.webp" alt="Cantilever retaining wall stability and structural design" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -241,7 +247,7 @@
             <article class="blog-card reveal">
                 <a href="blog-wind-load-calculation-eurocode-1.html" class="blog-card-img-link" aria-label="Read: Wind Load Calculation Eurocode 1">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-wind-load-calculation.webp" alt="Wind load pressure distribution on high-rise structure" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-wind-load-calculation.webp" alt="Wind load pressure distribution on high-rise structure" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -263,7 +269,7 @@
             <article class="blog-card reveal">
                 <a href="blog-seismic-design-eurocode-8.html" class="blog-card-img-link" aria-label="Read: Seismic Design Eurocode 8">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-seismic-design.webp" alt="Seismic response simulation on shear wall structure" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-seismic-design.webp" alt="Seismic response simulation on shear wall structure" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -285,7 +291,7 @@
             <article class="blog-card reveal">
                 <a href="blog-mep-coordination-best-practices.html" class="blog-card-img-link" aria-label="Read: MEP BIM Coordination Best Practices">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-mep-coordination.webp" alt="Complex 3D MEP ductwork and pipework coordination model" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-mep-coordination.webp" alt="Complex 3D MEP ductwork and pipework coordination model" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -307,7 +313,7 @@
             <article class="blog-card reveal">
                 <a href="blog-scan-to-bim-point-cloud.html" class="blog-card-img-link" aria-label="Read: Scan-to-BIM Point Cloud Guide">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-scan-to-bim.webp" alt="3D point cloud laser scan overlay with parametric Revit BIM structural frame" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-scan-to-bim.webp" alt="3D point cloud laser scan overlay with parametric Revit BIM structural frame" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -329,7 +335,7 @@
             <article class="blog-card reveal">
                 <a href="blog-lod-levels-explained.html" class="blog-card-img-link" aria-label="Read: BIM LOD Levels Explained">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-lod-levels.webp" alt="Progressive BIM Level of Development representation" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-lod-levels.webp" alt="Progressive BIM Level of Development representation" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -351,7 +357,7 @@
             <article class="blog-card reveal">
                 <a href="blog-iso-19650-cde-workflow.html" class="blog-card-img-link" aria-label="Read: ISO 19650 CDE Workflows">
                     <div class="blog-card-img-wrap">
-                        <img src="images/blog-iso-19650-cde.webp" alt="ISO 19650 Information Management Common Data Environment cloud architecture diagram" class="blog-card-img" loading="lazy" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
+                        <img src="images/blog-iso-19650-cde.webp" alt="ISO 19650 Information Management Common Data Environment cloud architecture diagram" class="blog-card-img" width="960" height="600" loading="lazy" decoding="async" onerror="this.closest('.blog-card-img-wrap').classList.add('blog-img-fallback')">
                     </div>
                 </a>
                 <div class="blog-card-body">
@@ -395,9 +401,17 @@
                 <a href="index.html#portfolio">Portfolio</a>
             </div>
             <div class="footer-nav">
+                <div class="fn-title">Lectures &amp; Reviews</div>
+                <a href="service-ec2-concrete-design-lectures.html">EC2 Concrete Design Lectures</a>
+                <a href="service-prestressed-concrete-lectures.html">Prestressed Concrete Lectures</a>
+                <a href="service-ec3-steel-design-lectures.html">EC3 Steel Design Lectures</a>
+                <a href="service-structural-design-review.html">Design &amp; Drawing Review</a>
+                <a href="service-structural-drawings.html">Structural Drawings</a>
+            </div>
+            <div class="footer-nav">
                 <div class="fn-title">Contact</div>
                 <a href="index.html#contact">Get a Quote</a>
-                <a href="index.html#pricing">Pricing</a>
+                <a href="pricing.html">Pricing</a>
                 <a href="index.html#faq">FAQ</a>
                 <a href="https://www.linkedin.com/in/kasun-samarasinghe" target="_blank" rel="noopener">LinkedIn</a>
             </div>
@@ -409,7 +423,7 @@
     </footer>
 
     <!-- ═══════════════ MOBILE FLOATING NAV DOCK ═══════════════ -->
-    <div class="mobile-nav-dock">
+    <nav class="mobile-nav-dock" aria-label="Quick links">
         <a href="index.html" class="dock-item">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>Home</span>
@@ -430,8 +444,8 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span>Hire</span>
         </a>
-    </div>
+    </nav>
 
-<script src="main.js?v=20261128"></script>
+<script src="main.js?v=20261130c"></script>
 </body>
 </html>

@@ -17,6 +17,13 @@ IMAGE_MAP = {
     "service-structural-consultation": "https://images.unsplash.com/photo-1705579611777-ed5eced0a9e9?auto=format&fit=crop&w=1200&q=85", # Two engineers reviewing drawings at a desk
     "service-eurocode-tutoring": "https://images.unsplash.com/photo-1758685734622-3e0a002b2f53?auto=format&fit=crop&w=1200&q=85",       # Lecturer writing formulas on a blackboard
     "service-sap2000-tutoring": "https://images.unsplash.com/photo-1581092333203-42374bcf7d89?auto=format&fit=crop&w=1200&q=85",        # Engineer at a workstation with a 3D model on screen
+    # Added 2026-11-30 (fetched pre-cropped at w=960&h=600 via Unsplash's resizer, fm=jpg and fm=webp, q=50-70).
+    # The three 2026-11-28 photos above were re-fetched the same way at 960x600 to cut their file size.
+    "service-ec2-concrete-lectures": "https://images.unsplash.com/photo-1530863506128-dc9eb5c3e0fc?auto=format&fit=crop&w=1200&q=85",        # Worm's-eye view of a column rebar cage
+    "service-prestressed-concrete-lectures": "https://images.unsplash.com/photo-1734183541805-16e4f9b9cc03?auto=format&fit=crop&w=1200&q=85", # Underside of a bridge with precast girders
+    "service-ec3-steel-lectures": "https://images.unsplash.com/photo-1781157076377-3c17f8c365ee?auto=format&fit=crop&w=1200&q=85",           # Blue bolted steel beam-to-column connection
+    "service-structural-design-review": "https://images.unsplash.com/photo-1772442198624-4fc4d7281e89?auto=format&fit=crop&w=1200&q=85",     # Man reviewing drawings
+    "service-structural-drawings": "https://images.unsplash.com/photo-1721244654394-36a7bc2da288?auto=format&fit=crop&w=1200&q=85",          # Blueprint section of a multi-storey building
 
     # Blog Posts
     "blog-rc-beam-slab-design": "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=1200&q=85",   # RC slab rebar placement

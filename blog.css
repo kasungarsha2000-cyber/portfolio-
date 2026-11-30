@@ -2,11 +2,86 @@
    blog.css — shared styles for all blog post pages
    ============================================================ */
 
+/* Self-hosted Google Fonts (SIL Open Font License): Plus Jakarta Sans + Bebas Neue, latin and latin-ext only */
+/* latin-ext */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/bebas-neue-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/bebas-neue-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(fonts/plus-jakarta-sans-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(fonts/plus-jakarta-sans-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(fonts/plus-jakarta-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(fonts/plus-jakarta-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Metric-matched fallback so text keeps its size while Plus Jakarta Sans loads (prevents layout shift) */
+@font-face {
+    font-family: 'Plus Jakarta Sans Fallback';
+    src: local('Arial'), local('ArialMT'), local('Helvetica');
+    font-weight: 100 549;
+    size-adjust: 104.9%;
+    ascent-override: 98.9%;
+    descent-override: 21.2%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: 'Plus Jakarta Sans Fallback';
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold');
+    font-weight: 550 1000;
+    size-adjust: 87.5%;
+    ascent-override: 118.6%;
+    descent-override: 25.4%;
+    line-gap-override: 0%;
+}
 :root {
     --green: #00c566;
     --green-dark: #00a855;
     --dark: #0d1117;
-    --font: 'Plus Jakarta Sans', sans-serif;
+    --font: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', sans-serif;
 }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -189,7 +264,7 @@ body {
     margin: 0 auto;
     padding: 72px 48px;
     display: grid;
-    grid-template-columns: 1fr 310px;
+    grid-template-columns: minmax(0, 1fr) 310px;
     gap: 72px;
     align-items: start;
 }
@@ -346,6 +421,7 @@ body {
     border: 1px solid #e5e7eb;
 }
 
+.sidebar-toc h2,
 .sidebar-toc h4 {
     font-size: 11px;
     font-weight: 700;
@@ -402,6 +478,7 @@ body {
 
 .sidebar-cta-icon { font-size: 30px; margin-bottom: 14px; }
 
+.sidebar-cta h3,
 .sidebar-cta h4 {
     font-size: 17px;
     font-weight: 800;
@@ -595,7 +672,7 @@ body {
 
 /* ── RESPONSIVE ── */
 @media(max-width:960px) {
-    .blog-container { grid-template-columns: 1fr; padding: 52px 28px; gap: 0; }
+    .blog-container { grid-template-columns: minmax(0, 1fr); padding: 52px 28px; gap: 0; }
     .blog-sidebar { position: static; margin-top: 48px; }
     .blog-feat-wrap { height: 320px; }
     .blog-hero { padding: 64px 28px 48px; }
@@ -622,3 +699,117 @@ body {
     .blog-cta-btns { flex-direction: column; align-items: center; }
     .blog-footer { flex-direction: column; text-align: center; }
 }
+
+
+/* ============================================================
+   NOVEMBER 2026 — mobile fixes & footer links
+   ============================================================ */
+.blog-article { min-width: 0; overflow-wrap: break-word; }
+.blog-article img, .blog-article svg, .blog-article video { max-width: 100%; height: auto; }
+
+/* Phones/tablets: nav links stay reachable as a scrollable second row */
+@media (max-width: 960px) {
+    .blog-nav { flex-wrap: wrap; height: auto; padding: 10px 20px 0; row-gap: 4px; }
+    .blog-nav-links {
+        display: flex;
+        position: static;
+        transform: none;
+        order: 3;
+        width: 100%;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .blog-nav-links::-webkit-scrollbar { display: none; }
+    .blog-nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 14px; white-space: nowrap; }
+    .blog-nav-brand, .blog-nav-cta { min-height: 44px; }
+}
+
+/* Wide tables scroll inside the article instead of widening the page */
+@media (max-width: 760px) {
+    .blog-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+}
+
+/* Larger tap targets in the table of contents and related links */
+@media (max-width: 960px) {
+    .toc-list a, .blog-sidebar a { min-height: 44px; display: flex; align-items: center; }
+}
+
+.blog-footer-links {
+    background: #0d1117;
+    border-top: 1px solid rgba(255, 255, 255, .06);
+    padding: 28px 48px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+}
+.blog-footer-links a {
+    color: rgba(255, 255, 255, .7);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.blog-footer-links a:hover { color: var(--green); }
+.blog-footer span { color: rgba(255, 255, 255, .55); }
+@media (max-width: 600px) { .blog-footer-links { padding: 20px 20px 4px; gap: 0 18px; } }
+
+a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.blog-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.mobile-nav-dock .dock-item { min-height: 44px; }
+/* Mobile floating dock (blog pages do not load style.css, so it is defined here too) */
+.mobile-nav-dock { display: none; }
+@media (max-width: 768px) {
+    .mobile-nav-dock {
+        display: flex;
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+        max-width: 440px;
+        background: rgba(15, 23, 42, .9);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, .15);
+        border-radius: 50px;
+        padding: 6px 8px;
+        justify-content: space-around;
+        align-items: center;
+        z-index: 999;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+    }
+    .mobile-nav-dock .dock-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 44px;
+        color: rgba(255, 255, 255, .7);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 16px;
+        text-decoration: none;
+    }
+    .mobile-nav-dock .dock-item:hover { color: var(--green); }
+    .mobile-nav-dock .dock-cta { background: var(--green); color: #000 !important; padding: 6px 14px; border-radius: 50px; }
+    body { padding-bottom: 76px; }
+}
+
+/* Small phones: keep the logo and the quote button on one row */
+@media (max-width: 600px) {
+    .blog-nav-brand { font-size: 13px; gap: 8px; }
+    .blog-nav-brand img { width: 36px; height: auto; }
+    .blog-nav-cta { padding: 8px 14px; font-size: 12.5px; min-height: 40px; }
+}
+/* Contrast (WCAG AA) for small text */
+.sidebar-toc h2, .sidebar-toc h4 { color: #4b5563; }
+.rel-cat, .rel-link { color: #047857; }
+/* Step titles in article process lists keep their compact size (now h3 for correct heading order) */
+.blog-article .process-list h3 { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: #111827; }

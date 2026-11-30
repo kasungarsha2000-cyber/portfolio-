@@ -86,6 +86,43 @@ const SERVICE_FIELDS = {
     { id: 'sessions', label: 'Sessions needed', type: 'select', opts: ['1 session','2–4 sessions','5–10 sessions','Ongoing','Not sure'] },
     { id: 'details',  label: 'Additional notes', type: 'textarea', ph: 'Your course or module, the topics you find hard, exam dates, preferred times…' },
   ],
+  'EC2 Reinforced Concrete Design Lectures': [
+    { id: 'ec2Topic', label: 'Topic', type: 'select', opts: ['Full EC2 course','Beams — bending & shear','Slabs, flat slabs & punching shear','Columns & slenderness','Deflection & crack control (SLS)','Detailing, anchorage & laps','Foundations & retaining walls','Exam preparation'] },
+    { id: 'level',    label: 'Your level', type: 'select', opts: ['Undergraduate student','Postgraduate student','Graduate engineer','Practising engineer'] },
+    { id: 'format',   label: 'Format', type: 'select', opts: ['One-to-one','Small group (2–5)','Group lecture (6+)'] },
+    { id: 'sessions', label: 'Sessions needed', type: 'select', opts: ['1 session','2–4 sessions','5–10 sessions','Ongoing','Not sure'] },
+    { id: 'details',  label: 'Additional notes', type: 'textarea', ph: 'Your course or module, National Annex, the topics you find hard, exam dates, preferred times…' },
+  ],
+  'Prestressed Concrete Design Lectures': [
+    { id: 'psTopic',  label: 'Topic', type: 'select', opts: ['Full prestressed course','Principles & stress limits','Magnel diagram & tendon profile','Prestress losses','SLS stress checks & deflection','ULS flexure & shear','Anchorage & end zones','Exam preparation'] },
+    { id: 'level',    label: 'Your level', type: 'select', opts: ['Undergraduate student','Postgraduate student','Graduate engineer','Practising engineer'] },
+    { id: 'format',   label: 'Format', type: 'select', opts: ['One-to-one','Small group (2–5)','Group lecture (6+)'] },
+    { id: 'sessions', label: 'Sessions needed', type: 'select', opts: ['1 session','2–4 sessions','5–10 sessions','Ongoing','Not sure'] },
+    { id: 'details',  label: 'Additional notes', type: 'textarea', ph: 'Your course or module, pre- or post-tensioning focus, exam dates, preferred times…' },
+  ],
+  'EC3 Steel Design Lectures': [
+    { id: 'ec3Topic', label: 'Topic', type: 'select', opts: ['Full EC3 course','Section classification & resistance','Beams & lateral-torsional buckling','Columns & flexural buckling','Beam-columns (combined actions)','Connections (EN 1993-1-8)','Portal frames & stability','Exam preparation'] },
+    { id: 'level',    label: 'Your level', type: 'select', opts: ['Undergraduate student','Postgraduate student','Graduate engineer','Practising engineer'] },
+    { id: 'format',   label: 'Format', type: 'select', opts: ['One-to-one','Small group (2–5)','Group lecture (6+)'] },
+    { id: 'sessions', label: 'Sessions needed', type: 'select', opts: ['1 session','2–4 sessions','5–10 sessions','Ongoing','Not sure'] },
+    { id: 'details',  label: 'Additional notes', type: 'textarea', ph: 'Your course or module, National Annex, the topics you find hard, exam dates, preferred times…' },
+  ],
+  'Structural Design & Drawing Review': [
+    { id: 'reviewType', label: 'Review needed', type: 'select', opts: ['Design + drawing review','Structural design / calculation review','Structural drawing review','Shop drawing review','Peer review for submission','Not sure'] },
+    { id: 'material',   label: 'Structural Material', type: 'select', opts: ['Reinforced Concrete','Structural Steel','Prestressed Concrete','Timber','Masonry','Mixed / Composite'] },
+    { id: 'designCode', label: 'Design Code', type: 'select', opts: ['Eurocodes (EC)','Australian Standards (AS)','British Standards (BS)','ACI / AISC (US)','Other / not sure'] },
+    { id: 'sheets',     label: 'Number of drawings', type: 'select', opts: ['1–5 sheets','6–15 sheets','16–40 sheets','40+ sheets','Calculations only'] },
+    { id: 'turnaround', label: 'Turnaround', type: 'select', opts: ['Urgent (2–3 days)','Within 1 week','1–2 weeks','Flexible'] },
+    { id: 'details',    label: 'Additional notes', type: 'textarea', ph: 'Type of structure, what the review is for (permit, tender, site issue), concerns you already have…' },
+  ],
+  'Structural Design Drawings': [
+    { id: 'drawingType', label: 'Drawings needed', type: 'select', opts: ['Full structural drawing set','GA / framing plans','Foundation drawings','RC detailing + bar bending schedules','Steel framing & connection details','Retaining wall / special details'] },
+    { id: 'material',    label: 'Structural Material', type: 'select', opts: ['Reinforced Concrete','Structural Steel','Timber','Masonry','Mixed / Composite'] },
+    { id: 'inputs',      label: 'What you can send', type: 'select', opts: ['Calculations + sketches','Marked-up drawings','Architectural drawings only (design needed)','Revit / AutoCAD model','Not sure'] },
+    { id: 'software',    label: 'Output format', type: 'select', opts: ['AutoCAD (.dwg) + PDF','Revit (.rvt) + PDF','PDF only','Not sure'] },
+    { id: 'sheets',      label: 'Approx. number of sheets', type: 'select', opts: ['1–5 sheets','6–15 sheets','16–40 sheets','40+ sheets','Not sure'] },
+    { id: 'details',     label: 'Additional notes', type: 'textarea', ph: 'Type of building, number of floors, CAD standard / title block, deadline…' },
+  ],
   'SAP2000 Structural Design Tutoring': [
     { id: 'sapLevel', label: 'SAP2000 experience', type: 'select', opts: ['Never used it','Beginner','Intermediate','Advanced'] },
     { id: 'goal',     label: 'Main goal', type: 'select', opts: ['Learn SAP2000 from scratch','Final-year project / thesis model','Use SAP2000 at work','Check my model and results','Other'] },
@@ -105,7 +142,7 @@ function renderDynFields(container, services, inputClass, labelClass) {
   container.innerHTML = '';
   if (!services || services.length === 0) {
     container.innerHTML = `<div class="dyn-field dyn-field-full">
-      <label class="${labelClass}">Project Details</label>
+      <label class="${labelClass}" for="dyn_details">Project Details</label>
       <textarea class="${inputClass} sel-ta" id="dyn_details" rows="2" placeholder="Describe your project — scope, location, timeline, requirements…"></textarea>
     </div>`;
     return;
@@ -114,7 +151,7 @@ function renderDynFields(container, services, inputClass, labelClass) {
     const svcList = services.join(', ');
     container.innerHTML = `<div class="dyn-grid">
       <div class="dyn-field">
-        <label class="${labelClass}">Timeline / Deadline</label>
+        <label class="${labelClass}" for="dyn_timeline">Timeline / Deadline</label>
         <select class="${inputClass}" id="dyn_timeline">
           <option value="">Select…</option>
           <option>ASAP / Rush job</option><option>Within 1 week</option>
@@ -123,7 +160,7 @@ function renderDynFields(container, services, inputClass, labelClass) {
         </select>
       </div>
       <div class="dyn-field">
-        <label class="${labelClass}">Approx. Total Budget (USD)</label>
+        <label class="${labelClass}" for="dyn_budget">Approx. Total Budget (USD)</label>
         <select class="${inputClass}" id="dyn_budget">
           <option value="">Select…</option>
           <option>< $500</option><option>$500–$1,000</option>
@@ -132,7 +169,7 @@ function renderDynFields(container, services, inputClass, labelClass) {
         </select>
       </div>
       <div class="dyn-field dyn-field-full">
-        <label class="${labelClass}">Project Scope &amp; Requirements</label>
+        <label class="${labelClass}" for="dyn_details">Project Scope &amp; Requirements</label>
         <textarea class="${inputClass} sel-ta" id="dyn_details" rows="2" placeholder="Services selected: ${svcList}. Please describe your overall project — scale, location, and any requirements per service…"></textarea>
       </div>
     </div>`;
@@ -148,6 +185,7 @@ function renderDynFields(container, services, inputClass, labelClass) {
     const lbl = document.createElement('label');
     lbl.className = labelClass;
     lbl.textContent = f.label;
+    lbl.htmlFor = 'dyn_' + f.id;
     wrap.appendChild(lbl);
     if (f.type === 'select') {
       const sel = document.createElement('select');
@@ -238,16 +276,56 @@ function sendQuote(e) {
 /* ── CONTACT FORM ── */
 function toggleCFOther(btn) {
   btn.classList.toggle('on');
+  btn.setAttribute('aria-pressed', btn.classList.contains('on') ? 'true' : 'false');
   document.getElementById('cfOtherWrap').style.display = btn.classList.contains('on') ? 'block' : 'none';
 }
 
+/* Contact-form service buttons act as toggle buttons */
+function cfToggle(btn) {
+  btn.classList.toggle('on');
+  btn.setAttribute('aria-pressed', btn.classList.contains('on') ? 'true' : 'false');
+}
+
+/* Show / clear an inline error under a contact-form field */
+function cfSetError(input, msg) {
+  if (!input) return;
+  const field = input.closest('.cf-field') || input.parentElement;
+  let err = field.querySelector('.cf-error');
+  if (!msg) {
+    input.removeAttribute('aria-invalid');
+    if (err) err.remove();
+    return;
+  }
+  if (!err) {
+    err = document.createElement('div');
+    err.className = 'cf-error';
+    err.id = input.id + 'Err';
+    err.setAttribute('role', 'alert');
+    field.appendChild(err);
+  }
+  err.textContent = msg;
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', err.id);
+}
+
 function sendContactForm() {
-  const name = (document.getElementById('cfName').value || '').trim();
-  const email = (document.getElementById('cfEmail').value || '').trim();
+  const nameEl = document.getElementById('cfName');
+  const emailEl = document.getElementById('cfEmail');
+  const name = (nameEl.value || '').trim();
+  const email = (emailEl.value || '').trim();
+  const nameErr = name ? '' : 'Please enter your name.';
+  const emailErr = !email ? 'Please enter your email address.'
+    : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Please enter a valid email address.');
+  cfSetError(nameEl, nameErr);
+  cfSetError(emailEl, emailErr);
+  if (nameErr || emailErr) {
+    (nameErr ? nameEl : emailEl).focus();
+    return;
+  }
   const company = (document.getElementById('cfCompany').value || '').trim();
   const msg_tx = (document.getElementById('cfMsg').value || '').trim();
   const other = (document.getElementById('cfOther')?.value || '').trim();
-  const picked = [...document.querySelectorAll('.cfp-btn.on')].map(b => b.textContent.trim());
+  const picked = [...document.querySelectorAll('.cfp-btn.on')].map(b => b.textContent.replace(/\s+/g, ' ').trim());
   const svcs = picked.length > 0 ? picked.join(', ') : 'General Inquiry';
 
   let msg = `Hello Kasun,\n\nMy name is ${name || 'a potential client'}`;
@@ -283,9 +361,26 @@ function openEmail(el) {
 /* ── FAQ ACCORDION ── */
 function toggleFaq(item) {
   const wasOpen = item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-  if (!wasOpen) item.classList.add('open');
+  document.querySelectorAll('.faq-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.faq-q')?.setAttribute('aria-expanded', 'false');
+  });
+  if (!wasOpen) {
+    item.classList.add('open');
+    item.querySelector('.faq-q')?.setAttribute('aria-expanded', 'true');
+  }
 }
+// FAQ questions work with the keyboard as well as the mouse
+document.querySelectorAll('.faq-item .faq-q').forEach(q => {
+  q.setAttribute('role', 'button');
+  q.setAttribute('tabindex', '0');
+  q.setAttribute('aria-expanded', 'false');
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFaq(q.closest('.faq-item')); }
+  });
+});
+// Links inside an answer should not collapse the answer
+document.querySelectorAll('.faq-item .faq-a a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
 
 /* ── MOBILE NAV: slide-in drawer + backdrop ── */
 const hamburger = document.getElementById('hamburger');
@@ -302,12 +397,17 @@ if (!mobileBackdrop && mobileNav) {
 
 function openMobile() {
   hamburger?.classList.add('open');
+  hamburger?.setAttribute('aria-expanded', 'true');
+  hamburger?.setAttribute('aria-label', 'Close menu');
   mobileNav?.classList.add('open');
   mobileBackdrop?.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 function closeMobile() {
+  if (!mobileNav?.classList.contains('open')) return;
   hamburger?.classList.remove('open');
+  hamburger?.setAttribute('aria-expanded', 'false');
+  hamburger?.setAttribute('aria-label', 'Open menu');
   mobileNav?.classList.remove('open');
   mobileBackdrop?.classList.remove('open');
   document.body.style.overflow = '';
@@ -397,22 +497,31 @@ function ensureQuotePopup() {
     'BIM Architectural Modeling', 'BIM Structural Modeling', 'BIM MEP Modeling',
     'Navisworks Clash Detection & Resolution', 'BIM Coordination',
     'Structural Design using SAP2000 & SpaceGass', 'Eurocode Structural Design',
-    'Australian Standards Design', 'Structural Consultation',
-    'EC2 & EC3 Lectures and Tutoring', 'SAP2000 Structural Design Tutoring'
+    'Australian Standards Design', 'Structural Design & Drawing Review',
+    'Structural Design Drawings', 'Structural Consultation',
+    'EC2 Reinforced Concrete Design Lectures', 'Prestressed Concrete Design Lectures',
+    'EC3 Steel Design Lectures', 'EC2 & EC3 Lectures and Tutoring', 'SAP2000 Structural Design Tutoring'
   ];
-  const svcBtns = services.map(s => {
-    const shortLabel = s
-      .replace('BIM Architectural Modeling', 'BIM Architectural')
-      .replace('BIM Structural Modeling', 'BIM Structural')
-      .replace('BIM MEP Modeling', 'BIM MEP')
-      .replace('Navisworks Clash Detection & Resolution', 'Clash Detection')
-      .replace('Structural Design using SAP2000 & SpaceGass', 'Structural Design')
-      .replace('Eurocode Structural Design', 'Eurocode Design')
-      .replace('Structural Consultation', 'Consultation')
-      .replace('EC2 & EC3 Lectures and Tutoring', 'EC2/EC3 Tutoring')
-      .replace('SAP2000 Structural Design Tutoring', 'SAP2000 Tutoring');
-    return `<button class="pop-btn" type="button" data-service="${s.replace(/"/g,'&quot;')}" onclick="popSvcToggle(this,'${s.replace(/'/g,"\\'")}')">${shortLabel}</button>`;
-  }).join('');
+  const SHORT = {
+    'BIM Architectural Modeling': 'BIM Architectural',
+    'BIM Structural Modeling': 'BIM Structural',
+    'BIM MEP Modeling': 'BIM MEP',
+    'Navisworks Clash Detection & Resolution': 'Clash Detection',
+    'Structural Design using SAP2000 & SpaceGass': 'Structural Design',
+    'Eurocode Structural Design': 'Eurocode Design',
+    'Structural Design & Drawing Review': 'Design Review',
+    'Structural Design Drawings': 'Structural Drawings',
+    'Structural Consultation': 'Consultation',
+    'EC2 Reinforced Concrete Design Lectures': 'EC2 RC Lectures',
+    'Prestressed Concrete Design Lectures': 'Prestressed Lectures',
+    'EC3 Steel Design Lectures': 'EC3 Steel Lectures',
+    'EC2 & EC3 Lectures and Tutoring': 'EC2/EC3 Tutoring',
+    'SAP2000 Structural Design Tutoring': 'SAP2000 Tutoring'
+  };
+  const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const svcBtns = services.map(s =>
+    `<button class="pop-btn" type="button" data-service="${esc(s)}" onclick="popSvcToggle(this,'${esc(s).replace(/'/g,"\\'")}')">${esc(SHORT[s] || s)}</button>`
+  ).join('');
   const html = `
   <div class="popup-overlay" id="quotePopup" onclick="closePopupOutside(event)">
     <div class="popup-box">
@@ -426,12 +535,12 @@ function ensureQuotePopup() {
       </div>
       <div class="popup-body">
         <div class="popup-row">
-          <div class="popup-field"><label class="popup-label">Your Name</label><input type="text" id="popName" class="popup-input" placeholder="e.g. John Smith"></div>
-          <div class="popup-field"><label class="popup-label">Company / Project</label><input type="text" id="popCompany" class="popup-input" placeholder="e.g. ABC Construction Ltd."></div>
+          <div class="popup-field"><label class="popup-label" for="popName">Your Name</label><input type="text" id="popName" class="popup-input" placeholder="e.g. John Smith" autocomplete="name"></div>
+          <div class="popup-field"><label class="popup-label" for="popCompany">Company / Project</label><input type="text" id="popCompany" class="popup-input" placeholder="e.g. ABC Construction Ltd." autocomplete="organization"></div>
         </div>
         <div class="popup-field">
-          <label class="popup-label">Service(s) Required</label>
-          <div class="popup-picker">
+          <div class="popup-label" id="popSvcLabel">Service(s) Required</div>
+          <div class="popup-picker" role="group" aria-labelledby="popSvcLabel">
             ${svcBtns}
             <button class="pop-btn pop-other-btn" type="button" data-service="Other / Custom Inquiry" style="grid-column:span 2;text-align:center" onclick="popSvcToggle(this,'Other / Custom Inquiry')">Other / Custom</button>
           </div>
@@ -449,24 +558,34 @@ function ensureQuotePopup() {
 function openQuotePopup(svc) {
   ensureQuotePopup();
   popSelected.clear();
-  document.querySelectorAll('.pop-btn').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.pop-btn').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
   if (svc) {
     popSelected.add(svc);
     document.querySelectorAll('.pop-btn[data-service]').forEach(b => {
-      if (b.dataset.service === svc) b.classList.add('on');
+      if (b.dataset.service === svc) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
     });
   }
   const dynDiv = document.getElementById('popDynFields');
   if (dynDiv) renderDynFields(dynDiv, svc ? [svc] : [], 'popup-input', 'popup-label');
   const qp = document.getElementById('quotePopup');
-  if (qp) qp.classList.add('open');
+  if (qp) {
+    qp.setAttribute('role', 'dialog');
+    qp.setAttribute('aria-modal', 'true');
+    qp.setAttribute('aria-label', 'Request a quote');
+    popReturnFocus = document.activeElement;
+    qp.classList.add('open');
+    setTimeout(() => { const f = document.getElementById('popName'); if (f) f.focus({ preventScroll: true }); }, 60);
+  }
   document.body.style.overflow = 'hidden';
 }
 
+let popReturnFocus = null;
 function closeQuotePopup() {
   const qp = document.getElementById('quotePopup');
   if (qp) qp.classList.remove('open');
   document.body.style.overflow = '';
+  if (popReturnFocus && typeof popReturnFocus.focus === 'function') popReturnFocus.focus({ preventScroll: true });
+  popReturnFocus = null;
 }
 
 function closePopupOutside(e) {
@@ -477,6 +596,7 @@ function closePopupOutside(e) {
 function popSvcToggle(btn, svc) {
   btn.classList.toggle('on');
   const isOn = btn.classList.contains('on');
+  btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
   isOn ? popSelected.add(svc) : popSelected.delete(svc);
   const dynDiv = document.getElementById('popDynFields');
   if (dynDiv) renderDynFields(dynDiv, [...popSelected], 'popup-input', 'popup-label');
@@ -702,7 +822,21 @@ function initFloatTagPhysics() {
     };
   }
 
+  // Only animate while the badges are on screen (saves battery and main-thread time)
+  let visible = true;
+  let rafId = null;
+  const wrap = document.querySelector('.about-circle-wrap');
+  if (wrap && 'IntersectionObserver' in window) {
+    visible = false;
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      if (visible && rafId === null) rafId = requestAnimationFrame(loop);
+    }, { rootMargin: '100px' }).observe(wrap);
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   function loop(now) {
+    if (!visible) { rafId = null; return; }
     const t = now / 1000;
     state.forEach(s => {
       if (s.dragging) {
@@ -726,9 +860,9 @@ function initFloatTagPhysics() {
       }
       s.el.style.transform = `translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px)`;
     });
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  if (visible) rafId = requestAnimationFrame(loop);
 
   state.forEach(s => {
     s.el.addEventListener('pointerdown', e => {
