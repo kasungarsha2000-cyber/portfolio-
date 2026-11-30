@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HEC-RAS Bridge, Culvert &amp; Flood Hydraulics | Kasun Samarasinghe</title>
+    <meta name="description" content="How I use HEC-RAS for river and channel hydraulics: 1D and 2D flow, bridge and culvert modelling, RAS Mapper flood mapping, and design flood levels for structures.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="theme-color" content="#22c55e">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/software-hec-ras.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/software-hec-ras.html">
+    <meta property="og:title" content="HEC-RAS River, Bridge &amp; Culvert Hydraulics">
+    <meta property="og:description" content="How I use HEC-RAS for river and channel hydraulics: 1D and 2D flow, bridge and culvert modelling, RAS Mapper flood mapping, and design flood levels for structures.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/software-hec-ras.jpg">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HEC-RAS River, Bridge &amp; Culvert Hydraulics">
+    <meta name="twitter:description" content="How I use HEC-RAS for river and channel hydraulics: 1D and 2D flow, bridge and culvert modelling, RAS Mapper flood mapping, and design flood levels for structures.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/software-hec-ras.jpg">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "HEC-RAS River, Bridge & Culvert Hydraulics",
+          "description": "How I use HEC-RAS for river and channel hydraulics: 1D and 2D flow, bridge and culvert modelling, RAS Mapper flood mapping, and design flood levels for structures.",
+          "author": {
+            "@type": "Person",
+            "name": "Kasun Samarasinghe",
+            "url": "https://kasunsamarasinghe.com/"
+          },
+          "publisher": {
+            "@type": "Person",
+            "name": "Kasun Samarasinghe"
+          },
+          "datePublished": "2026-11-30",
+          "dateModified": "2026-11-30",
+          "image": "https://kasunsamarasinghe.com/images/software-hec-ras.jpg",
+          "url": "https://kasunsamarasinghe.com/software-hec-ras.html",
+          "keywords": [
+            "HEC-RAS",
+            "river hydraulics",
+            "bridge hydraulics",
+            "culvert design",
+            "flood mapping",
+            "RAS Mapper",
+            "2D flood modelling",
+            "water surface profile"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://kasunsamarasinghe.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Software",
+              "item": "https://kasunsamarasinghe.com/index.html#tools"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "HEC-RAS",
+              "item": "https://kasunsamarasinghe.com/software-hec-ras.html"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/plus-jakarta-sans-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="blog.css?v=20261130c">
+    <link rel="icon" type="image/svg+xml" href="images/logo/ks-favicon.svg">
+    <link rel="alternate icon" type="image/png" sizes="32x32" href="images/logo/ks-icon-32.png">
+    <link rel="apple-touch-icon" href="images/logo/ks-apple-touch-icon.png">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <img src="images/logo/ks-logo-green-white.svg" alt="" width="44" height="30" style="display:block">
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="service-eurocode-tutoring.html">Lectures</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+    </div>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag" style="display:inline-flex;align-items:center;gap:8px;">
+        <span>Hydraulic Modelling Software</span>
+    </div>
+    <h1>HEC-RAS<br><em>River, Bridge &amp; Culvert Hydraulics</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>Structural &amp; Civil Engineer</span>
+        <span class="meta-sep">·</span>
+        <span>November 2026</span>
+        <span class="meta-sep">·</span>
+        <span>6 min read</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/software-hec-ras.webp" alt="Road bridge over a river, a typical structure checked with HEC-RAS" class="blog-feat-img" width="960" height="600" fetchpriority="high" decoding="async">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="overview">1. Software Overview</h2>
+        <p><strong>HEC-RAS</strong> (River Analysis System) is developed by the US Army Corps of Engineers Hydrologic Engineering Center and is free to use. It calculates water levels, velocities and flood extents in rivers, channels and floodplains, including the effect of bridges, culverts, weirs and other hydraulic structures.</p>
+        <p>For a structural engineer, HEC-RAS turns a design flow into the numbers a structure is designed for: the design flood level, the velocity against a pier, the head loss through a culvert and the freeboard below a bridge deck.</p>
+
+        <div class="highlight-box">
+            <p><strong>Typical deliverable:</strong> water surface profiles and flood maps for each design event, with water levels, velocities and freeboard at every structure, ready to use in the structural design and in permit submissions.</p>
+        </div>
+
+        <h2 id="flow-types">2. 1D &amp; 2D Flow Modelling</h2>
+        <table class="blog-table">
+            <thead><tr><th>Analysis</th><th>Used for</th></tr></thead>
+            <tbody>
+                <tr><td><strong>1D steady flow</strong></td><td>Water surface profiles by the standard step method; quick checks of channels, bridges and culverts for a peak flow.</td></tr>
+                <tr><td><strong>1D unsteady flow</strong></td><td>Routing a full flood hydrograph through a river reach, with storage and timing effects.</td></tr>
+                <tr><td><strong>2D unsteady flow</strong></td><td>Floodplains, overland flow and complex flow paths on a computational mesh, using the diffusion-wave or full shallow-water equations.</td></tr>
+                <tr><td><strong>Combined 1D/2D</strong></td><td>A 1D river channel linked to 2D floodplain areas or storage areas.</td></tr>
+            </tbody>
+        </table>
+        <p>Boundary conditions come from the hydrology: a flow hydrograph upstream (often from <a href="software-hec-hms.html">HEC-HMS</a>) and normal depth, a rating curve or a known stage downstream. Roughness is set with Manning's n for the channel and each floodplain land use.</p>
+
+        <h2 id="structures">3. Bridges &amp; Culverts</h2>
+        <ul>
+            <li><strong>Bridges:</strong> low-flow methods (energy, momentum, Yarnell, WSPRO) and high-flow pressure and weir flow when the water reaches the deck.</li>
+            <li><strong>Culverts:</strong> circular, box and arch barrels checked for inlet and outlet control using the FHWA culvert equations.</li>
+            <li><strong>Inline structures:</strong> weirs, gated spillways and drop structures.</li>
+            <li><strong>Lateral structures:</strong> levees, flood walls and side spills to the floodplain.</li>
+        </ul>
+
+        <h2 id="workflow">4. My Modelling Workflow</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h3>Terrain &amp; geometry</h3><p>Build the terrain in RAS Mapper from survey or DEM data and cut river cross-sections or a 2D mesh.</p></div></li>
+            <li><span class="step-n">2</span><div><h3>Structures</h3><p>Add bridges, culverts and weirs from the drawings, with deck levels, piers and openings.</p></div></li>
+            <li><span class="step-n">3</span><div><h3>Flows &amp; boundaries</h3><p>Apply design flows or hydrographs and set downstream conditions.</p></div></li>
+            <li><span class="step-n">4</span><div><h3>Run &amp; review</h3><p>Check stability, warnings and the sensitivity of results to roughness and boundary choices.</p></div></li>
+            <li><span class="step-n">5</span><div><h3>Report</h3><p>Produce profiles, tables and RAS Mapper flood maps of depth, velocity and water level.</p></div></li>
+        </ol>
+
+        <h2 id="outputs">5. Outputs &amp; How They Feed Structural Design</h2>
+        <ul>
+            <li><strong>Design flood levels</strong> for bridge soffits, freeboard and finished floor levels.</li>
+            <li><strong>Velocities and depths at piers and abutments</strong> for water pressure, debris and scour assessments.</li>
+            <li><strong>Culvert sizes</strong> that pass the design flow with acceptable headwater.</li>
+            <li><strong>Flood maps</strong> for planning applications and for checking flood walls and retaining structures.</li>
+        </ul>
+        <p>Need the structure designed as well? See my <a href="service-structural-design.html">structural design service</a>.</p>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h2>In this Guide</h2>
+            <ol>
+                <li><a href="#overview">Software Overview</a></li>
+                <li><a href="#flow-types">1D &amp; 2D Flow Modelling</a></li>
+                <li><a href="#structures">Bridges &amp; Culverts</a></li>
+                <li><a href="#workflow">My Modelling Workflow</a></li>
+                <li><a href="#outputs">Outputs &amp; Structural Use</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">&#127754;</div>
+            <h3>Need a Bridge or Culvert Check?</h3>
+            <p>Water levels, velocities and freeboard for bridges, culverts, channels and flood walls.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<section class="blog-related">
+    <h3>Related Guides</h3>
+    <div class="related-grid">
+        <a href="software-hec-hms.html" class="related-card">
+            <span class="rel-cat">Hydrology Software</span>
+            <span class="rel-title">HEC-HMS: Rainfall-Runoff &amp; Catchment Flood Modelling</span>
+            <span class="rel-link">Read Guide →</span>
+        </a>
+        <a href="blog-shallow-foundation-design-eurocode-7.html" class="related-card">
+            <span class="rel-cat">Geotechnical Design</span>
+            <span class="rel-title">Shallow Foundation Design to Eurocode 7</span>
+            <span class="rel-link">Read Guide →</span>
+        </a>
+    </div>
+</section>
+
+<section class="blog-bottom-cta">
+    <h2>Need Flood Levels for<br><em>Your Bridge, Culvert or Wall?</em></h2>
+    <p>I combine catchment hydrology and hydraulic modelling with structural design, so the water levels, velocities and loads your structure is designed for are consistent from start to finish.</p>
+    <div class="blog-cta-btns">
+        <a href="index.html#contact" class="btn-cta-green">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.975 0C5.375 0 0 5.373 0 11.975c0 2.11.548 4.09 1.503 5.82L0 24l6.335-1.493A11.932 11.932 0 0011.975 24c6.6 0 11.975-5.373 11.975-11.975C23.95 5.373 18.575 0 11.975 0zm0 21.818a9.84 9.84 0 01-5.022-1.379l-.36-.213-3.761.886.9-3.666-.233-.376A9.832 9.832 0 012.182 11.975c0-5.406 4.398-9.793 9.793-9.793 5.394 0 9.793 4.387 9.793 9.793 0 5.405-4.399 9.843-9.793 9.843z"/></svg>
+            WhatsApp Quote
+        </a>
+        <a href="services.html" class="btn-cta-outline">View All Services →</a>
+    </div>
+</section>
+
+    <!-- MOBILE NAVIGATION DOCK -->
+    <div class="mobile-nav-dock">
+        <a href="index.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+        </a>
+        <a href="services.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span>Services</span>
+        </a>
+        <a href="pricing.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Pricing</span>
+        </a>
+        <a href="blog.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Blog</span>
+        </a>
+        <a href="index.html#contact" class="dock-item dock-cta">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Hire</span>
+        </a>
+    </div>
+
+<nav class="blog-footer-links" aria-label="Services">
+    <a href="services.html">All Services</a>
+    <a href="service-ec2-concrete-design-lectures.html">EC2 Concrete Lectures</a>
+    <a href="service-prestressed-concrete-lectures.html">Prestressed Concrete Lectures</a>
+    <a href="service-ec3-steel-design-lectures.html">EC3 Steel Lectures</a>
+    <a href="service-structural-design-review.html">Design &amp; Drawing Review</a>
+    <a href="service-structural-drawings.html">Structural Drawings</a>
+    <a href="blog.html">Blog</a>
+</nav>
+<footer class="blog-footer">
+    <span>© 2026 Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist</span>
+    <a href="index.html">← Back to Portfolio</a>
+</footer>
+
+</body>
+</html>

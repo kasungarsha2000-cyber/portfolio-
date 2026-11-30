@@ -33,6 +33,7 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 - `index.html` has its **own hard-coded quote popup**, so popup changes must be made there as well as in `main.js`.
 - Brand: green `#22c55e`, Plus Jakarta Sans (self-hosted in `fonts/` with Bebas Neue; no Google Fonts requests; `@font-face` rules at the top of `style.css` and `blog.css`, plus metric-matched fallback faces that prevent layout shift). Logo files in `images/logo/` must never be altered (`docs/brand/README.md`).
 - Images: free Unsplash photos; `download_images.py` records each source. Service photos are 16:10.
+- Home "software" section: 8 cards (no skill percentages, by owner request) linking to `software-*.html`, including `software-hec-hms.html` and `software-hec-ras.html`. HEC publishes no product logos, so those two cards use a typographic panel, not a logo.
 - Software logos in `images/logos/` are the official marks (Revit/AutoCAD lockups and Autodesk wordmark from Wikimedia Commons, SAP2000 from csiamerica.com, SPACE GASS from spacegass.com). Do not replace them with drawn imitations.
 
 ## Services (16 + custom inquiry)
@@ -43,7 +44,7 @@ To add or rename a service, touch all of these: its `service-*.html` page; the c
 
 ## Contact
 
-- Quotes go through WhatsApp (+94 71 017 6775) — the quote popup, the contact form and the service pages.
+- Quotes go through WhatsApp (+94 77 310 8277) — the quote popup, the contact form and the service pages.
 - The **Email Me** button lives only in the home page contact section. The address is split across `data-u` / `data-d` on the button and joined only on click (phones → `mailto:`, computers → Gmail compose), so it never shows as text on the page. Keep it that way.
 
 ## Owner's decisions (keep unless told otherwise)

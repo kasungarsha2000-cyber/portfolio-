@@ -47,6 +47,9 @@ IMAGE_MAP = {
     "software-sap2000": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=85",
     "software-spacegass": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85",
     "software-bim360": "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=85",
+    # Added 2026-11-30 (960x600 via Unsplash's resizer)
+    "software-hec-hms": "https://images.unsplash.com/photo-1773907076519-1750268a79e8?auto=format&fit=crop&w=1200&q=85",  # River valley below a dam (catchment hydrology)
+    "software-hec-ras": "https://images.unsplash.com/photo-1776766736597-b606ca3b74ec?auto=format&fit=crop&w=1200&q=85",  # Bridge over a river (river hydraulics)
 }
 
 def process_images():

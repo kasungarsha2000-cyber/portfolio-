@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HEC-HMS Rainfall-Runoff &amp; Flood Modelling | Kasun Samarasinghe</title>
+    <meta name="description" content="How I use HEC-HMS for rainfall-runoff and catchment flood modelling: loss and transform methods, unit hydrographs, reservoir and channel routing, and design flood hydrographs.">
+    <meta name="author" content="Kasun Samarasinghe">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta name="theme-color" content="#22c55e">
+    <link rel="canonical" href="https://kasunsamarasinghe.com/software-hec-hms.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://kasunsamarasinghe.com/software-hec-hms.html">
+    <meta property="og:title" content="HEC-HMS Hydrologic Modelling &amp; Design Flood Hydrographs">
+    <meta property="og:description" content="How I use HEC-HMS for rainfall-runoff and catchment flood modelling: loss and transform methods, unit hydrographs, reservoir and channel routing, and design flood hydrographs.">
+    <meta property="og:image" content="https://kasunsamarasinghe.com/images/software-hec-hms.jpg">
+    <meta property="og:site_name" content="Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HEC-HMS Hydrologic Modelling &amp; Design Flood Hydrographs">
+    <meta name="twitter:description" content="How I use HEC-HMS for rainfall-runoff and catchment flood modelling: loss and transform methods, unit hydrographs, reservoir and channel routing, and design flood hydrographs.">
+    <meta name="twitter:image" content="https://kasunsamarasinghe.com/images/software-hec-hms.jpg">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "HEC-HMS Hydrologic Modelling & Design Flood Hydrographs",
+          "description": "How I use HEC-HMS for rainfall-runoff and catchment flood modelling: loss and transform methods, unit hydrographs, reservoir and channel routing, and design flood hydrographs.",
+          "author": {
+            "@type": "Person",
+            "name": "Kasun Samarasinghe",
+            "url": "https://kasunsamarasinghe.com/"
+          },
+          "publisher": {
+            "@type": "Person",
+            "name": "Kasun Samarasinghe"
+          },
+          "datePublished": "2026-11-30",
+          "dateModified": "2026-11-30",
+          "image": "https://kasunsamarasinghe.com/images/software-hec-hms.jpg",
+          "url": "https://kasunsamarasinghe.com/software-hec-hms.html",
+          "keywords": [
+            "HEC-HMS",
+            "hydrologic modelling",
+            "rainfall-runoff",
+            "design flood hydrograph",
+            "SCS curve number",
+            "unit hydrograph",
+            "reservoir routing",
+            "catchment hydrology"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://kasunsamarasinghe.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Software",
+              "item": "https://kasunsamarasinghe.com/index.html#tools"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "HEC-HMS",
+              "item": "https://kasunsamarasinghe.com/software-hec-hms.html"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/plus-jakarta-sans-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="blog.css?v=20261130c">
+    <link rel="icon" type="image/svg+xml" href="images/logo/ks-favicon.svg">
+    <link rel="alternate icon" type="image/png" sizes="32x32" href="images/logo/ks-icon-32.png">
+    <link rel="apple-touch-icon" href="images/logo/ks-apple-touch-icon.png">
+</head>
+<body>
+
+<nav class="blog-nav">
+    <a href="index.html" class="blog-nav-brand">
+        <img src="images/logo/ks-logo-green-white.svg" alt="" width="44" height="30" style="display:block">
+        Kasun Samarasinghe
+    </a>
+    <div class="blog-nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="service-eurocode-tutoring.html">Lectures</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact" class="blog-nav-cta">Get a Quote →</a>
+    </div>
+</nav>
+
+<header class="blog-hero">
+    <div class="blog-cat-tag" style="display:inline-flex;align-items:center;gap:8px;">
+        <span>Hydrologic Modelling Software</span>
+    </div>
+    <h1>HEC-HMS<br><em>Rainfall-Runoff &amp; Catchment Flood Modelling</em></h1>
+    <div class="blog-hero-meta">
+        <span>By Kasun Samarasinghe</span>
+        <span class="meta-sep">·</span>
+        <span>Structural &amp; Civil Engineer</span>
+        <span class="meta-sep">·</span>
+        <span>November 2026</span>
+        <span class="meta-sep">·</span>
+        <span>6 min read</span>
+    </div>
+</header>
+
+<div class="blog-feat-wrap">
+    <img src="images/software-hec-hms.webp" alt="River valley and catchment below a dam, modelled for design floods in HEC-HMS" class="blog-feat-img" width="960" height="600" fetchpriority="high" decoding="async">
+</div>
+
+<div class="blog-container">
+    <article class="blog-article">
+
+        <h2 id="overview">1. Software Overview</h2>
+        <p><strong>HEC-HMS</strong> (Hydrologic Modeling System) is developed by the US Army Corps of Engineers Hydrologic Engineering Center (HEC) and is free to use. It simulates the complete precipitation-runoff process of a catchment: rainfall falls on sub-catchments, part of it is lost to infiltration, the rest is transformed into surface runoff, and the resulting hydrographs are routed through channels and reservoirs to the point of interest.</p>
+        <p>In civil and structural projects I use HEC-HMS to answer one question before anything is designed: <em>how much water arrives, and when?</em> The peak flow and the shape of the design flood hydrograph set the size of culverts, drains and channels, and become the inflow for hydraulic models of bridges and floodplains.</p>
+
+        <div class="highlight-box">
+            <p><strong>Typical deliverable:</strong> design flood hydrographs for each return period (for example 10, 50 and 100 years, plus a climate-change allowance where required), with peak flows, runoff volumes and a clear record of every parameter used.</p>
+        </div>
+
+        <h2 id="model-parts">2. Model Components</h2>
+        <p>An HEC-HMS project is built from four parts that are combined in a simulation run:</p>
+        <table class="blog-table">
+            <thead><tr><th>Component</th><th>What it holds</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Basin model</strong></td><td>Sub-basins, reaches, junctions, reservoirs, diversions, sources and sinks that describe how the catchment drains.</td></tr>
+                <tr><td><strong>Meteorologic model</strong></td><td>Design storms (frequency storm, SCS storm or specified hyetograph), recorded or gridded rainfall, and evapotranspiration for continuous runs.</td></tr>
+                <tr><td><strong>Control specifications</strong></td><td>Simulation start, end and computation time step.</td></tr>
+                <tr><td><strong>Time-series data</strong></td><td>Rain gauge and stream gauge records used for calibration and validation.</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="methods">3. Loss, Transform &amp; Routing Methods</h2>
+        <p>Each sub-basin and reach is given the method that suits the data available and the catchment type:</p>
+        <ul>
+            <li><strong>Loss (infiltration):</strong> SCS Curve Number, Initial and Constant, Green and Ampt, or Soil Moisture Accounting for continuous simulation.</li>
+            <li><strong>Transform (runoff):</strong> SCS, Clark or Snyder unit hydrographs, ModClark for gridded rainfall, or kinematic wave for urban surfaces.</li>
+            <li><strong>Baseflow:</strong> constant monthly, recession or linear reservoir.</li>
+            <li><strong>Channel routing:</strong> Muskingum, Muskingum-Cunge, Lag or Modified Puls.</li>
+            <li><strong>Reservoirs and ponds:</strong> storage-outflow relationships or outlet structures (orifices, weirs, spillways) to check attenuation.</li>
+        </ul>
+
+        <h2 id="workflow">4. My Modelling Workflow</h2>
+        <ol class="process-list">
+            <li><span class="step-n">1</span><div><h3>Catchment delineation</h3><p>Define sub-catchments, flow paths and areas from terrain data and site plans.</p></div></li>
+            <li><span class="step-n">2</span><div><h3>Parameters</h3><p>Estimate losses, times of concentration and storage coefficients from land use, soils and slopes.</p></div></li>
+            <li><span class="step-n">3</span><div><h3>Design rainfall</h3><p>Build design storms for each return period from local intensity-duration-frequency data.</p></div></li>
+            <li><span class="step-n">4</span><div><h3>Calibration</h3><p>Where gauge records exist, adjust parameters with HEC-HMS optimisation trials so modelled and observed floods agree.</p></div></li>
+            <li><span class="step-n">5</span><div><h3>Design runs &amp; checks</h3><p>Run all return periods and durations, find the critical storm, and check results against simpler methods.</p></div></li>
+        </ol>
+
+        <h2 id="outputs">5. Outputs &amp; How They Feed Structural Design</h2>
+        <p>The results of an HEC-HMS study are used directly in the design of structures that interact with water:</p>
+        <ul>
+            <li>Peak design flows for sizing <strong>culverts, box culverts, drains and open channels</strong>.</li>
+            <li>Inflow hydrographs for <strong>HEC-RAS</strong> models of bridges, river reaches and floodplains.</li>
+            <li>Flood levels that set <strong>bridge soffit and freeboard</strong> requirements and water loads on walls and piers.</li>
+            <li>Attenuation checks for <strong>detention ponds and reservoirs</strong>, including spillway capacity.</li>
+        </ul>
+        <p>See how these flows are then used for hydraulic design in my <a href="software-hec-ras.html">HEC-RAS guide</a>.</p>
+
+    </article>
+
+    <aside class="blog-sidebar">
+        <div class="sidebar-toc">
+            <h2>In this Guide</h2>
+            <ol>
+                <li><a href="#overview">Software Overview</a></li>
+                <li><a href="#model-parts">Model Components</a></li>
+                <li><a href="#methods">Loss, Transform &amp; Routing</a></li>
+                <li><a href="#workflow">My Modelling Workflow</a></li>
+                <li><a href="#outputs">Outputs &amp; Structural Use</a></li>
+            </ol>
+        </div>
+        <div class="sidebar-cta">
+            <div class="sidebar-cta-icon">&#127783;</div>
+            <h3>Need a Design Flood Study?</h3>
+            <p>Catchment hydrology, design flood hydrographs and inflows for HEC-RAS bridge, culvert and channel models.</p>
+            <a href="index.html#contact" class="sidebar-cta-btn">Get a Free Quote →</a>
+        </div>
+    </aside>
+</div>
+
+<section class="blog-related">
+    <h3>Related Guides</h3>
+    <div class="related-grid">
+        <a href="software-hec-ras.html" class="related-card">
+            <span class="rel-cat">Hydraulics Software</span>
+            <span class="rel-title">HEC-RAS: River, Bridge &amp; Culvert Hydraulics and Flood Mapping</span>
+            <span class="rel-link">Read Guide →</span>
+        </a>
+        <a href="blog-retaining-wall-design-eurocode-7.html" class="related-card">
+            <span class="rel-cat">Geotechnical Design</span>
+            <span class="rel-title">Retaining Wall Design to Eurocode 7</span>
+            <span class="rel-link">Read Guide →</span>
+        </a>
+    </div>
+</section>
+
+<section class="blog-bottom-cta">
+    <h2>Need Flood Levels for<br><em>Your Bridge, Culvert or Wall?</em></h2>
+    <p>I combine catchment hydrology and hydraulic modelling with structural design, so the water levels, velocities and loads your structure is designed for are consistent from start to finish.</p>
+    <div class="blog-cta-btns">
+        <a href="index.html#contact" class="btn-cta-green">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.975 0C5.375 0 0 5.373 0 11.975c0 2.11.548 4.09 1.503 5.82L0 24l6.335-1.493A11.932 11.932 0 0011.975 24c6.6 0 11.975-5.373 11.975-11.975C23.95 5.373 18.575 0 11.975 0zm0 21.818a9.84 9.84 0 01-5.022-1.379l-.36-.213-3.761.886.9-3.666-.233-.376A9.832 9.832 0 012.182 11.975c0-5.406 4.398-9.793 9.793-9.793 5.394 0 9.793 4.387 9.793 9.793 0 5.405-4.399 9.843-9.793 9.843z"/></svg>
+            WhatsApp Quote
+        </a>
+        <a href="services.html" class="btn-cta-outline">View All Services →</a>
+    </div>
+</section>
+
+    <!-- MOBILE NAVIGATION DOCK -->
+    <div class="mobile-nav-dock">
+        <a href="index.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+        </a>
+        <a href="services.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span>Services</span>
+        </a>
+        <a href="pricing.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Pricing</span>
+        </a>
+        <a href="blog.html" class="dock-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Blog</span>
+        </a>
+        <a href="index.html#contact" class="dock-item dock-cta">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Hire</span>
+        </a>
+    </div>
+
+<nav class="blog-footer-links" aria-label="Services">
+    <a href="services.html">All Services</a>
+    <a href="service-ec2-concrete-design-lectures.html">EC2 Concrete Lectures</a>
+    <a href="service-prestressed-concrete-lectures.html">Prestressed Concrete Lectures</a>
+    <a href="service-ec3-steel-design-lectures.html">EC3 Steel Lectures</a>
+    <a href="service-structural-design-review.html">Design &amp; Drawing Review</a>
+    <a href="service-structural-drawings.html">Structural Drawings</a>
+    <a href="blog.html">Blog</a>
+</nav>
+<footer class="blog-footer">
+    <span>© 2026 Kasun Samarasinghe — Structural Engineer &amp; BIM Specialist</span>
+    <a href="index.html">← Back to Portfolio</a>
+</footer>
+
+</body>
+</html>

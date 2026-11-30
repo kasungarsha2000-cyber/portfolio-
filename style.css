@@ -5313,3 +5313,47 @@ a.nav-brand { min-height: 44px; }
     .spot-group-head { margin-bottom: 12px; }
     .spot-group-head h3 span { display: block; width: max-content; margin: 8px 0 0; }
 }
+/* Software cards: no skill levels; HEC panels are typographic (HEC publishes no product logos) */
+.tool-desc { font-size: 13.5px; font-weight: 500; color: var(--gray); line-height: 1.5; margin: 0; }
+.tool-meta { margin-bottom: 8px; }
+.tool-type { display: flex; align-items: center; gap: 14px; }
+.tool-mark { color: var(--brand); flex-shrink: 0; }
+.tool-type-text { display: flex; flex-direction: column; gap: 4px; }
+.tool-type-name { font-size: 26px; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: #0f172a; }
+.tool-type-sub { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #475569; }
+@media (min-width: 1180px) { .tools-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1320px; } }
+@media (min-width: 1180px) { .tool-logo { padding: 0 18px; } .tool-logo img { height: 40px; } .tool-logo img[src*="sap2000"] { height: 28px; } }
+@media (min-width: 641px) and (max-width: 1179px) { .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── Hero: fuller, bolder layout on large screens (no extra content) ── */
+@media (min-width: 1025px) {
+    .dh-content {
+        max-width: none;
+        width: 100%;
+        padding-left: max(60px, calc((100vw - 1320px) / 2 + 20px));
+        padding-right: 40px;
+    }
+    .dh-name { font-size: 15px; color: rgba(255, 255, 255, .66); letter-spacing: .28em; margin-bottom: 18px; }
+    .dh-title { font-size: clamp(84px, min(9vw, 16.5vh), 164px); margin-bottom: 30px; }
+    .dark-hero { padding-top: 96px; padding-bottom: 72px; }
+    .dh-btns { margin-bottom: 56px; gap: 16px; }
+    .dh-btn-primary, .dh-btn-secondary { padding: 17px 32px; font-size: 15.5px; }
+    .dh-stat { padding: 20px 34px; }
+    .dh-stat-v { font-size: 30px; margin-bottom: 8px; }
+    .dh-stat-l { font-size: 11px; white-space: nowrap; color: rgba(255, 255, 255, .6); }
+    .dh-stat-div { height: 52px; }
+    .dh-photo { filter: contrast(1.05) brightness(1.1) saturate(.9); }
+    .dh-fade-left {
+        background: linear-gradient(to right,
+            #0d1117 0%, #0d1117 16%,
+            rgba(13, 17, 23, .9) 28%,
+            rgba(13, 17, 23, .62) 42%,
+            rgba(13, 17, 23, .28) 58%,
+            rgba(13, 17, 23, .08) 74%,
+            transparent 88%);
+    }
+}
+/* Phones and tablets: a bigger title too */
+@media (max-width: 768px) {
+    .dh-title { font-size: clamp(64px, 19vw, 104px); }
+}

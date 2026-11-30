@@ -2,7 +2,7 @@
    KASUN SAMARASINGHE — main.js
    ============================================================ */
 
-const WA = '94710176775';
+const WA = '94773108277';
 const selected = new Set();   // services section selection
 const popSelected = new Set(); // quote popup selection
 
