@@ -5330,11 +5330,11 @@ a.nav-brand { min-height: 44px; }
     .dh-content {
         max-width: none;
         width: 100%;
-        padding-left: max(60px, calc((100vw - 1320px) / 2 + 20px));
+        padding-left: clamp(20px, 6vw, 60px);
         padding-right: 40px;
     }
     .dh-name { font-size: 15px; color: rgba(255, 255, 255, .66); letter-spacing: .28em; margin-bottom: 18px; }
-    .dh-title { font-size: clamp(84px, min(9vw, 16.5vh), 164px); margin-bottom: 30px; }
+    .dh-title { font-size: clamp(84px, min(8.2vw, 15vh), 132px); margin-bottom: 30px; }
     .dark-hero { padding-top: 96px; padding-bottom: 72px; }
     .dh-btns { margin-bottom: 56px; gap: 16px; }
     .dh-btn-primary, .dh-btn-secondary { padding: 17px 32px; font-size: 15.5px; }
