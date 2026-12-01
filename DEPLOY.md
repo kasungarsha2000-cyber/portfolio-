@@ -40,59 +40,14 @@ It contains only files the pages use.
    sudo rm -f  /var/www/kasunsamarasinghe.com/ec2-rc-design-guide.html
    sudo rm -rf /var/www/kasunsamarasinghe.com/ec2-design
    ```
-   The redirect for its old address is part of the clean-URL rules below.
-
-## Clean URLs (required from the 1 Dec 2026 build of V4)
-
-Pages are linked as `/services`, `/pricing`, `/service-ec2-concrete-design-lectures`
-and so on (no `.html`), and the home page is `/`. The files on the server are still
-`services.html` etc., so nginx must map the clean address to the file and send old
-`.html` links (Google results, bookmarks) to the clean address with a permanent
-301 redirect. **Do this before (or together with) uploading the new zip** — without
-it, `/services` returns 404. It also works with the old site, so it is safe to do first.
-
-**Easy way (recommended):** upload `release/nginx-clean-urls.sh` to the server
-next to the zip, connect with SSH and run `sudo bash nginx-clean-urls.sh`. It finds
-the site's nginx file, backs it up, adds the rules below, tests them with
-`nginx -t`, reloads nginx, and puts the backup back if anything fails. It prints
-`SUCCESS` and three quick checks. Running it again is harmless. (Source:
-`docs/deploy/nginx-clean-urls.sh`.)
-
-**By hand:**
-1. Find your site's nginx file:
-   ```bash
-   grep -rl kasunsamarasinghe /etc/nginx/sites-enabled/
-   ```
-2. Open it (for example `sudo nano /etc/nginx/sites-enabled/kasunsamarasinghe.com`).
-   Inside the `server { ... }` block that has `listen 443`, **replace** the existing
-   `location / { ... }` block with the lines below (and delete any
-   `location ~* \.html$ { ... }` or `location = /ec2-rc-design-guide.html` blocks):
+   *Optional (not required):* the old address already shows "not found" once the
+   file is deleted. If you ever want it to forward to the lectures page instead,
+   add this line inside the `server { listen 443 ... }` block (see below), above
+   the `location /` block, and reload nginx:
    ```nginx
-       # Clean URLs: old .html addresses redirect (301) to the clean ones.
-       # $request_uri is what the visitor asked for, so nginx's own internal
-       # lookup of index.html never triggers a redirect loop.
-       if ($request_uri ~ ^/ec2-rc-design-guide(?:\.html)?(\?.*)?$) { return 301 /service-eurocode-tutoring$1; }
-       if ($request_uri ~ ^/index(?:\.html)?(\?.*)?$)            { return 301 /$1; }
-       if ($request_uri ~ ^/(.+)\.html(\?.*)?$)                  { return 301 /$1$2; }
+   location = /ec2-rc-design-guide.html { return 301 /service-eurocode-tutoring.html; }
+   ```
 
-       # /services is served from services.html
-       location / {
-           try_files $uri $uri.html $uri/ =404;
-           expires 5m;
-           add_header Cache-Control "public, must-revalidate";
-       }
-   ```
-3. Test and reload:
-   ```bash
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
-4. Check (each should print the status shown):
-   ```bash
-   curl -sI https://kasunsamarasinghe.com/services      | head -1   # 200
-   curl -sI https://kasunsamarasinghe.com/services.html | grep -i location   # /services (301)
-   curl -sI https://kasunsamarasinghe.com/index.html    | grep -i location   # / (301)
-   curl -sI https://kasunsamarasinghe.com/ec2-rc-design-guide.html | grep -i location   # /service-eurocode-tutoring
-   ```
 ## Option B — rsync from this folder
 
 ```bash
@@ -122,16 +77,12 @@ server {
     root /var/www/kasunsamarasinghe.com;
     index index.html;
 
-    # Clean URLs (see "Clean URLs" above): .html addresses redirect to clean ones
-    if ($request_uri ~ ^/ec2-rc-design-guide(?:\.html)?(\?.*)?$) { return 301 /service-eurocode-tutoring$1; }
-    if ($request_uri ~ ^/index(?:\.html)?(\?.*)?$)            { return 301 /$1; }
-    if ($request_uri ~ ^/(.+)\.html(\?.*)?$)                  { return 301 /$1$2; }
+    # The old Eurocode calculator page was removed (Nov 2026)
+    location = /ec2-rc-design-guide.html { return 301 /service-eurocode-tutoring.html; }
 
-    # /services is served from services.html; short cache on pages
+    # Try file, then folder/index, then 404
     location / {
-        try_files $uri $uri.html $uri/ =404;
-        expires 5m;
-        add_header Cache-Control "public, must-revalidate";
+        try_files $uri $uri/ =404;
     }
 
     # Long cache on static assets — bust with ?v= when you update CSS/JS
@@ -140,6 +91,11 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
+    # Short cache on HTML so updates propagate
+    location ~* \.html$ {
+        expires 5m;
+        add_header Cache-Control "public, must-revalidate";
+    }
 
     # Gzip
     gzip on;
@@ -149,13 +105,13 @@ server {
 ```
 
 Because CSS/JS are cached for a year, every page loads them with a version
-stamp (`style.css?v=20261130c`, `main.js?v=20261130e`). Bump it on every page whenever those files change.
+stamp (`style.css?v=20261130c`). Bump it on every page whenever those files change.
 
 ## After deploying
 
 1. Open https://kasunsamarasinghe.com/ in a private window and click through
    Home, Services, Lectures, Pricing, Blog, and one service page.
-2. Google Search Console: submit
+2. Google Search Console: verify the domain, submit
    `https://kasunsamarasinghe.com/sitemap.xml`, and request indexing for the
    new service pages (EC2/prestressed/EC3 lectures, design & drawing review,
    structural drawings) and the HEC-HMS / HEC-RAS guides.

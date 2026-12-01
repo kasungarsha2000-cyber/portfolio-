@@ -26,7 +26,6 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 ## How the site is put together
 
 - Pages: `index.html` (home), `services.html`, `pricing.html`, `blog.html` + `blog-*.html`, `service-*.html` (one per service, template: `service-structural-design-review.html` + `service-detail.css`; hero = text left, 16:10 photo right), `software-*.html`.
-- **Clean URLs:** link pages without `.html` (`href="services"`, `href="/"` for home, `/#contact` for home anchors); canonical, `og:url`, JSON-LD and `sitemap.xml` use `https://kasunsamarasinghe.com/services` etc. nginx serves `/services` from `services.html` and 301-redirects `.html` addresses (rules in `DEPLOY.md`); the local preview server does the same.
 - Main nav on every page: Home, Services, **Lectures** (`service-eurocode-tutoring.html`, the lectures hub), Pricing, Blog, Contact. The footer has a "Lectures & Reviews" column; blog/software pages have a matching `blog-footer-links` row.
 - Home page: a "Why work with me" section (`#why-me`, after About) lists only real credentials and the site's existing commitments. Add testimonials there only when the owner supplies real ones with permission; never invent reviews.
 - Home page: a "Featured Services" section (`#lectures-reviews`) right under the hero highlights the lectures, design review, structural design and drawings.
@@ -54,7 +53,7 @@ To add or rename a service, touch all of these: its `service-*.html` page; the c
 
 - Base rate is $30 USD per hour for every service.
 - "Free initial consultation" stays on the pricing page and service pages (the first short chat is free).
-- The Tools page and the EC2 banner on the home page were removed (Nov 2026). The old embedded calculator page `ec2-rc-design-guide.html` and its built `ec2-design/` assets were deleted on 30 Nov 2026 at the owner's request (the live server redirects that URL to the lectures hub through the clean-URL rules in `DEPLOY.md`). Only the unused `ec2-app/` source remains in the repo, and it is never deployed.
+- The Tools page and the EC2 banner on the home page were removed (Nov 2026). The old embedded calculator page `ec2-rc-design-guide.html` and its built `ec2-design/` assets were deleted on 30 Nov 2026 at the owner's request (the live server redirects that URL to the lectures hub; see `DEPLOY.md`). Only the unused `ec2-app/` source remains in the repo, and it is never deployed.
 - The Eurocode calculator now lives as its own website in `D:\Other\EurocodeCalculator`.
 - Eurocode standards and their PDFs are copyrighted and private — never put them in this folder or on the server.
 
