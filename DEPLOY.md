@@ -51,6 +51,14 @@ and so on (no `.html`), and the home page is `/`. The files on the server are st
 301 redirect. **Do this before (or together with) uploading the new zip** — without
 it, `/services` returns 404. It also works with the old site, so it is safe to do first.
 
+**Easy way (recommended):** upload `release/nginx-clean-urls.sh` to the server
+next to the zip, connect with SSH and run `sudo bash nginx-clean-urls.sh`. It finds
+the site's nginx file, backs it up, adds the rules below, tests them with
+`nginx -t`, reloads nginx, and puts the backup back if anything fails. It prints
+`SUCCESS` and three quick checks. Running it again is harmless. (Source:
+`docs/deploy/nginx-clean-urls.sh`.)
+
+**By hand:**
 1. Find your site's nginx file:
    ```bash
    grep -rl kasunsamarasinghe /etc/nginx/sites-enabled/
