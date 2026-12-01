@@ -114,12 +114,16 @@ then
 fi
 
 # 4) Test, then reload (or restore the backup)
-if nginx -t 2>/tmp/nginx-clean-urls-test.log; then
+#    nginx's test output goes to a private, randomly named temp file (not a fixed
+#    /tmp name another user could pre-create as a symlink), removed on exit.
+TESTLOG=$(mktemp) || { cp -a "$BACKUP" "$CONF"; say "Could not create a temp file. Your original nginx file was kept."; exit 1; }
+trap 'rm -f "$TESTLOG"' EXIT
+if nginx -t 2>"$TESTLOG"; then
   systemctl reload nginx
   say ""
   say "SUCCESS: clean URLs are switched on."
 else
-  cat /tmp/nginx-clean-urls-test.log
+  cat "$TESTLOG"
   cp -a "$BACKUP" "$CONF"
   nginx -t >/dev/null 2>&1 && systemctl reload nginx
   say ""
