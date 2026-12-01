@@ -19,7 +19,7 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 ## Deploying to the live server
 
 - `DEPLOY.md` explains it: upload the zip built into `release/` (only files the pages use), or rsync to the Ubuntu/nginx server, excluding everything in `.deployignore` (docs, ec2-app source, `.claude/`, this file…).
-- The live site has **not** been updated with the November 2026 changes below — deploying is still to do.
+- Release V4 went live on 30 Nov 2026 (nginx 1.24, Ubuntu). Later fixes ship in a rebuilt `release/V4.zip`.
 - nginx caches `.css` and `.js` for a year (`immutable`). Whenever you change `style.css`, `main.js`, `service-detail.css` or `blog.css`, bump the `?v=` on **every** page that loads it. Current values: `style.css`, `service-detail.css`, `blog.css` at `?v=20261130c`; `main.js` at `?v=20261130e` (blog and software pages load only `blog.css`, no `main.js`).
 - When testing locally in an automated browser, use a fresh browser context: a cached `?v=` copy can hide your latest CSS.
 
@@ -32,6 +32,7 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 - SEO: every service page has Service/Course + BreadcrumbList + FAQPage JSON-LD (FAQ text must match the visible FAQ), `og:image` = its own photo, title under ~65 characters. The home page has one `@graph` (Person, WebSite, ProfessionalService with all services, FAQPage). `sitemap.xml` lists every page.
 - `main.js`: navigation, the WhatsApp quote popup (`ensureQuotePopup()`, `openQuotePopup(name)`), per-service popup questions (`SERVICE_FIELDS`), the contact form (`sendContactForm()`), and the Email button (`emailTargets()`, `openEmail()`).
 - `index.html` has its **own hard-coded quote popup**, so popup changes must be made there as well as in `main.js`.
+- Favicons: root `favicon.ico` (16/32/48 px, built from `images/logo/ks-icon-512.png`), `images/icons/ks-icon-192.png`, `images/logo/ks-favicon.svg`, and a root `apple-touch-icon.png`. Google needs a favicon that is a multiple of 48 px; the release zip always includes these plus the legacy `images/logo.png` and `images/ks-logo.svg`.
 - Brand: green `#22c55e`, Plus Jakarta Sans (self-hosted in `fonts/` with Bebas Neue; no Google Fonts requests; `@font-face` rules at the top of `style.css` and `blog.css`, plus metric-matched fallback faces that prevent layout shift). Logo files in `images/logo/` must never be altered (`docs/brand/README.md`).
 - Images: free Unsplash photos; `download_images.py` records each source. Service photos are 16:10.
 - Home "software" section: 8 cards (no skill percentages, by owner request) linking to `software-*.html`, including `software-hec-hms.html` and `software-hec-ras.html`. HEC publishes no product logos, so those two cards use a typographic panel, not a logo.
