@@ -20,12 +20,13 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 
 - `DEPLOY.md` explains it: upload the zip built into `release/` (only files the pages use), or rsync to the Ubuntu/nginx server, excluding everything in `.deployignore` (docs, ec2-app source, `.claude/`, this file…).
 - Release V4 went live on 30 Nov 2026 (nginx 1.24, Ubuntu). Later fixes ship in a rebuilt `release/V4.zip`.
-- nginx caches `.css` and `.js` for a year (`immutable`). Whenever you change `style.css`, `main.js`, `service-detail.css` or `blog.css`, bump the `?v=` on **every** page that loads it. Current values: `style.css`, `service-detail.css`, `blog.css` at `?v=20261130c`; `main.js` at `?v=20261130e` (blog and software pages load only `blog.css`, no `main.js`).
+- nginx caches `.css` and `.js` for a year (`immutable`). Whenever you change `style.css`, `main.js`, `service-detail.css` or `blog.css`, bump the `?v=` on **every** page that loads it. Current values: `style.css` at `?v=20261203a`; `service-detail.css`, `blog.css` at `?v=20261130c`; `main.js` at `?v=20261130e` (blog and software pages load only `blog.css`, no `main.js`).
 - When testing locally in an automated browser, use a fresh browser context: a cached `?v=` copy can hide your latest CSS.
 
 ## How the site is put together
 
-- Pages: `index.html` (home), `services.html`, `pricing.html`, `blog.html` + `blog-*.html`, `service-*.html` (one per service, template: `service-structural-design-review.html` + `service-detail.css`; hero = text left, 16:10 photo right), `software-*.html`.
+- Pages: `index.html` (home), `services.html`, `pricing.html`, `blog.html` + `blog-*.html`, `service-*.html` (one per service, template: `service-structural-design-review.html` + `service-detail.css`; hero = text left, 16:10 photo right), `software-*.html`, and `privacy/index.html`.
+- Privacy Policy (added 3 Dec 2026): `privacy/index.html`, served at `/privacy/` (nginx redirects `/privacy` there by itself; it uses root-absolute `/…` paths). Every page links to it from the footer's bottom line (`.footer-bottom` on main pages, inside the `.blog-footer` span on blog/software pages). It is the Privacy Policy URL for the Facebook app **KS Content Publisher**; `#data-deletion` is the app's data deletion instructions URL, so keep that id. Describe only what the code really does; update the page and its "Last updated" date whenever data handling changes (new form, analytics, embed, cookie…).
 - Main nav on every page: Home, Services, **Lectures** (`service-eurocode-tutoring.html`, the lectures hub), Pricing, Blog, Contact. The footer has a "Lectures & Reviews" column; blog/software pages have a matching `blog-footer-links` row.
 - Home page: a "Why work with me" section (`#why-me`, after About) lists only real credentials and the site's existing commitments. Add testimonials there only when the owner supplies real ones with permission; never invent reviews.
 - Home page: a "Featured Services" section (`#lectures-reviews`) right under the hero highlights the lectures, design review, structural design and drawings.
@@ -47,7 +48,7 @@ To add or rename a service, touch all of these: its `service-*.html` page; the c
 ## Contact
 
 - Quotes go through WhatsApp (+94 77 310 8277) — the quote popup, the contact form and the service pages.
-- The **Email Me** button lives only in the home page contact section. The address is split across `data-u` / `data-d` on the button and joined only on click (phones → `mailto:`, computers → Gmail compose), so it never shows as text on the page. Keep it that way.
+- The **Email Me** button lives only in the home page contact section. The address is split across `data-u` / `data-d` on the button and joined only on click (phones → `mailto:`, computers → Gmail compose), so it never shows as text on the page. Keep it that way. The privacy page uses the same split address behind "Show email address" buttons (its own inline `revealEmail()`).
 
 ## Owner's decisions (keep unless told otherwise)
 

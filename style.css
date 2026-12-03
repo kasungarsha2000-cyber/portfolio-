@@ -3192,6 +3192,17 @@ em {
     color: rgba(255, 255, 255, .3);
 }
 
+.footer-bottom a {
+    color: rgba(255, 255, 255, .6);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color .2s;
+}
+
+.footer-bottom a:hover {
+    color: var(--green);
+}
+
 /* ── REVEAL ── */
 .reveal {
     opacity: 0;
