@@ -7,8 +7,10 @@ web server (nginx, Apache, Caddy) can serve it.
 
 Everything in this folder **except** the paths listed in `.deployignore`:
 
-- 41 `*.html` pages: home, services, pricing, blog, 16 service pages,
-  13 blog articles and 8 software guides
+- 42 pages: home, services, pricing, blog, 16 service pages,
+  13 blog articles, 8 software guides and `privacy/index.html`
+- `ec2-rc-design-guide.html`: not a page, only a forward from the old
+  calculator address to the EC2 concrete lectures page (Google still lists it)
 - `style.css`, `blog.css`, `service-detail.css`, `main.js`
 - `fonts/` (self-hosted Plus Jakarta Sans and Bebas Neue)
 - `images/`
@@ -33,20 +35,14 @@ It contains only files the pages use.
    ```
    `unzip -o` overwrites changed files. Old files that no longer exist locally
    stay on the server (harmless); use Option B if you want them removed.
-3. **One-time cleanup for this release (V4):** the old Eurocode calculator page
-   was removed from the site. Delete it from the server and redirect its old
-   address (it is indexed by Google) to the lectures page:
+3. **Old calculator page:** `ec2-rc-design-guide.html` in the zip is now a small
+   forward to the EC2 concrete lectures page, so Google moves the old address's
+   search traffic there. Keep it. Only its old assets need deleting, once:
    ```bash
-   sudo rm -f  /var/www/kasunsamarasinghe.com/ec2-rc-design-guide.html
    sudo rm -rf /var/www/kasunsamarasinghe.com/ec2-design
    ```
-   *Optional (not required):* the old address already shows "not found" once the
-   file is deleted. If you ever want it to forward to the lectures page instead,
-   add this line inside the `server { listen 443 ... }` block (see below), above
-   the `location /` block, and reload nginx:
-   ```nginx
-   location = /ec2-rc-design-guide.html { return 301 /service-eurocode-tutoring.html; }
-   ```
+4. **Recommended once: send `www.` to the main address** (see
+   "Search Console: www duplicates" below).
 
 ## Option B — rsync from this folder
 
@@ -77,8 +73,8 @@ server {
     root /var/www/kasunsamarasinghe.com;
     index index.html;
 
-    # The old Eurocode calculator page was removed (Nov 2026)
-    location = /ec2-rc-design-guide.html { return 301 /service-eurocode-tutoring.html; }
+    # Send www to the main address (one copy of every page for Google)
+    if ($host = www.kasunsamarasinghe.com) { return 301 https://kasunsamarasinghe.com$request_uri; }
 
     # Try file, then folder/index, then 404
     location / {
@@ -106,6 +102,35 @@ server {
 
 Because CSS/JS are cached for a year, every page loads them with a version
 stamp (`style.css?v=20261130c`). Bump it on every page whenever those files change.
+
+## Search Console: www duplicates
+
+Check from 8 Dec 2026: the live server answers on **both**
+`https://kasunsamarasinghe.com/` and `https://www.kasunsamarasinghe.com/` with
+the same pages (no redirect), so Google finds every page twice. Every page's
+canonical tag points to the non-www address, so the www copies are listed as
+"Alternate page with proper canonical tag" (not an error), but Google indexed
+`www.../software-bim360.html` instead of the sitemap address. One line fixes it:
+
+1. Find the site's nginx file:
+   ```bash
+   sudo grep -rln "kasunsamarasinghe" /etc/nginx/sites-enabled/
+   ```
+2. Open it (`sudo nano <that file>`), find the `server {` block that has
+   `listen 443`, and add this as the first line inside it:
+   ```nginx
+   if ($host = www.kasunsamarasinghe.com) { return 301 https://kasunsamarasinghe.com$request_uri; }
+   ```
+3. Test, and reload only if the test says "successful":
+   ```bash
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+4. Check: `curl -sI https://www.kasunsamarasinghe.com/pricing.html` must show
+   `301` and `location: https://kasunsamarasinghe.com/pricing.html`.
+
+After this, use `https://kasunsamarasinghe.com/privacy/` (no www) as the
+Facebook app's Privacy Policy URL, and
+`https://kasunsamarasinghe.com/privacy/#data-deletion` for data deletion.
 
 ## After deploying
 

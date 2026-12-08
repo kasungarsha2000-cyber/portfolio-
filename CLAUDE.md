@@ -30,6 +30,7 @@ Created on 29 November 2026 from `D:\Other\Portfolio Website New\Website V2.2` (
 - Main nav on every page: Home, Services, **Lectures** (`service-eurocode-tutoring.html`, the lectures hub), Pricing, Blog, Contact. The footer has a "Lectures & Reviews" column; blog/software pages have a matching `blog-footer-links` row.
 - Home page: a "Why work with me" section (`#why-me`, after About) lists only real credentials and the site's existing commitments. Add testimonials there only when the owner supplies real ones with permission; never invent reviews.
 - Home page: a "Featured Services" section (`#lectures-reviews`) right under the hero highlights the lectures, design review, structural design and drawings.
+- Internal links to the home page use `/` (and `/#contact`, `/#faq`…), never `index.html` or the `www.` address, so Google sees only the canonical URLs. The live server also answers on `www.` with the same pages (8 Dec 2026); `DEPLOY.md` → "Search Console: www duplicates" has the one-line nginx fix.
 - SEO: every service page has Service/Course + BreadcrumbList + FAQPage JSON-LD (FAQ text must match the visible FAQ), `og:image` = its own photo, title under ~65 characters. The home page has one `@graph` (Person, WebSite, ProfessionalService with all services, FAQPage). `sitemap.xml` lists every page.
 - `main.js`: navigation, the WhatsApp quote popup (`ensureQuotePopup()`, `openQuotePopup(name)`), per-service popup questions (`SERVICE_FIELDS`), the contact form (`sendContactForm()`), and the Email button (`emailTargets()`, `openEmail()`).
 - `index.html` has its **own hard-coded quote popup**, so popup changes must be made there as well as in `main.js`.
@@ -54,7 +55,7 @@ To add or rename a service, touch all of these: its `service-*.html` page; the c
 
 - Base rate is $30 USD per hour for every service.
 - "Free initial consultation" stays on the pricing page and service pages (the first short chat is free).
-- The Tools page and the EC2 banner on the home page were removed (Nov 2026). The old embedded calculator page `ec2-rc-design-guide.html` and its built `ec2-design/` assets were deleted on 30 Nov 2026 at the owner's request (the live server redirects that URL to the lectures hub; see `DEPLOY.md`). Only the unused `ec2-app/` source remains in the repo, and it is never deployed.
+- The Tools page and the EC2 banner on the home page were removed (Nov 2026). The old embedded calculator page `ec2-rc-design-guide.html` and its built `ec2-design/` assets were deleted on 30 Nov 2026 at the owner's request. Since 8 Dec 2026 `ec2-rc-design-guide.html` is only a meta-refresh forward to `service-ec2-concrete-design-lectures.html` (Google still listed the old address with ~94 impressions); keep it out of `sitemap.xml`. Only the unused `ec2-app/` source remains in the repo, and it is never deployed.
 - The Eurocode calculator now lives as its own website in `D:\Other\EurocodeCalculator`.
 - Eurocode standards and their PDFs are copyrighted and private — never put them in this folder or on the server.
 
